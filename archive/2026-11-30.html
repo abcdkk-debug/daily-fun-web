@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 邊個國家最有錢？— 全球 200 國 GDP 大比拼 | Daily Fun Web 第 017 期</title>
+<style>
+  :root{--ink:#1e2a1e;--paper:#fbf7ea;--gold:#f5b301;--green:#1d7a4f;--deep:#0f3d2e;--blue:#1d4ed8;--red:#d64541}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0f3d2e,#1d7a4f 55%,#f5b301);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px;background:linear-gradient(90deg,#f5b301,#1d7a4f,#0f3d2e)}
+  .num{width:110px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+  .dist div{background:#f4f6ff;border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#1e2a1e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>💰 邊個國家最有錢？</h1>
+  <p>2024 年全世界 GDP 加埋有 111.67 萬億美元，美國一個國家就佔 29.30 萬億（26.2%），中國 18.73 萬億排第二，頭兩名加埋佔全球 43%。香港 GDP 4,084 億美元排第 39，但人均 54,275 美元排第 23，係中國內地人均 13,293 美元嘅 4.1 倍。呢頁用世界銀行開放數據，即時讀 2024 年 200 個國家嘅 GDP 同人均 GDP，睇下邊個國家最有錢、邊個升得最快。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊即時數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取即時數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">$111.67 萬億</div><div class="lbl">🌍 2024 年全球 GDP 總和（世界銀行）</div></div>
+    <div class="card"><div class="big">$29.30 萬億</div><div class="lbl">🇺🇸 美國排第一，佔全球 26.2%</div></div>
+    <div class="card"><div class="big">$288,002</div><div class="lbl">👑 人均最高：摩納哥（世界平均 $13,717 嘅 21 倍）</div></div>
+    <div class="card"><div class="big">$54,275</div><div class="lbl">🇭🇰 香港人均 GDP，全球排第 23</div></div>
+    <div class="card"><div class="big">$5,700 萬</div><div class="lbl">🏝️ 最細：吐瓦魯（美國 GDP 嘅 51 萬分之一）</div></div>
+    <div class="card"><div class="big">66.6%</div><div class="lbl">🏆 頭十名國家佔全球 GDP</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>📊 GDP 頭十名（2024 年）</h2>
+    <p>美國拋離第二名中國超過 1 萬億美元；第三名德國得 4.69 萬億，唔夠美國嘅六分之一。印度 3.76 萬億排第五，十年間超越咗英國。</p>
+    <div id="top10"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 200 個國家 GDP 排行榜</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="🔍 搜尋國家，例如：香港、新加坡、摩納哥…">
+      <select id="sort">
+        <option value="gdp">💰 GDP 最高排先</option>
+        <option value="gdpasc">💰 GDP 最低排先</option>
+        <option value="pc">👤 人均 GDP 最高排先</option>
+        <option value="growth">📈 十年升幅最大排先</option>
+        <option value="name">🔤 按名稱</option>
+      </select>
+    </div>
+    <div class="controls" id="filters">
+      <button class="chip on" data-f="all">全部 200 國</button>
+      <button class="chip" data-f="asia">🌏 亞洲及大洋洲</button>
+      <button class="chip" data-f="eu">🇪🇺 歐洲及中亞</button>
+      <button class="chip" data-f="am">🌎 美洲</button>
+      <button class="chip" data-f="af">🌍 非洲及中東</button>
+    </div>
+    <div id="list"></div>
+    <p id="count" style="color:#5a6076;font-size:14px"></p>
+  </div>
+
+  <div class="panel">
+    <h2>📊 國家點樣分佈？</h2>
+    <p>200 個國家入面，得 19 個 GDP 過 1 萬億美元；另一邊廂，有 48 個國家 GDP 唔夠 100 億美元。人均嚟講，72 個國家人均 GDP 唔夠 5,000 美元 — 即係超過三分之一國家，人均一年生產唔夠香港人均嘅十分之一。</p>
+    <div class="dist">
+      <div>💰 GDP ≥ 1 萬億<br><b>19 國</b><br>美國、中國、德國…</div>
+      <div>💰 1 千億 – 1 萬億<br><b>52 國</b><br>包括新加坡、香港</div>
+      <div>💰 100 億 – 1 千億<br><b>81 國</b><br>最多國家落喺呢格</div>
+      <div>💰 &lt; 100 億<br><b>48 國</b><br>最小吐瓦魯 $5,700 萬</div>
+    </div>
+    <div class="dist" style="margin-top:10px">
+      <div>👤 人均 ≥ $50,000<br><b>27 國</b><br>摩納哥、盧森堡、美國…</div>
+      <div>👤 人均 $20,000 – $50,000<br><b>39 國</b><br>日本、韓國喺呢格</div>
+      <div>👤 人均 $5,000 – $20,000<br><b>62 國</b><br>中國 $13,293 喺呢格</div>
+      <div>👤 人均 &lt; $5,000<br><b>72 國</b><br>印度 $2,592 喺呢格</div>
+    </div>
+    <p style="font-size:13px;color:#5a6076">香港人均 $54,275 屬於「≥ $50,000」嗰格。</p>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 估下先：GDP 冷知識小測驗</h2>
+    <p><b>Q1：</b>2024 年邊個國家 GDP 最高？</p>
+    <button data-a="q1" data-v="usa">美國（$29.30 萬億）</button>
+    <button data-a="q1" data-v="chn">中國（$18.73 萬億）</button>
+    <button data-a="q1" data-v="deu">德國（$4.69 萬億）</button>
+    <p class="ans" id="ans-q1"></p>
+    <p><b>Q2：</b>人均 GDP 最高係邊個國家？</p>
+    <button data-a="q2" data-v="mco">摩納哥（$288,002）</button>
+    <button data-a="q2" data-v="lux">盧森堡（$137,782）</button>
+    <button data-a="q2" data-v="usa">美國（$86,170）</button>
+    <p class="ans" id="ans-q2"></p>
+    <p><b>Q3：</b>香港人均 GDP 全球排第幾？</p>
+    <button data-a="q3" data-v="23">第 23 位（$54,275）</button>
+    <button data-a="q3" data-v="39">第 39 位</button>
+    <button data-a="q3" data-v="8">第 8 位</button>
+    <p class="ans" id="ans-q3"></p>
+    <p><b>Q4：</b>印度同英國，邊個 2024 年 GDP 大啲？</p>
+    <button data-a="q4" data-v="ind">印度（$3.76 萬億）</button>
+    <button data-a="q4" data-v="gbr">英國（$3.70 萬億）</button>
+    <button data-a="q4" data-v="same">差唔多，一樣大</button>
+    <p class="ans" id="ans-q4"></p>
+  </div>
+
+  <div class="panel">
+    <h2>🤔 點解日本十年跌咗 16%？</h2>
+    <p>呢度講嘅 GDP 係以<span class="hl">當期美元</span>計：先用本國貨幣計，再按當年匯率換算做美元。所以匯率升跌會直接影響排名。日本 2014 年 GDP 係 $4.99 萬億，2024 年得 $4.19 萬億，十年跌咗 16% — 主因唔係日本經濟縮水咗咁多，而係日圓兌美元十年貶值約三成，排名由第 3 跌到第 4，俾德國超越。</p>
+    <p>同一道理，<span class="hl">尼日利亞十年跌 56.1%</span>、委內瑞拉跌 43.9%，都係貨幣大幅貶值所致。反過來，印度十年升 84.4%（由第 10 升到第 5）、中國升 75.5%、美國升 66.4%，就係經濟增長加匯率因素一齊推高。</p>
+    <p>人均 GDP 更加唔等於「每個人有幾多錢」：摩納哥人均 $288,002，係世界平均 $13,717 嘅 21 倍，但摩納哥得 3 萬幾人，好多係富豪同金融從業員；全球人均中位數得 $7,852，意思係一半國家人均 GDP 少過 $7,852，遠低過平均數 — 因為美國、中國等大國拉高咗平均。香港人均 $54,275 排第 23，澳門人均 $72,005 排第 14，新加坡 $94,897 排第 8。</p>
+    <p>留意：台灣唔喺世界銀行嘅國家數據庫入面，所以呢個榜無台灣。另外 2024 年數據以世界銀行最新發佈為準，17 個國家暫時未有 2024 年數字，所以榜上有 200 國，唔係全部 217 個會員國。</p>
+  </div>
+</main>
+<footer>
+  <p>📊 <b>數據來源：</b>世界銀行開放數據 API（api.worldbank.org/v2，免費免金鑰，CC BY 4.0 授權）。指標：NY.GDP.MKTP.CD（GDP，現價美元）同 NY.GDP.PCAP.CD（人均 GDP，現價美元）；年份 2024，十年比較用 2014 年同指標。開頁會即時讀取最新數據，失敗時顯示查核快照。</p>
+  <p>🕒 <b>查核快照：</b><span id="snapTime">2026-11-30 06:57 HKT</span> 讀到嘅數據；即時讀取失敗時會顯示呢份快照。快照數字：全球 GDP $111.67 萬億（世界銀行世界總計）；美國 $29.30 萬億、中國 $18.73 萬億、德國 $4.69 萬億；人均最高摩納哥 $288,002、第二列支敦士登 $220,167；香港 GDP $408.37 億排第 39、人均 $54,275 排第 23；中國人均 $13,293 排第 83；最細吐瓦魯 $5,700 萬。</p>
+  <p>📚 過往期數：<a href="index.html">過往期數總覽</a> · 第 017 期 · 2026-11-30 · Daily Fun Web</p>
+</footer>
+<script>
+const SNAPSHOT = {"date": "2024", "fetched": "2026-11-30 06:57 HKT", "rows": [{"n": "United States", "zh": "美國", "c": "USA", "g": 29298.013, "p": 86170, "g14": 17608.138, "r": "北美"}, {"n": "China", "zh": "中國", "c": "CHN", "g": 18729.668, "p": 13293, "g14": 10674.533, "r": "亞太"}, {"n": "Germany", "zh": "德國", "c": "DEU", "g": 4685.593, "p": 56104, "g14": 3964.871, "r": "歐洲及中亞"}, {"n": "Japan", "zh": "日本", "c": "JPN", "g": 4190.008, "p": 33797, "g14": 4985.763, "r": "亞太"}, {"n": "India", "zh": "印度", "c": "IND", "g": 3760.813, "p": 2592, "g14": 2039.126, "r": "南亞"}, {"n": "United Kingdom", "zh": "英國", "c": "GBR", "g": 3695.54, "p": 53341, "g14": 3085.362, "r": "歐洲及中亞"}, {"n": "France", "zh": "法國", "c": "FRA", "g": 3160.443, "p": 46103, "g14": 2861.236, "r": "歐洲及中亞"}, {"n": "Italy", "zh": "意大利", "c": "ITA", "g": 2383.436, "p": 40430, "g14": 2173.256, "r": "歐洲及中亞"}, {"n": "Canada", "zh": "加拿大", "c": "CAN", "g": 2270.076, "p": 55016, "g14": 1805.752, "r": "北美"}, {"n": "Russian Federation", "zh": "俄羅斯", "c": "RUS", "g": 2186.462, "p": 14962, "g14": 2059.242, "r": "歐洲及中亞"}, {"n": "Brazil", "zh": "巴西", "c": "BRA", "g": 2185.822, "p": 10311, "g14": 2456.044, "r": "拉美及加勒比"}, {"n": "Korea, Rep.", "zh": "韓國", "c": "KOR", "g": 1875.388, "p": 36239, "g14": 1556.252, "r": "亞太"}, {"n": "Mexico", "zh": "墨西哥", "c": "MEX", "g": 1830.489, "p": 13988, "g14": 1364.508, "r": "拉美及加勒比"}, {"n": "Australia", "zh": "澳洲", "c": "AUS", "g": 1757.022, "p": 64610, "g14": 1474.677, "r": "亞太"}, {"n": "Spain", "zh": "西班牙", "c": "ESP", "g": 1725.672, "p": 35327, "g14": 1380.245, "r": "歐洲及中亞"}, {"n": "Indonesia", "zh": "印尼", "c": "IDN", "g": 1396.302, "p": 4925, "g14": 890.815, "r": "亞太"}, {"n": "Turkiye", "zh": "土耳其", "c": "TUR", "g": 1359.124, "p": 15893, "g14": 942.343, "r": "歐洲及中亞"}, {"n": "Saudi Arabia", "zh": "沙特阿拉伯", "c": "SAU", "g": 1254.141, "p": 35528, "g14": 787.153, "r": "中東及北非"}, {"n": "Netherlands", "zh": "荷蘭", "c": "NLD", "g": 1213.936, "p": 67465, "g14": 901.557, "r": "歐洲及中亞"}, {"n": "Switzerland", "zh": "瑞士", "c": "CHE", "g": 969.92, "p": 107702, "g14": 741.168, "r": "歐洲及中亞"}, {"n": "Poland", "zh": "波蘭", "c": "POL", "g": 917.767, "p": 25104, "g14": 542.134, "r": "歐洲及中亞"}, {"n": "Belgium", "zh": "比利時", "c": "BEL", "g": 670.983, "p": 56582, "g14": 537.987, "r": "歐洲及中亞"}, {"n": "Argentina", "zh": "阿根廷", "c": "ARG", "g": 638.365, "p": 13970, "g14": 526.32, "r": "拉美及加勒比"}, {"n": "Ireland", "zh": "愛爾蘭", "c": "IRL", "g": 609.157, "p": 112895, "g14": 266.49, "r": "歐洲及中亞"}, {"n": "Sweden", "zh": "瑞典", "c": "SWE", "g": 604.827, "p": 57223, "g14": 577.728, "r": "歐洲及中亞"}, {"n": "Singapore", "zh": "新加坡", "c": "SGP", "g": 572.877, "p": 94897, "g14": 314.864, "r": "亞太"}, {"n": "United Arab Emirates", "zh": "阿聯酋", "c": "ARE", "g": 552.325, "p": 50274, "g14": 424.936, "r": "中東及北非"}, {"n": "Israel", "zh": "以色列", "c": "ISR", "g": 542.284, "p": 54217, "g14": 314.377, "r": "中東及北非"}, {"n": "Austria", "zh": "奧地利", "c": "AUT", "g": 534.791, "p": 58269, "g14": 438.556, "r": "歐洲及中亞"}, {"n": "Thailand", "zh": "泰國", "c": "THA", "g": 529.386, "p": 7387, "g14": 407.339, "r": "亞太"}, {"n": "Norway", "zh": "挪威", "c": "NOR", "g": 500.886, "p": 89889, "g14": 515.83, "r": "歐洲及中亞"}, {"n": "Viet Nam", "zh": "越南", "c": "VNM", "g": 476.325, "p": 4717, "g14": 233.451, "r": "亞太"}, {"n": "Iran, Islamic Rep.", "zh": null, "c": "IRN", "g": 475.252, "p": 5190, "g14": 462.285, "r": "中東及北非"}, {"n": "Philippines", "zh": "菲律賓", "c": "PHL", "g": 461.671, "p": 3985, "g14": 297.484, "r": "亞太"}, {"n": "Bangladesh", "zh": "孟加拉", "c": "BGD", "g": 450.119, "p": 2593, "g14": 172.887, "r": "南亞"}, {"n": "Denmark", "zh": "丹麥", "c": "DNK", "g": 424.525, "p": 71026, "g14": 352.833, "r": "歐洲及中亞"}, {"n": "Malaysia", "zh": "馬來西亞", "c": "MYS", "g": 422.227, "p": 11874, "g14": 338.066, "r": "亞太"}, {"n": "Colombia", "zh": "哥倫比亞", "c": "COL", "g": 420.504, "p": 7951, "g14": 381.241, "r": "拉美及加勒比"}, {"n": "Hong Kong SAR, China", "zh": "香港", "c": "HKG", "g": 408.369, "p": 54275, "g14": 291.46, "r": "亞太"}, {"n": "South Africa", "zh": "南非", "c": "ZAF", "g": 401.145, "p": 6267, "g14": 381.199, "r": "撒哈拉以南非洲"}, {"n": "Egypt, Arab Rep.", "zh": "埃及", "c": "EGY", "g": 389.06, "p": 3338, "g14": 305.595, "r": "中東及北非"}, {"n": "Romania", "zh": "羅馬尼亞", "c": "ROU", "g": 382.564, "p": 20080, "g14": 199.722, "r": "歐洲及中亞"}, {"n": "Pakistan", "zh": "巴基斯坦", "c": "PAK", "g": 371.747, "p": 1479, "g14": 271.39, "r": "中東及北非"}, {"n": "Czechia", "zh": "捷克", "c": "CZE", "g": 347.083, "p": 31828, "g14": 210.911, "r": "歐洲及中亞"}, {"n": "Chile", "zh": "智利", "c": "CHL", "g": 329.261, "p": 16659, "g14": 259.561, "r": "拉美及加勒比"}, {"n": "Portugal", "zh": "葡萄牙", "c": "PRT", "g": 313.657, "p": 29328, "g14": 230.079, "r": "歐洲及中亞"}, {"n": "Finland", "zh": "芬蘭", "c": "FIN", "g": 298.729, "p": 53156, "g14": 273.479, "r": "歐洲及中亞"}, {"n": "Peru", "zh": "秘魯", "c": "PER", "g": 291.752, "p": 8526, "g14": 200.786, "r": "拉美及加勒比"}, {"n": "Kazakhstan", "zh": "哈薩克", "c": "KAZ", "g": 291.48, "p": 14155, "g14": 221.416, "r": "歐洲及中亞"}, {"n": "Iraq", "zh": "伊拉克", "c": "IRQ", "g": 279.641, "p": 6074, "g14": 228.416, "r": "中東及北非"}, {"n": "Algeria", "zh": "阿爾及利亞", "c": "DZA", "g": 269.322, "p": 5753, "g14": 238.943, "r": "中東及北非"}, {"n": "New Zealand", "zh": "新西蘭", "c": "NZL", "g": 261.497, "p": 49432, "g14": 201.435, "r": "亞太"}, {"n": "Greece", "zh": "希臘", "c": "GRC", "g": 256.238, "p": 24626, "g14": 233.912, "r": "歐洲及中亞"}, {"n": "Nigeria", "zh": "尼日利亞", "c": "NGA", "g": 252.262, "p": 1084, "g14": 574.184, "r": "撒哈拉以南非洲"}, {"n": "Hungary", "zh": "匈牙利", "c": "HUN", "g": 222.848, "p": 23305, "g14": 141.129, "r": "歐洲及中亞"}, {"n": "Qatar", "zh": "卡塔爾", "c": "QAT", "g": 216.295, "p": 75685, "g14": 206.225, "r": "中東及北非"}, {"n": "Ukraine", "zh": "烏克蘭", "c": "UKR", "g": 190.834, "p": 5392, "g14": 133.504, "r": "歐洲及中亞"}, {"n": "Kuwait", "zh": "科威特", "c": "KWT", "g": 160.903, "p": 32856, "g14": 162.65, "r": "中東及北非"}, {"n": "Morocco", "zh": "摩洛哥", "c": "MAR", "g": 160.611, "p": 4153, "g14": 119.131, "r": "中東及北非"}, {"n": "Ethiopia", "zh": "埃塞俄比亞", "c": "ETH", "g": 149.74, "p": 1134, "g14": 55.612, "r": "撒哈拉以南非洲"}, {"n": "Slovak Republic", "zh": "斯洛伐克", "c": "SVK", "g": 140.934, "p": 25993, "g14": 101.713, "r": "歐洲及中亞"}, {"n": "Puerto Rico (US)", "zh": "波多黎各", "c": "PRI", "g": 126.03, "p": 39353, "g14": 102.446, "r": "拉美及加勒比"}, {"n": "Dominican Republic", "zh": "多明尼加", "c": "DOM", "g": 124.282, "p": 10876, "g14": 67.014, "r": "拉美及加勒比"}, {"n": "Ecuador", "zh": "厄瓜多爾", "c": "ECU", "g": 123.802, "p": 6827, "g14": 102.718, "r": "拉美及加勒比"}, {"n": "Uzbekistan", "zh": "烏茲別克", "c": "UZB", "g": 121.356, "p": 3337, "g14": 91.304, "r": "歐洲及中亞"}, {"n": "Venezuela, RB", "zh": null, "c": "VEN", "g": 120.566, "p": 4244, "g14": 214.839, "r": "拉美及加勒比"}, {"n": "Kenya", "zh": "肯雅", "c": "KEN", "g": 120.398, "p": 2133, "g14": 68.286, "r": "撒哈拉以南非洲"}, {"n": "Bulgaria", "zh": "保加利亞", "c": "BGR", "g": 113.349, "p": 17597, "g14": 57.084, "r": "歐洲及中亞"}, {"n": "Guatemala", "zh": "危地馬拉", "c": "GTM", "g": 113.216, "p": 6151, "g14": 57.852, "r": "拉美及加勒比"}, {"n": "Oman", "zh": "阿曼", "c": "OMN", "g": 107.137, "p": 20285, "g14": 92.699, "r": "中東及北非"}, {"n": "Angola", "zh": null, "c": "AGO", "g": 103.081, "p": 2721, "g14": 153.45, "r": "撒哈拉以南非洲"}, {"n": "Sri Lanka", "zh": "斯里蘭卡", "c": "LKA", "g": 99.616, "p": 4545, "g14": 82.531, "r": "南亞"}, {"n": "Costa Rica", "zh": "哥斯達黎加", "c": "CRI", "g": 96.716, "p": 18853, "g14": 52.016, "r": "拉美及加勒比"}, {"n": "Luxembourg", "zh": "盧森堡", "c": "LUX", "g": 93.28, "p": 137782, "g14": 68.805, "r": "歐洲及中亞"}, {"n": "Croatia", "zh": "克羅地亞", "c": "HRV", "g": 92.982, "p": 24050, "g14": 59.607, "r": "歐洲及中亞"}, {"n": "Serbia", "zh": "塞爾維亞", "c": "SRB", "g": 90.088, "p": 13678, "g14": 49.114, "r": "歐洲及中亞"}, {"n": "Cote d'Ivoire", "zh": null, "c": "CIV", "g": 87.113, "p": 2728, "g14": 48.843, "r": "撒哈拉以南非洲"}, {"n": "Panama", "zh": "巴拿馬", "c": "PAN", "g": 86.524, "p": 19161, "g14": 51.427, "r": "拉美及加勒比"}, {"n": "Lithuania", "zh": "立陶宛", "c": "LTU", "g": 85.504, "p": 29604, "g14": 48.307, "r": "歐洲及中亞"}, {"n": "Ghana", "zh": null, "c": "GHA", "g": 83.289, "p": 2419, "g14": 54.679, "r": "撒哈拉以南非洲"}, {"n": "Uruguay", "zh": "烏拉圭", "c": "URY", "g": 82.323, "p": 24308, "g14": 61.496, "r": "拉美及加勒比"}, {"n": "Tanzania", "zh": null, "c": "TZA", "g": 79.236, "p": 1193, "g14": 49.987, "r": "撒哈拉以南非洲"}, {"n": "Belarus", "zh": null, "c": "BLR", "g": 78.592, "p": 8606, "g14": 78.813, "r": "歐洲及中亞"}, {"n": "Congo, Dem. Rep.", "zh": null, "c": "COD", "g": 75.716, "p": 693, "g14": 38.353, "r": "撒哈拉以南非洲"}, {"n": "Azerbaijan", "zh": "阿塞拜疆", "c": "AZE", "g": 74.426, "p": 7295, "g14": 75.24, "r": "歐洲及中亞"}, {"n": "Myanmar", "zh": "緬甸", "c": "MMR", "g": 74.068, "p": 1359, "g14": 65.531, "r": "亞太"}, {"n": "Slovenia", "zh": "斯洛文尼亞", "c": "SVN", "g": 72.972, "p": 34301, "g14": 49.514, "r": "歐洲及中亞"}, {"n": "Jordan", "zh": "約旦", "c": "JOR", "g": 58.618, "p": 5074, "g14": 40.535, "r": "中東及北非"}, {"n": "Bolivia", "zh": null, "c": "BOL", "g": 54.881, "p": 4421, "g14": 32.996, "r": "拉美及加勒比"}, {"n": "Uganda", "zh": null, "c": "UGA", "g": 53.912, "p": 1078, "g14": 32.612, "r": "撒哈拉以南非洲"}, {"n": "Cameroon", "zh": null, "c": "CMR", "g": 53.297, "p": 1830, "g14": 36.387, "r": "撒哈拉以南非洲"}, {"n": "Tunisia", "zh": null, "c": "TUN", "g": 51.412, "p": 4188, "g14": 50.272, "r": "中東及北非"}, {"n": "Sudan", "zh": null, "c": "SDN", "g": 49.672, "p": 985, "g14": 49.517, "r": "撒哈拉以南非洲"}, {"n": "Macao SAR, China", "zh": "澳門", "c": "MAC", "g": 49.467, "p": 72005, "g14": 54.931, "r": "亞太"}, {"n": "Libya", "zh": null, "c": "LBY", "g": 48.487, "p": 6569, "g14": 57.372, "r": "中東及北非"}, {"n": "Bahrain", "zh": "巴林", "c": "BHR", "g": 47.211, "p": 29717, "g14": 34.773, "r": "中東及北非"}, {"n": "Cambodia", "zh": "柬埔寨", "c": "KHM", "g": 46.353, "p": 2628, "g14": 22.041, "r": "亞太"}, {"n": "Paraguay", "zh": null, "c": "PRY", "g": 44.739, "p": 6457, "g14": 40.378, "r": "拉美及加勒比"}, {"n": "Turkmenistan", "zh": "土庫曼", "c": "TKM", "g": 44.249, "p": 5904, "g14": 43.524, "r": "歐洲及中亞"}, {"n": "Latvia", "zh": "拉脫維亞", "c": "LVA", "g": 44.001, "p": 23579, "g14": 30.277, "r": "歐洲及中亞"}, {"n": "Nepal", "zh": "尼泊爾", "c": "NPL", "g": 43.299, "p": 1460, "g14": 22.732, "r": "南亞"}, {"n": "Estonia", "zh": "愛沙尼亞", "c": "EST", "g": 43.13, "p": 31428, "g14": 27.056, "r": "歐洲及中亞"}, {"n": "Zimbabwe", "zh": null, "c": "ZWE", "g": 41.522, "p": 2496, "g14": 19.506, "r": "撒哈拉以南非洲"}, {"n": "Cyprus", "zh": "塞浦路斯", "c": "CYP", "g": 37.635, "p": 38674, "g14": 23.226, "r": "歐洲及中亞"}, {"n": "Honduras", "zh": null, "c": "HND", "g": 36.98, "p": 3416, "g14": 19.757, "r": "拉美及加勒比"}, {"n": "El Salvador", "zh": null, "c": "SLV", "g": 34.88, "p": 5503, "g14": 22.593, "r": "拉美及加勒比"}, {"n": "Georgia", "zh": "格魯吉亞", "c": "GEO", "g": 34.189, "p": 8968, "g14": 17.966, "r": "歐洲及中亞"}, {"n": "Iceland", "zh": "冰島", "c": "ISL", "g": 33.187, "p": 85863, "g14": 18.052, "r": "歐洲及中亞"}, {"n": "Senegal", "zh": null, "c": "SEN", "g": 32.17, "p": 1739, "g14": 19.797, "r": "撒哈拉以南非洲"}, {"n": "Papua New Guinea", "zh": "巴布亞新畿內亞", "c": "PNG", "g": 30.804, "p": 2912, "g14": 23.211, "r": "亞太"}, {"n": "Bosnia and Herzegovina", "zh": null, "c": "BIH", "g": 29.737, "p": 9398, "g14": 18.559, "r": "歐洲及中亞"}, {"n": "Albania", "zh": null, "c": "ALB", "g": 27.037, "p": 11374, "g14": 13.296, "r": "歐洲及中亞"}, {"n": "Mali", "zh": null, "c": "MLI", "g": 26.761, "p": 1093, "g14": 17.082, "r": "撒哈拉以南非洲"}, {"n": "Lebanon", "zh": "黎巴嫩", "c": "LBN", "g": 25.972, "p": 4473, "g14": 48.095, "r": "中東及北非"}, {"n": "Armenia", "zh": "亞美尼亞", "c": "ARM", "g": 25.955, "p": 8556, "g14": 11.61, "r": "歐洲及中亞"}, {"n": "Trinidad and Tobago", "zh": "千里達及多巴哥", "c": "TTO", "g": 25.634, "p": 18733, "g14": 29.474, "r": "拉美及加勒比"}, {"n": "Zambia", "zh": null, "c": "ZMB", "g": 25.303, "p": 1187, "g14": 27.141, "r": "撒哈拉以南非洲"}, {"n": "Malta", "zh": "馬耳他", "c": "MLT", "g": 25.043, "p": 44024, "g14": 11.888, "r": "中東及北非"}, {"n": "Guinea", "zh": null, "c": "GIN", "g": 25.009, "p": 1695, "g14": 8.778, "r": "撒哈拉以南非洲"}, {"n": "Guyana", "zh": null, "c": "GUY", "g": 24.663, "p": 29675, "g14": 4.128, "r": "拉美及加勒比"}, {"n": "Haiti", "zh": null, "c": "HTI", "g": 24.256, "p": 2060, "g14": 15.147, "r": "拉美及加勒比"}, {"n": "Mongolia", "zh": "蒙古", "c": "MNG", "g": 23.795, "p": 6751, "g14": 12.227, "r": "亞太"}, {"n": "Burkina Faso", "zh": null, "c": "BFA", "g": 23.137, "p": 982, "g14": 13.943, "r": "撒哈拉以南非洲"}, {"n": "Mozambique", "zh": null, "c": "MOZ", "g": 22.752, "p": 657, "g14": 17.978, "r": "撒哈拉以南非洲"}, {"n": "Jamaica", "zh": "牙買加", "c": "JAM", "g": 22.014, "p": 7754, "g14": 13.899, "r": "拉美及加勒比"}, {"n": "Benin", "zh": null, "c": "BEN", "g": 21.483, "p": 1485, "g14": 13.285, "r": "撒哈拉以南非洲"}, {"n": "Gabon", "zh": null, "c": "GAB", "g": 20.896, "p": 8230, "g14": 18.204, "r": "撒哈拉以南非洲"}, {"n": "Chad", "zh": null, "c": "TCD", "g": 19.907, "p": 981, "g14": 18.144, "r": "撒哈拉以南非洲"}, {"n": "Niger", "zh": null, "c": "NER", "g": 19.73, "p": 730, "g14": 10.863, "r": "撒哈拉以南非洲"}, {"n": "Nicaragua", "zh": null, "c": "NIC", "g": 19.696, "p": 2848, "g14": 11.88, "r": "拉美及加勒比"}, {"n": "Botswana", "zh": null, "c": "BWA", "g": 19.286, "p": 7650, "g14": 15.47, "r": "撒哈拉以南非洲"}, {"n": "Moldova", "zh": null, "c": "MDA", "g": 18.207, "p": 7579, "g14": 9.402, "r": "歐洲及中亞"}, {"n": "Kyrgyz Republic", "zh": "吉爾吉斯", "c": "KGZ", "g": 18.162, "p": 2515, "g14": 7.468, "r": "歐洲及中亞"}, {"n": "Afghanistan", "zh": null, "c": "AFG", "g": 17.779, "p": 417, "g14": 20.497, "r": "中東及北非"}, {"n": "Madagascar", "zh": null, "c": "MDG", "g": 17.593, "p": 550, "g14": 12.523, "r": "撒哈拉以南非洲"}, {"n": "North Macedonia", "zh": null, "c": "MKD", "g": 16.952, "p": 9292, "g14": 11.362, "r": "歐洲及中亞"}, {"n": "Lao PDR", "zh": "老撾", "c": "LAO", "g": 16.503, "p": 2124, "g14": 13.279, "r": "亞太"}, {"n": "West Bank and Gaza", "zh": null, "c": "PSE", "g": 16.017, "p": 3028, "g14": 13.99, "r": "中東及北非"}, {"n": "Bahamas, The", "zh": "巴哈馬", "c": "BHS", "g": 15.833, "p": 39455, "g14": 11.139, "r": "拉美及加勒比"}, {"n": "Congo, Rep.", "zh": null, "c": "COG", "g": 15.72, "p": 2482, "g14": 17.919, "r": "撒哈拉以南非洲"}, {"n": "Brunei Darussalam", "zh": "汶萊", "c": "BRN", "g": 15.341, "p": 33153, "g14": 17.098, "r": "亞太"}, {"n": "Rwanda", "zh": null, "c": "RWA", "g": 15.111, "p": 1060, "g14": 8.13, "r": "撒哈拉以南非洲"}, {"n": "Mauritius", "zh": "毛里求斯", "c": "MUS", "g": 14.938, "p": 11991, "g14": 13.23, "r": "撒哈拉以南非洲"}, {"n": "Tajikistan", "zh": "塔吉克", "c": "TJK", "g": 14.425, "p": 1362, "g14": 9.113, "r": "歐洲及中亞"}, {"n": "Namibia", "zh": null, "c": "NAM", "g": 13.641, "p": 4502, "g14": 12.435, "r": "撒哈拉以南非洲"}, {"n": "Equatorial Guinea", "zh": null, "c": "GNQ", "g": 13.254, "p": 7004, "g14": 21.765, "r": "撒哈拉以南非洲"}, {"n": "Somalia, Fed. Rep.", "zh": null, "c": "SOM", "g": 11.967, "p": 630, "g14": 5.728, "r": "撒哈拉以南非洲"}, {"n": "Malawi", "zh": null, "c": "MWI", "g": 11.312, "p": 522, "g14": 8.801, "r": "撒哈拉以南非洲"}, {"n": "Kosovo", "zh": null, "c": "XKX", "g": 11.203, "p": 7027, "g14": 7.074, "r": "歐洲及中亞"}, {"n": "Monaco", "zh": "摩納哥", "c": "MCO", "g": 11.126, "p": 288002, "g14": 7.07, "r": "歐洲及中亞"}, {"n": "Mauritania", "zh": null, "c": "MRT", "g": 10.879, "p": 2105, "g14": 6.615, "r": "撒哈拉以南非洲"}, {"n": "Togo", "zh": null, "c": "TGO", "g": 10.643, "p": 1266, "g14": 6.393, "r": "撒哈拉以南非洲"}, {"n": "Bermuda", "zh": "百慕達", "c": "BMU", "g": 9.194, "p": 142250, "g14": 6.414, "r": "北美"}, {"n": "Liechtenstein", "zh": "列支敦士登", "c": "LIE", "g": 8.906, "p": 220167, "g14": 6.658, "r": "歐洲及中亞"}, {"n": "New Caledonia", "zh": "新喀里多尼亞", "c": "NCL", "g": 8.549, "p": 29213, "g14": 10.635, "r": "亞太"}, {"n": "Montenegro", "zh": null, "c": "MNE", "g": 8.274, "p": 13270, "g14": 4.58, "r": "歐洲及中亞"}, {"n": "Cayman Islands", "zh": "開曼群島", "c": "CYM", "g": 7.765, "p": 104293, "g14": 4.563, "r": "拉美及加勒比"}, {"n": "Barbados", "zh": "巴巴多斯", "c": "BRB", "g": 7.598, "p": 26897, "g14": 5.685, "r": "拉美及加勒比"}, {"n": "Maldives", "zh": "馬爾代夫", "c": "MDV", "g": 7.062, "p": 13379, "g14": 3.697, "r": "南亞"}, {"n": "Sierra Leone", "zh": null, "c": "SLE", "g": 6.971, "p": 807, "g14": 7.686, "r": "撒哈拉以南非洲"}, {"n": "French Polynesia", "zh": "法屬波利尼西亞", "c": "PYF", "g": 6.324, "p": 22440, "g14": 6.152, "r": "亞太"}, {"n": "Fiji", "zh": "斐濟", "c": "FJI", "g": 5.968, "p": 6426, "g14": 4.857, "r": "亞太"}, {"n": "Eswatini", "zh": null, "c": "SWZ", "g": 4.859, "p": 3910, "g14": 4.285, "r": "撒哈拉以南非洲"}, {"n": "Liberia", "zh": null, "c": "LBR", "g": 4.779, "p": 851, "g14": 3.226, "r": "撒哈拉以南非洲"}, {"n": "Suriname", "zh": null, "c": "SUR", "g": 4.417, "p": 6962, "g14": 5.241, "r": "拉美及加勒比"}, {"n": "Aruba", "zh": "阿魯巴", "c": "ABW", "g": 4.168, "p": 38591, "g14": 2.791, "r": "拉美及加勒比"}, {"n": "Djibouti", "zh": null, "c": "DJI", "g": 4.152, "p": 3553, "g14": 2.221, "r": "中東及北非"}, {"n": "Faroe Islands", "zh": "法羅群島", "c": "FRO", "g": 4.053, "p": 74175, "g14": 2.914, "r": "歐洲及中亞"}, {"n": "Andorra", "zh": "安道爾", "c": "AND", "g": 4.044, "p": 49357, "g14": 3.272, "r": "歐洲及中亞"}, {"n": "Curacao", "zh": "庫拉索", "c": "CUW", "g": 3.561, "p": 22833, "g14": 3.059, "r": "拉美及加勒比"}, {"n": "Bhutan", "zh": null, "c": "BTN", "g": 3.347, "p": 4228, "g14": 2.089, "r": "南亞"}, {"n": "Belize", "zh": null, "c": "BLZ", "g": 3.204, "p": 7681, "g14": 2.138, "r": "拉美及加勒比"}, {"n": "Burundi", "zh": null, "c": "BDI", "g": 3.038, "p": 216, "g14": 2.706, "r": "撒哈拉以南非洲"}, {"n": "Central African Republic", "zh": null, "c": "CAF", "g": 2.751, "p": 516, "g14": 1.895, "r": "撒哈拉以南非洲"}, {"n": "Cabo Verde", "zh": null, "c": "CPV", "g": 2.714, "p": 5170, "g14": 2.042, "r": "撒哈拉以南非洲"}, {"n": "St. Lucia", "zh": null, "c": "LCA", "g": 2.605, "p": 14494, "g14": 1.749, "r": "拉美及加勒比"}, {"n": "Gambia, The", "zh": null, "c": "GMB", "g": 2.405, "p": 871, "g14": 1.229, "r": "撒哈拉以南非洲"}, {"n": "Lesotho", "zh": null, "c": "LSO", "g": 2.391, "p": 1023, "g14": 2.441, "r": "撒哈拉以南非洲"}, {"n": "Seychelles", "zh": "塞舌爾", "c": "SYC", "g": 2.229, "p": 18365, "g14": 1.388, "r": "撒哈拉以南非洲"}, {"n": "Guinea-Bissau", "zh": null, "c": "GNB", "g": 2.198, "p": 998, "g14": 1.135, "r": "撒哈拉以南非洲"}, {"n": "Antigua and Barbuda", "zh": null, "c": "ATG", "g": 2.162, "p": 23060, "g14": 1.379, "r": "拉美及加勒比"}, {"n": "Timor-Leste", "zh": null, "c": "TLS", "g": 1.866, "p": 1332, "g14": 1.448, "r": "亞太"}, {"n": "Sint Maarten (Dutch part)", "zh": "聖馬丁", "c": "SXM", "g": 1.798, "p": 41473, "g14": 1.362, "r": "拉美及加勒比"}, {"n": "Turks and Caicos Islands", "zh": "特克斯和凱科斯群島", "c": "TCA", "g": 1.745, "p": 37507, "g14": 0.957, "r": "拉美及加勒比"}, {"n": "Comoros", "zh": null, "c": "COM", "g": 1.61, "p": 1858, "g14": 1.15, "r": "撒哈拉以南非洲"}, {"n": "Solomon Islands", "zh": "所羅門群島", "c": "SLB", "g": 1.584, "p": 1934, "g14": 1.336, "r": "亞太"}, {"n": "Grenada", "zh": null, "c": "GRD", "g": 1.351, "p": 11529, "g14": 0.911, "r": "拉美及加勒比"}, {"n": "Vanuatu", "zh": "瓦努阿圖", "c": "VUT", "g": 1.298, "p": 3960, "g14": 0.879, "r": "亞太"}, {"n": "Samoa", "zh": "薩摩亞", "c": "WSM", "g": 1.176, "p": 5393, "g14": 0.797, "r": "亞太"}, {"n": "St. Vincent and the Grenadines", "zh": null, "c": "VCT", "g": 1.157, "p": 11501, "g14": 0.771, "r": "拉美及加勒比"}, {"n": "St. Kitts and Nevis", "zh": null, "c": "KNA", "g": 1.122, "p": 23961, "g14": 0.952, "r": "拉美及加勒比"}, {"n": "Sao Tome and Principe", "zh": null, "c": "STP", "g": 0.825, "p": 3503, "g14": 0.293, "r": "撒哈拉以南非洲"}, {"n": "Dominica", "zh": null, "c": "DMA", "g": 0.689, "p": 10405, "g14": 0.572, "r": "拉美及加勒比"}, {"n": "Tonga", "zh": "湯加", "c": "TON", "g": 0.647, "p": 6215, "g14": 0.441, "r": "亞太"}, {"n": "Micronesia, Fed. Sts.", "zh": null, "c": "FSM", "g": 0.481, "p": 4252, "g14": 0.316, "r": "亞太"}, {"n": "Kiribati", "zh": "基里巴斯", "c": "KIR", "g": 0.343, "p": 2551, "g14": 0.2, "r": "亞太"}, {"n": "Palau", "zh": "帕勞", "c": "PLW", "g": 0.322, "p": 18169, "g14": 0.245, "r": "亞太"}, {"n": "Marshall Islands", "zh": "馬紹爾群島", "c": "MHL", "g": 0.285, "p": 7590, "g14": 0.186, "r": "亞太"}, {"n": "Naoero", "zh": "瑙魯", "c": "NRU", "g": 0.168, "p": 14048, "g14": 0.099, "r": "亞太"}, {"n": "Tuvalu", "zh": "吐瓦魯", "c": "TUV", "g": 0.057, "p": 5884, "g14": 0.039, "r": "亞太"}]};
+const VALID = new Set(SNAPSHOT.rows.map(r=>r.c));
+let data = SNAPSHOT.rows.map(r=>({...r})), live = false;
+const $ = id => document.getElementById(id);
+const API = "https://api.worldbank.org/v2/country/all/indicator/";
+function fmtGDP(g){
+  if(g==null) return "—";
+  if(g>=1000) return "$"+(g/1000).toFixed(2)+" 萬億";
+  if(g>=1) return "$"+Math.round(g).toLocaleString("en-US")+" 億";
+  return "$"+Math.round(g*1000).toLocaleString("en-US")+" 萬";
+}
+function fmtPC(p){ return p==null ? "—" : "$"+Math.round(p).toLocaleString("en-US"); }
+function fmtGrowth(r){
+  if(r.g14==null || r.g14<=0) return "—";
+  const v = (r.g/r.g14-1)*100;
+  return (v>=0?"+":"")+v.toFixed(1)+"%";
+}
+function dispName(r){ return (r.zh? r.zh+" " : "") + r.n; }
+function regionGroup(r){
+  if(r.r==="亞太"||r.r==="南亞") return "asia";
+  if(r.r==="歐洲及中亞") return "eu";
+  if(r.r==="拉美及加勒比"||r.r==="北美") return "am";
+  return "af";
+}
+async function fetchWB(ind, date){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 20000);
+  const res = await fetch(API+ind+"?format=json&date="+date+"&per_page=400", {signal: ctl.signal});
+  clearTimeout(t);
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  const j = await res.json();
+  if(!Array.isArray(j) || !Array.isArray(j[1])) throw new Error("回應格式唔啱");
+  const out = {};
+  j[1].forEach(r=>{ if(r && r.value!=null && VALID.has(r.countryiso3code)) out[r.countryiso3code]=r.value; });
+  return out;
+}
+async function loadLive(){
+  const st = $("status");
+  st.className = "status"; st.textContent = "⏳ 載入緊即時數據…";
+  try{
+    const [g24, p24, g14] = await Promise.all([fetchWB("NY.GDP.MKTP.CD","2024"), fetchWB("NY.GDP.PCAP.CD","2024"), fetchWB("NY.GDP.MKTP.CD","2014")]);
+    const rows = SNAPSHOT.rows.map(s=>({...s}));
+    rows.forEach(r=>{
+      if(g24[r.c]!=null) r.g = Math.round(g24[r.c]/1e6)/1000;
+      if(p24[r.c]!=null) r.p = Math.round(p24[r.c]);
+      if(g14[r.c]!=null) r.g14 = Math.round(g14[r.c]/1e6)/1000;
+    });
+    rows.sort((a,b)=>b.g-a.g);
+    data = rows; live = true;
+    const now = new Date().toLocaleString("zh-HK", {timeZone:"Asia/Hong_Kong", hour12:false});
+    st.textContent = "✅ 即時數據讀取成功（" + now + " HKT 更新；世界銀行 API，2024 年數據）";
+  }catch(e){
+    data = SNAPSHOT.rows.map(r=>({...r})); live = false;
+    st.className = "status snap";
+    st.textContent = "⚠️ 即時讀取失敗（" + e.message + "），而家顯示 2026-11-30 06:57 HKT 嘅查核快照。撳「重新讀取」可以再試。";
+  }
+  render();
+}
+function renderTop10(){
+  const top = [...data].sort((a,b)=>b.g-a.g).slice(0,10);
+  const max = top[0].g;
+  $("top10").innerHTML = top.map((r,i)=>
+    '<div class="row"><div class="rank">'+(i+1)+'</div><div class="place"><div class="nm">'+dispName(r)+'</div><div class="sub">'+r.r+' · 人均 '+fmtPC(r.p)+' · 十年 '+fmtGrowth(r)+'</div></div><div class="barwrap"><div class="bar" style="width:'+Math.round(r.g/max*100)+'%"></div></div><div class="num">'+fmtGDP(r.g)+'</div></div>'
+  ).join("");
+}
+function renderList(){
+  const q = ($("q").value||"").toLowerCase();
+  const f = document.querySelector("#filters .chip.on").dataset.f;
+  const sort = $("sort").value;
+  let rows = data.filter(r => (f==="all" || regionGroup(r)===f) && (dispName(r).toLowerCase().includes(q) || r.c.toLowerCase().includes(q)));
+  if(sort==="gdp") rows.sort((a,b)=>b.g-a.g);
+  else if(sort==="gdpasc") rows.sort((a,b)=>a.g-b.g);
+  else if(sort==="pc") rows.sort((a,b)=>(b.p||0)-(a.p||0));
+  else if(sort==="growth") rows.sort((a,b)=>{ const ga=a.g14?(a.g/a.g14-1):-99, gb=b.g14?(b.g/b.g14-1):-99; return gb-ga; });
+  else rows.sort((a,b)=>dispName(a).localeCompare(dispName(b),"zh-Hant"));
+  const max = Math.max(...data.map(r=>r.g), 1);
+  const gdpRank = {}; [...data].sort((a,b)=>b.g-a.g).forEach((r,i)=>gdpRank[r.c]=i+1);
+  $("list").innerHTML = rows.map(r=>
+    '<div class="row"><div class="rank">'+gdpRank[r.c]+'</div><div class="place"><div class="nm">'+dispName(r)+'</div><div class="sub">'+r.r+' · 人均 '+fmtPC(r.p)+' · 十年 '+fmtGrowth(r)+'</div></div><div class="barwrap"><div class="bar" style="width:'+Math.max(1,Math.round(r.g/max*100))+'%"></div></div><div class="num">'+fmtGDP(r.g)+'<small>人均 '+fmtPC(r.p)+'</small></div></div>'
+  ).join("") || '<p style="color:#5a6076">搵唔到符合嘅國家，試下改搜尋字或者篩選。</p>';
+  $("count").textContent = "顯示 " + rows.length + " / 200 個國家" + (live ? "（即時數據）" : "（快照數據）");
+}
+function render(){ renderTop10(); renderList(); }
+document.querySelectorAll("#filters .chip").forEach(c=>c.addEventListener("click", ()=>{
+  document.querySelectorAll("#filters .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on"); renderList();
+}));
+$("q").addEventListener("input", renderList);
+$("sort").addEventListener("change", renderList);
+$("btnRefresh").addEventListener("click", loadLive);
+const ANSWERS = {
+  q1:{usa:"✅ 啱！美國 2024 年 GDP $29.30 萬億，拋離第二名中國 $18.73 萬億超過 1 萬億美元。", chn:"❌ 中國 $18.73 萬億係第二，美國 $29.30 萬億先係第一。", deu:"❌ 德國 $4.69 萬億只係排第三，唔夠美國嘅六分之一。"},
+  q2:{mco:"✅ 啱！摩納哥人均 $288,002，係世界平均 $13,717 嘅 21 倍。", lux:"❌ 盧森堡 $137,782 係第四，最高係摩納哥 $288,002。", usa:"❌ 美國人均 $86,170 只係排第 10，最高係摩納哥 $288,002。"},
+  q3:{"23":"✅ 啱！香港人均 $54,275，全球排第 23；第 39 係香港 GDP 總量嘅排名。", "39":"❌ 第 39 係香港 GDP 總量嘅排名；人均 GDP 香港排第 23。", "8":"❌ 第 8 係新加坡（$94,897）；香港人均排第 23。"},
+  q4:{ind:"✅ 啱！印度 $3.76 萬億，大過英國 $3.70 萬億約 $653 億，十年間由第 10 升到第 5。", gbr:"❌ 調轉咗！英國 $3.70 萬億，印度 $3.76 萬億大啲。", same:"❌ 唔係一樣：印度 $3.76 萬億，英國 $3.70 萬億，相差約 $653 億。"}
+};
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click", ()=>{
+  $("ans-"+b.dataset.a).textContent = ANSWERS[b.dataset.a][b.dataset.v];
+}));
+render();
+loadLive();
+</script>
+</body>
+</html>
