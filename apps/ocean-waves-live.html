@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 今日邊度浪最大？— 全球 26 個衝浪點即時浪高 | Daily Fun Web 第 016 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--ink:#12263a;--paper:#eef7fb;--yellow:#ffc93c;--teal:#2ec4b6;--blue:#1976d2;--deep:#0b4f6c;--red:#ef476f;--green:#06a77d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0b4f6c,#1976d2 55%,#2ec4b6);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.25)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:30px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--yellow)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px;background:linear-gradient(90deg,#2ec4b6,#1976d2,#0b4f6c)}
+  .num{width:96px;text-align:right;font-weight:900;font-size:20px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  #map{height:460px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);z-index:0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#3c4257;margin-top:8px}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--yellow)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--teal);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--yellow);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+  .dist div{background:#f4f6ff;border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#12263a;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="../archive/index.html" style="color:#ffc93c;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🌊 今日邊度浪最大？</h1>
+  <p>星期日朝早 7 點，全球 26 個著名衝浪點，浪最高係夏威夷 Banzai Pipeline 嘅 2.90 米，葡萄牙納扎雷 2.88 米排第二；香港大浪灣得 0.92 米、長沙得 0.44 米 — Pipeline 嘅浪係長沙嘅 6.6 倍。呢頁用 Open-Meteo 海洋 API 即時讀 26 個浪點嘅顯著浪高，睇下今日邊度最啱衝浪、邊度只係得個「浪」字。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊即時數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取即時數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big" id="statMax">2.90 米</div><div class="lbl">🌊 最高：夏威夷 Banzai Pipeline（快照 06:57 HKT）</div></div>
+    <div class="card"><div class="big">1.70 米</div><div class="lbl">📏 26 個浪點平均浪高</div></div>
+    <div class="card"><div class="big">9 個</div><div class="lbl">🏄 浪高 ≥ 2 米嘅浪點</div></div>
+    <div class="card"><div class="big">2.35 米</div><div class="lbl">🇪🇺 歐洲 8 個浪點平均，今日大西洋最勁</div></div>
+    <div class="card"><div class="big">0.92 米</div><div class="lbl">🇭🇰 香港大浪灣（長沙得 0.44 米，全場最細）</div></div>
+    <div class="card"><div class="big">11.85 秒</div><div class="lbl">〰️ 最長湧浪週期：墨西哥 Puerto Escondido</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 全球衝浪點即時浪高地圖</h2>
+    <p>每個圓點都係一個著名衝浪點，圓點愈大、顏色愈深，浪就愈高；撳入去睇浪高、湧浪高度同週期。地圖同下面排行榜用同一份即時數據畫出嚟。</p>
+    <div id="map"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#ef476f"></span>≥ 2 米（勁浪）</span>
+      <span><span class="dot" style="background:#ffc93c"></span>1–2 米（好玩）</span>
+      <span><span class="dot" style="background:#2ec4b6"></span>少過 1 米（平靜）</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 邊個浪點今日浪最大？</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="🔍 搜尋浪點，例如：納扎雷、Pipeline、大浪灣…">
+      <select id="sort">
+        <option value="high">🌊 最高排先</option>
+        <option value="low">🌊 最矮排先</option>
+        <option value="period">〰️ 湧浪週期最長排先</option>
+        <option value="name">🔤 按名稱</option>
+      </select>
+    </div>
+    <div class="controls" id="filters">
+      <button class="chip on" data-f="all">全部 26 個浪點</button>
+      <button class="chip" data-f="eu">🇪🇺 歐洲</button>
+      <button class="chip" data-f="am">🌎 美洲</button>
+      <button class="chip" data-f="ap">🌏 亞太及大洋洲</button>
+      <button class="chip" data-f="af">🌍 非洲</button>
+    </div>
+    <div id="list"></div>
+    <p id="count" style="color:#5a6076;font-size:14px"></p>
+  </div>
+
+  <div class="panel">
+    <h2>📊 浪高分佈：今日係咩日子？</h2>
+    <p>26 個浪點咁樣分佈 — 過 2 米嘅有 9 個，全部都係可以認真衝浪嘅日子；但留意：今日冇任何一個浪點過 3 米，同納扎雷世界紀錄 26.21 米差天共地。</p>
+    <div class="dist">
+      <div>🌊 勁浪 ≥ 2 米<br><b>9 個</b><br>7 個喺歐洲</div>
+      <div>🏄 好玩 1–2 米<br><b>12 個</b><br>啱啱好夠玩</div>
+      <div>🛟 平靜 &lt; 1 米<br><b>5 個</b><br>包括香港兩個浪點</div>
+    </div>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 估下先：衝浪冷知識小測驗</h2>
+    <p><b>Q1：</b>今朝快照，邊個浪點浪最高？</p>
+    <button data-a="q1" data-v="pipe">夏威夷 Banzai Pipeline（2.90 米）</button>
+    <button data-a="q1" data-v="naz">葡萄牙納扎雷（2.88 米）</button>
+    <button data-a="q1" data-v="waim">夏威夷 Waimea Bay（2.48 米）</button>
+    <p class="ans" id="ans-q1"></p>
+    <p><b>Q2：</b>人類衝過最大嘅浪有幾高？（健力士世界紀錄，喺納扎雷衝出嚟）</p>
+    <button data-a="q2" data-v="2621">26.21 米（2020 年，Sebastian Steudtner）</button>
+    <button data-a="q2" data-v="2438">24.38 米（2017 年，Rodrigo Koxa）</button>
+    <button data-a="q2" data-v="305">30.5 米</button>
+    <p class="ans" id="ans-q2"></p>
+    <p><b>Q3：</b>香港兩個浪點，邊個今朝浪高啲？</p>
+    <button data-a="q3" data-v="big">大浪灣（0.92 米）</button>
+    <button data-a="q3" data-v="cheung">長沙（0.44 米）</button>
+    <p class="ans" id="ans-q3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>🤔 點解今日歐洲浪咁大？</h2>
+    <p>今朝 9 個浪高 ≥ 2 米嘅浪點，有 <span class="hl">7 個喺歐洲</span>：納扎雷 2.88 米、埃里塞拉 2.78 米、佩尼謝 2.62 米、奧斯戈爾 2.42 米、蒙達卡 2.24 米、菲斯特拉爾 2.08 米、比亞里茨 2.02 米。歐洲 8 個浪點平均 2.35 米，明顯高過全球平均 1.70 米 — 因為北大西洋嘅湧浪正正打向葡萄牙、法國同英國西岸。</p>
+    <p>納扎雷更加係傳奇：岸邊有條深海峽谷（Nazaré Canyon）會將大西洋湧浪「聚焦」放大，先至造就到世界紀錄 — 2020 年德國衝浪手 Sebastian Steudtner 喺嗰度衝咗一幅 <span class="hl">26.21 米</span>高嘅浪，2022 年獲健力士確認為人類衝過最大嘅浪；之前紀錄係巴西 Rodrigo Koxa 2017 年嘅 24.38 米，同樣喺納扎雷。不過今日納扎雷得 2.88 米，離紀錄仲差 9 倍有多。</p>
+    <p>留意：呢度講嘅係「顯著浪高」（significant wave height）— 即係嗰一刻最高三分一浪嘅平均高度，唔等於沙灘上實際見到嘅浪高；數字每 15 分鐘更新一次，撳上面「重新讀取」可以睇最新數。浪高細唔代表冇危險，落水前記得睇埋當地救生員同天氣警告。</p>
+  </div>
+</main>
+<footer>
+  <p>📊 <b>數據來源：</b>Open-Meteo 海洋 API（marine-api.open-meteo.com/v1/marine，免費免金鑰，CC BY 4.0 授權）。浪高數據底層為歐洲中期天氣預報中心（ECMWF）WAM 波浪模式；變量包括 wave_height（顯著浪高）、swell_wave_height（湧浪高度）、swell_wave_period（湧浪週期），每 15 分鐘更新一次。26 個浪點座標為各衝浪點對出海面。</p>
+  <p>🕒 <b>查核快照：</b><span id="snapTime">2026-11-29 06:57 HKT</span> 讀到嘅數據；即時讀取失敗時會顯示呢份快照。快照數字：最高夏威夷 Banzai Pipeline 2.90 米、第二葡萄牙納扎雷 2.88 米、最低香港長沙 0.44 米；平均 1.70 米；≥ 2 米 9 個、1–2 米 12 個、少過 1 米 5 個；最長湧浪週期墨西哥 Puerto Escondido 11.85 秒。</p>
+  <p>🏄 <b>對照數字：</b>健力士世界紀錄 — 人類衝過最大嘅浪：26.21 米，2020 年 10 月德國 Sebastian Steudtner 喺葡萄牙納扎雷衝出，2022 年確認；之前紀錄 24.38 米，2017 年 11 月巴西 Rodrigo Koxa 同樣喺納扎雷衝出。</p>
+  <p>📚 過往期數：<a href="../archive/index.html">過往期數總覽</a> · 第 016 期 · 2026-11-29 · Daily Fun Web</p>
+</footer>
+<script>
+const SPOTS = [{"name": "Nazaré 納扎雷", "place": "葡萄牙", "lat": 39.62, "lon": -9.1, "wave": 2.88, "wind_wave": 0.02, "swell": 2.88, "swell_period": 10.45, "time": "2026-11-28T22:45", "tz": "Europe/Lisbon", "reg": "eu", "regLabel": "歐洲"}, {"name": "Peniche 佩尼謝", "place": "葡萄牙", "lat": 39.36, "lon": -9.4, "wave": 2.62, "wind_wave": 0.0, "swell": 2.62, "swell_period": 10.35, "time": "2026-11-28T22:45", "tz": "Europe/Lisbon", "reg": "eu", "regLabel": "歐洲"}, {"name": "Ericeira 埃里塞拉", "place": "葡萄牙", "lat": 38.96, "lon": -9.42, "wave": 2.78, "wind_wave": 0.0, "swell": 2.76, "swell_period": 10.55, "time": "2026-11-28T22:45", "tz": "Europe/Lisbon", "reg": "eu", "regLabel": "歐洲"}, {"name": "Hossegor 奧斯戈爾", "place": "法國", "lat": 43.66, "lon": -1.45, "wave": 2.42, "wind_wave": 0.0, "swell": 2.42, "swell_period": 11.1, "time": "2026-11-28T23:45", "tz": "Europe/Paris", "reg": "eu", "regLabel": "歐洲"}, {"name": "Biarritz 比亞里茨", "place": "法國", "lat": 43.48, "lon": -1.57, "wave": 2.02, "wind_wave": 0.0, "swell": 2.02, "swell_period": 11.2, "time": "2026-11-28T23:45", "tz": "Europe/Paris", "reg": "eu", "regLabel": "歐洲"}, {"name": "Mundaka 蒙達卡", "place": "西班牙", "lat": 43.41, "lon": -2.7, "wave": 2.24, "wind_wave": 0.02, "swell": 2.22, "swell_period": 11.15, "time": "2026-11-28T23:45", "tz": "Europe/Madrid", "reg": "eu", "regLabel": "歐洲"}, {"name": "Thurso 瑟索", "place": "英國蘇格蘭", "lat": 58.6, "lon": -3.55, "wave": 1.74, "wind_wave": 0.46, "swell": 1.56, "swell_period": 10.15, "time": "2026-11-28T22:45", "tz": "Europe/London", "reg": "eu", "regLabel": "歐洲"}, {"name": "Fistral 菲斯特拉爾", "place": "英國康沃爾", "lat": 50.42, "lon": -5.1, "wave": 2.08, "wind_wave": 0.26, "swell": 2.04, "swell_period": 9.45, "time": "2026-11-28T22:45", "tz": "Europe/London", "reg": "eu", "regLabel": "歐洲"}, {"name": "Banzai Pipeline", "place": "美國夏威夷", "lat": 21.67, "lon": -158.05, "wave": 2.9, "wind_wave": 0.52, "swell": 2.22, "swell_period": 8.9, "time": "2026-11-28T12:45", "tz": "Pacific/Honolulu", "reg": "am", "regLabel": "美洲"}, {"name": "Waimea Bay 威美亞灣", "place": "美國夏威夷", "lat": 21.64, "lon": -158.07, "wave": 2.48, "wind_wave": 0.36, "swell": 1.88, "swell_period": 8.9, "time": "2026-11-28T12:45", "tz": "Pacific/Honolulu", "reg": "am", "regLabel": "美洲"}, {"name": "Waikiki 威基基", "place": "美國夏威夷", "lat": 21.27, "lon": -157.82, "wave": 1.06, "wind_wave": 0.42, "swell": 0.62, "swell_period": 11.25, "time": "2026-11-28T12:45", "tz": "Pacific/Honolulu", "reg": "am", "regLabel": "美洲"}, {"name": "Trestles", "place": "美國加州", "lat": 33.38, "lon": -117.6, "wave": 0.96, "wind_wave": 0.0, "swell": 0.66, "swell_period": 9.15, "time": "2026-11-28T14:45", "tz": "America/Los_Angeles", "reg": "am", "regLabel": "美洲"}, {"name": "Malibu 馬里布", "place": "美國加州", "lat": 34.03, "lon": -118.68, "wave": 1.0, "wind_wave": 0.0, "swell": 0.9, "swell_period": 10.2, "time": "2026-11-28T14:45", "tz": "America/Los_Angeles", "reg": "am", "regLabel": "美洲"}, {"name": "Steamer Lane", "place": "美國加州", "lat": 36.95, "lon": -122.03, "wave": 1.82, "wind_wave": 0.0, "swell": 1.76, "swell_period": 9.9, "time": "2026-11-28T14:45", "tz": "America/Los_Angeles", "reg": "am", "regLabel": "美洲"}, {"name": "Teahupo'o", "place": "法屬波利尼西亞", "lat": -17.85, "lon": -149.27, "wave": 1.68, "wind_wave": 0.4, "swell": 1.38, "swell_period": 6.15, "time": "2026-11-28T12:45", "tz": "Pacific/Tahiti", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Cloudbreak", "place": "斐濟", "lat": -17.85, "lon": 177.2, "wave": 0.92, "wind_wave": 0.16, "swell": 0.68, "swell_period": 4.8, "time": "2026-11-29T10:45", "tz": "Pacific/Fiji", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Uluwatu 烏魯瓦圖", "place": "印尼峇里", "lat": -8.82, "lon": 115.08, "wave": 1.66, "wind_wave": 0.14, "swell": 1.62, "swell_period": 10.85, "time": "2026-11-29T06:45", "tz": "Asia/Makassar", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Bells Beach 貝爾斯海灘", "place": "澳洲", "lat": -38.37, "lon": 144.28, "wave": 1.48, "wind_wave": 0.66, "swell": 1.04, "swell_period": 5.55, "time": "2026-11-29T09:45", "tz": "Australia/Melbourne", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Byron Bay 拜倫灣", "place": "澳洲", "lat": -28.63, "lon": 153.62, "wave": 1.54, "wind_wave": 0.84, "swell": 1.3, "swell_period": 6.65, "time": "2026-11-29T09:45", "tz": "Australia/Sydney", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Snapper Rocks", "place": "澳洲黃金海岸", "lat": -28.16, "lon": 153.55, "wave": 1.52, "wind_wave": 0.7, "swell": 1.34, "swell_period": 6.5, "time": "2026-11-29T08:45", "tz": "Australia/Brisbane", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Jeffreys Bay 傑弗里斯灣", "place": "南非", "lat": -34.05, "lon": 24.92, "wave": 1.32, "wind_wave": 0.76, "swell": 1.02, "swell_period": 6.25, "time": "2026-11-29T00:45", "tz": "Africa/Johannesburg", "reg": "af", "regLabel": "非洲"}, {"name": "Durban 德班", "place": "南非", "lat": -29.86, "lon": 31.05, "wave": 1.5, "wind_wave": 0.52, "swell": 1.2, "swell_period": 5.7, "time": "2026-11-29T00:45", "tz": "Africa/Johannesburg", "reg": "af", "regLabel": "非洲"}, {"name": "大浪灣", "place": "香港", "lat": 22.24, "lon": 114.25, "wave": 0.92, "wind_wave": 0.32, "swell": 0.86, "swell_period": 5.35, "time": "2026-11-29T06:45", "tz": "Asia/Hong_Kong", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "長沙", "place": "香港", "lat": 22.23, "lon": 113.88, "wave": 0.44, "wind_wave": 0.2, "swell": 0.36, "swell_period": 4.5, "time": "2026-11-29T06:45", "tz": "Asia/Hong_Kong", "reg": "ap", "regLabel": "亞太及大洋洲"}, {"name": "Taghazout", "place": "摩洛哥", "lat": 30.55, "lon": -9.7, "wave": 0.96, "wind_wave": 0.06, "swell": 0.86, "swell_period": 9.05, "time": "2026-11-28T22:45", "tz": "Africa/Casablanca", "reg": "af", "regLabel": "非洲"}, {"name": "Puerto Escondido", "place": "墨西哥", "lat": 15.86, "lon": -97.08, "wave": 1.28, "wind_wave": 0.02, "swell": 1.02, "swell_period": 11.85, "time": "2026-11-28T16:45", "tz": "America/Mexico_City", "reg": "am", "regLabel": "美洲"}];
+const SNAPSHOT = JSON.parse(JSON.stringify(SPOTS));
+const API = "https://marine-api.open-meteo.com/v1/marine";
+let data = SNAPSHOT, live = false, map = null, markers = [];
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => n==null ? "—" : Number(n).toFixed(d);
+function colorFor(w){ return w>=2 ? "#ef476f" : w>=1 ? "#e8a100" : "#2ec4b6"; }
+function catFor(w){ return w>=2 ? "勁浪" : w>=1 ? "好玩" : "平靜"; }
+function buildURL(){
+  const lats = SPOTS.map(s=>s.lat).join(","), lons = SPOTS.map(s=>s.lon).join(",");
+  return API+"?latitude="+lats+"&longitude="+lons+"&current=wave_height,wind_wave_height,swell_wave_height,swell_wave_period&timezone=auto";
+}
+async function loadLive(){
+  const st = $("status");
+  st.className = "status"; st.textContent = "⏳ 載入緊即時數據…";
+  try{
+    const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 15000);
+    const r = await fetch(buildURL(), {signal: ctl.signal}); clearTimeout(t);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j = await r.json();
+    if(!Array.isArray(j) || j.length !== SPOTS.length) throw new Error("回應格式唔啱");
+    data = SPOTS.map((s,i)=>({...s, wave:j[i].current.wave_height, wind_wave:j[i].current.wind_wave_height, swell:j[i].current.swell_wave_height, swell_period:j[i].current.swell_wave_period, time:j[i].current.time}));
+    live = true;
+    const now = new Date().toLocaleString("zh-HK", {timeZone:"Asia/Hong_Kong", hour12:false});
+    st.textContent = "✅ 即時數據讀取成功（" + now + " HKT 更新，每 15 分鐘更新一次）";
+  }catch(e){
+    data = SNAPSHOT; live = false;
+    st.className = "status snap";
+    st.textContent = "⚠️ 即時讀取失敗（" + e.message + "），而家顯示 2026-11-29 06:57 HKT 嘅查核快照。撳「重新讀取」可以再試。";
+  }
+  render();
+}
+function initMap(){
+  if(typeof L === "undefined") return;
+  map = L.map("map").setView([20, 0], 2);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+}
+function renderMap(){
+  if(!map) return;
+  markers.forEach(m=>map.removeLayer(m)); markers = [];
+  data.forEach(s=>{
+    const r = 5 + Math.min(s.wave, 4) * 4;
+    const m = L.circleMarker([s.lat, s.lon], {radius:r, color:"#12263a", weight:1.5, fillColor:colorFor(s.wave), fillOpacity:0.85}).addTo(map);
+    m.bindPopup("<b>"+s.name+"</b>（"+s.place+"）<br>🌊 浪高 <b>"+fmt(s.wave)+" 米</b>（"+catFor(s.wave)+"）<br>〰️ 湧浪 "+fmt(s.swell)+" 米，週期 "+fmt(s.swell_period,1)+" 秒<br>🕒 當地時間 "+(s.time||"—").replace("T"," "));
+    markers.push(m);
+  });
+}
+function renderList(){
+  const q = ($("q").value||"").toLowerCase();
+  const f = document.querySelector("#filters .chip.on").dataset.f;
+  const sort = $("sort").value;
+  let rows = data.filter(s => (f==="all" || s.reg===f) && (s.name.toLowerCase().includes(q) || s.place.toLowerCase().includes(q) || s.regLabel.includes(q)));
+  if(sort==="high") rows.sort((a,b)=>b.wave-a.wave);
+  else if(sort==="low") rows.sort((a,b)=>a.wave-b.wave);
+  else if(sort==="period") rows.sort((a,b)=>b.swell_period-a.swell_period);
+  else rows.sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant"));
+  const max = Math.max(...data.map(s=>s.wave), 1);
+  $("list").innerHTML = rows.map((s,i)=>
+    '<div class="row"><div class="rank">'+(i+1)+'</div><div class="place"><div class="nm">'+s.name+'</div><div class="sub">'+s.place+' · '+s.regLabel+' · 湧浪 '+fmt(s.swell)+' 米／'+fmt(s.swell_period,1)+' 秒</div></div><div class="barwrap"><div class="bar" style="width:'+Math.round(s.wave/max*100)+'%"></div></div><div class="num">'+fmt(s.wave)+' 米<small>'+catFor(s.wave)+'</small></div></div>'
+  ).join("") || '<p style="color:#5a6076">搵唔到符合嘅浪點，試下改搜尋字或者篩選。</p>';
+  $("count").textContent = "顯示 " + rows.length + " / 26 個浪點" + (live ? "（即時數據）" : "（快照數據）");
+  const top = [...data].sort((a,b)=>b.wave-a.wave)[0];
+  $("statMax").textContent = fmt(top.wave) + " 米";
+}
+function render(){ renderList(); renderMap(); }
+document.querySelectorAll("#filters .chip").forEach(c=>c.addEventListener("click", ()=>{
+  document.querySelectorAll("#filters .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on"); renderList();
+}));
+$("q").addEventListener("input", renderList);
+$("sort").addEventListener("change", renderList);
+$("btnRefresh").addEventListener("click", loadLive);
+const ANSWERS = {q1:{pipe:"✅ 啱！Banzai Pipeline 今朝 2.90 米，全場最高，比納扎雷 2.88 米僅僅高 0.02 米。", naz:"❌ 差少少！納扎雷 2.88 米係第二，最高係 Banzai Pipeline 2.90 米。", waim:"❌ 唔係，Waimea Bay 2.48 米排第五，最高係 Banzai Pipeline 2.90 米。"}, q2:{2621:"✅ 啱！26.21 米，2020 年 Sebastian Steudtner 喺納扎雷衝出，2022 年獲健力士確認。", 2438:"❌ 24.38 米係 2017 年 Rodrigo Koxa 嘅舊紀錄，2020 年已經俾 Steudtner 嘅 26.21 米打破。", 305:"❌ 未有人衝過 30 米浪，紀錄係 26.21 米。"}, q3:{big:"✅ 啱！大浪灣 0.92 米，高過長沙 0.44 米一倍有多。", cheung:"❌ 調轉咗！長沙得 0.44 米，全場最細；大浪灣 0.92 米高啲。"}};
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click", ()=>{
+  $("ans-"+b.dataset.a).textContent = ANSWERS[b.dataset.a][b.dataset.v];
+}));
+initMap();
+loadLive();
+</script>
+</body>
+</html>
