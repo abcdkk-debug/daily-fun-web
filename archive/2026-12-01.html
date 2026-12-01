@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌫️ 而家全世界邊度空氣最差？— 全球 39 城即時空氣質素 | Daily Fun Web 第 018 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--ink:#1e2a1e;--paper:#fbf7ea;--gold:#f5b301;--green:#1d7a4f;--deep:#0f3d2e;--blue:#1d4ed8;--red:#d64541}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#3b2f4a,#7b2fbe 55%,#f5b301);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:110px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .aqi-badge{display:inline-block;min-width:52px;text-align:center;border-radius:999px;padding:3px 10px;font-weight:900;font-size:16px;border:2px solid var(--ink)}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  #map{height:420px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#1e2a1e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🌫️ 而家全世界邊度空氣最差？</h1>
+  <p>今朝全球 39 個大城市入面，最差係巴基斯坦拉合爾，美國 AQI 高達 286「非常唔健康」，PM2.5 有 260.8 微克／立方米，係世衞年均指引嘅 52 倍。香港今朝 AQI 112「對敏感人士唔健康」，39 城排第 10 差。呢頁用 Open-Meteo 空氣質素 API 即時讀 39 城數據，睇下邊度嘅空氣最唔吸得。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊即時數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取即時數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">😷 拉合爾</div><div class="lbl">空氣最差<br>美國 AQI 286（非常唔健康）</div></div>
+    <div class="card"><div class="big">🌿 奧克蘭</div><div class="lbl">空氣最好<br>美國 AQI 21（良好）</div></div>
+    <div class="card"><div class="big">🇭🇰 112</div><div class="lbl">香港美國 AQI<br>「對敏感人士唔健康」，39 城第 10 差</div></div>
+    <div class="card"><div class="big">260.8</div><div class="lbl">拉合爾 PM2.5（µg/m³）<br>世衞年均指引 5 嘅 52 倍</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>📊 39 城空氣質素分佈（美國 AQI 分級）</h2>
+    <p>良好 0–50、普通 51–100、對敏感人士唔健康 101–150、唔健康 151–200、非常唔健康 201–300、危害 301+。今朝 39 城平均 AQI 90.1，平均 PM2.5 係 36.9 µg/m³。</p>
+    <div class="dist" id="dist"></div>
+    <p>⚠️ 有 <b>25 個城市</b> PM2.5 高過世衞 24 小時指引 15 µg/m³，當中 <b>11 個</b>高過 35 µg/m³。亞洲 18 城平均 AQI 127.9，遠差過歐洲 9 城平均 54.7。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 全球空氣質素地圖</h2>
+    <p>圓點顏色 = 美國 AQI 分級，撳任何一點睇該城市 AQI、PM2.5、PM10 同當地時間。</p>
+    <div id="map"></div>
+    <p class="legend"><span style="background:#1d7a4f"></span>良好 0–50　<span style="background:#eab308"></span>普通 51–100　<span style="background:#ea580c"></span>敏感人士唔健康 101–150　<span style="background:#dc2626"></span>唔健康 151–200　<span style="background:#7b2fbe"></span>非常唔健康 201–300</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 空氣最差頭十名（美國 AQI）</h2>
+    <div id="top10"></div>
+    <p>💡 冷知識：北京 PM2.5 得 44.4 µg/m³，唔算最高，但美國 AQI 衝到 213 排第三 — 因為 AQI 係綜合 PM2.5、PM10、臭氧、二氧化氮等多種污染物計出嚟，唔係單睇 PM2.5。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 39 城完整排名</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋城市名…（例如：香港、東京）">
+      <select id="sort">
+        <option value="aqi-desc">按 AQI 由差到好</option>
+        <option value="aqi-asc">按 AQI 由好到差</option>
+        <option value="pm-desc">按 PM2.5 由高到低</option>
+        <option value="name">按城市名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部 39 城</button>
+      <button class="chip" data-cat="良好">良好</button>
+      <button class="chip" data-cat="普通">普通</button>
+      <button class="chip" data-cat="對敏感人士唔健康">敏感人士唔健康</button>
+      <button class="chip" data-cat="唔健康">唔健康</button>
+      <button class="chip" data-cat="非常唔健康">非常唔健康</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 今朝全球 39 城入面，邊個城市空氣最差？</b></p>
+    <button data-a="拉合爾，美國 AQI 286，PM2.5 260.8 µg/m³，係世衞年均指引嘅 52 倍。">A. 拉合爾（巴基斯坦）</button>
+    <button data-a="錯！德里 AQI 233 排第二，最差係拉合爾 286。">B. 德里（印度）</button>
+    <button data-a="錯！北京 AQI 213 排第三，最差係拉合爾 286。">C. 北京</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 香港今朝空氣質素點？</b></p>
+    <button data-a="錯！香港 AQI 112，係「對敏感人士唔健康」，PM2.5 30.5 µg/m³，39 城排第 10 差。">A. 良好，AQI 得 45</button>
+    <button data-a="啱！香港今朝 AQI 112「對敏感人士唔健康」，PM2.5 30.5 µg/m³，39 城排第 10 差。">B. AQI 112，對敏感人士唔健康</button>
+    <button data-a="錯！香港 AQI 112，未去到「唔健康」（151+）。">C. 唔健康，AQI 過 150</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 世衞建議嘅 PM2.5 年均指引係幾多？</b></p>
+    <button data-a="啱！世衞 PM2.5 年均指引係 5 µg/m³；拉合爾今朝 260.8，係指引嘅 52 倍。">A. 5 µg/m³</button>
+    <button data-a="錯！15 µg/m³ 係世衞 24 小時指引，年均指引係 5 µg/m³。">B. 15 µg/m³</button>
+    <button data-a="錯！35 µg/m³ 唔係世衞指引，年均指引係 5 µg/m³。">C. 35 µg/m³</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo 空氣質素 API</a>（免費、免金鑰；底層數據來自歐洲中期天氣預報中心 CAMS 哥白尼大氣監測服務），即時讀取 39 個城市嘅 PM2.5、PM10、美國 AQI 同歐洲 AQI。美國 AQI 綜合多種污染物（PM2.5、PM10、臭氧、二氧化氮、二氧化硫、一氧化碳）取最差一項計出。快照查核時間：<b>2026-12-01 約 07:00 HKT</b>（各城市時間為當地時間）。世衞 PM2.5 指引：年均 5 µg/m³、24 小時 15 µg/m³。頁面載入時會即時再讀一次 API，讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：空氣質素數據係模式推算值，唔等於地面監測站實測；出街前請再睇本地官方監測（香港：環保署空氣質素健康指數）。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 018 期 · 2026-12-01 · 數據來源：Open-Meteo 空氣質素 API（CAMS） · 由 K仔 每日製作
+</footer>
+<script>
+const SNAPSHOT = [{"city": "香港", "lat": 22.3193, "lon": 114.1694, "time": "2026-12-01T06:00", "pm2_5": 30.5, "pm10": 34.9, "us_aqi": 112, "eu_aqi": 57}, {"city": "北京", "lat": 39.9042, "lon": 116.4074, "time": "2026-12-01T06:00", "pm2_5": 44.4, "pm10": 61.2, "us_aqi": 213, "eu_aqi": 58}, {"city": "上海", "lat": 31.2304, "lon": 121.4737, "time": "2026-12-01T06:00", "pm2_5": 85.0, "pm10": 88.5, "us_aqi": 154, "eu_aqi": 78}, {"city": "德里", "lat": 28.6139, "lon": 77.209, "time": "2026-12-01T03:30", "pm2_5": 169.5, "pm10": 170.9, "us_aqi": 233, "eu_aqi": 112}, {"city": "拉合爾", "lat": 31.5204, "lon": 74.3587, "time": "2026-12-01T03:00", "pm2_5": 260.8, "pm10": 261.7, "us_aqi": 286, "eu_aqi": 148}, {"city": "達卡", "lat": 23.8103, "lon": 90.4125, "time": "2026-12-01T04:00", "pm2_5": 28.6, "pm10": 29.5, "us_aqi": 116, "eu_aqi": 48}, {"city": "加爾各答", "lat": 22.5726, "lon": 88.3639, "time": "2026-12-01T03:30", "pm2_5": 45.4, "pm10": 47.1, "us_aqi": 121, "eu_aqi": 57}, {"city": "孟買", "lat": 19.076, "lon": 72.8777, "time": "2026-12-01T03:30", "pm2_5": 95.2, "pm10": 98.7, "us_aqi": 181, "eu_aqi": 82}, {"city": "雅加達", "lat": -6.2088, "lon": 106.8456, "time": "2026-12-01T05:00", "pm2_5": 100.1, "pm10": 100.4, "us_aqi": 165, "eu_aqi": 84}, {"city": "曼谷", "lat": 13.7563, "lon": 100.5018, "time": "2026-12-01T05:00", "pm2_5": 21.7, "pm10": 23.0, "us_aqi": 68, "eu_aqi": 53}, {"city": "胡志明市", "lat": 10.8231, "lon": 106.6297, "time": "2026-12-01T05:00", "pm2_5": 24.0, "pm10": 24.9, "us_aqi": 68, "eu_aqi": 49}, {"city": "馬尼拉", "lat": 14.5995, "lon": 120.9842, "time": "2026-12-01T06:00", "pm2_5": 5.2, "pm10": 6.4, "us_aqi": 32, "eu_aqi": 20}, {"city": "吉隆坡", "lat": 3.139, "lon": 101.6869, "time": "2026-12-01T06:00", "pm2_5": 15.3, "pm10": 15.3, "us_aqi": 88, "eu_aqi": 59}, {"city": "新加坡", "lat": 1.3521, "lon": 103.8198, "time": "2026-12-01T06:00", "pm2_5": 8.6, "pm10": 9.9, "us_aqi": 67, "eu_aqi": 44}, {"city": "首爾", "lat": 37.5665, "lon": 126.978, "time": "2026-12-01T07:00", "pm2_5": 46.4, "pm10": 54.8, "us_aqi": 89, "eu_aqi": 58}, {"city": "東京", "lat": 35.6762, "lon": 139.6503, "time": "2026-12-01T07:00", "pm2_5": 55.2, "pm10": 55.9, "us_aqi": 151, "eu_aqi": 63}, {"city": "大阪", "lat": 34.6937, "lon": 135.5023, "time": "2026-12-01T07:00", "pm2_5": 32.8, "pm10": 35.7, "us_aqi": 92, "eu_aqi": 57}, {"city": "台北", "lat": 25.0329, "lon": 121.5654, "time": "2026-12-01T06:00", "pm2_5": 23.3, "pm10": 28.1, "us_aqi": 67, "eu_aqi": 45}, {"city": "倫敦", "lat": 51.5074, "lon": -0.1278, "time": "2026-11-30T22:00", "pm2_5": 2.6, "pm10": 5.1, "us_aqi": 32, "eu_aqi": 25}, {"city": "巴黎", "lat": 48.8566, "lon": 2.3522, "time": "2026-11-30T23:00", "pm2_5": 13.5, "pm10": 18.8, "us_aqi": 61, "eu_aqi": 48}, {"city": "柏林", "lat": 52.52, "lon": 13.405, "time": "2026-11-30T23:00", "pm2_5": 23.5, "pm10": 25.8, "us_aqi": 68, "eu_aqi": 50}, {"city": "馬德里", "lat": 40.4168, "lon": -3.7038, "time": "2026-11-30T23:00", "pm2_5": 33.4, "pm10": 37.8, "us_aqi": 54, "eu_aqi": 65}, {"city": "羅馬", "lat": 41.9028, "lon": 12.4964, "time": "2026-11-30T23:00", "pm2_5": 15.9, "pm10": 19.4, "us_aqi": 54, "eu_aqi": 41}, {"city": "阿姆斯特丹", "lat": 52.3676, "lon": 4.9041, "time": "2026-11-30T23:00", "pm2_5": 11.0, "pm10": 13.8, "us_aqi": 57, "eu_aqi": 42}, {"city": "莫斯科", "lat": 55.7558, "lon": 37.6173, "time": "2026-12-01T01:00", "pm2_5": 31.2, "pm10": 36.8, "us_aqi": 106, "eu_aqi": 60}, {"city": "伊斯坦堡", "lat": 41.0082, "lon": 28.9784, "time": "2026-12-01T01:00", "pm2_5": 4.7, "pm10": 8.1, "us_aqi": 32, "eu_aqi": 22}, {"city": "開羅", "lat": 30.0444, "lon": 31.2357, "time": "2026-12-01T00:00", "pm2_5": 48.1, "pm10": 200.7, "us_aqi": 99, "eu_aqi": 82}, {"city": "拉各斯", "lat": 6.5244, "lon": 3.3792, "time": "2026-11-30T23:00", "pm2_5": 19.8, "pm10": 30.4, "us_aqi": 74, "eu_aqi": 43}, {"city": "約翰內斯堡", "lat": -26.2041, "lon": 28.0473, "time": "2026-12-01T00:00", "pm2_5": 65.2, "pm10": 65.4, "us_aqi": 80, "eu_aqi": 68}, {"city": "紐約", "lat": 40.7128, "lon": -74.006, "time": "2026-11-30T17:00", "pm2_5": 2.5, "pm10": 2.7, "us_aqi": 45, "eu_aqi": 29}, {"city": "洛杉磯", "lat": 34.0522, "lon": -118.2437, "time": "2026-11-30T14:00", "pm2_5": 5.0, "pm10": 5.9, "us_aqi": 70, "eu_aqi": 23}, {"city": "芝加哥", "lat": 41.8781, "lon": -87.6298, "time": "2026-11-30T16:00", "pm2_5": 9.4, "pm10": 9.5, "us_aqi": 51, "eu_aqi": 36}, {"city": "多倫多", "lat": 43.6532, "lon": -79.3832, "time": "2026-11-30T17:00", "pm2_5": 1.4, "pm10": 1.4, "us_aqi": 30, "eu_aqi": 24}, {"city": "墨西哥城", "lat": 19.4326, "lon": -99.1332, "time": "2026-11-30T16:00", "pm2_5": 15.1, "pm10": 15.3, "us_aqi": 80, "eu_aqi": 64}, {"city": "聖保羅", "lat": -23.5505, "lon": -46.6333, "time": "2026-11-30T19:00", "pm2_5": 6.3, "pm10": 6.5, "us_aqi": 52, "eu_aqi": 42}, {"city": "悉尼", "lat": -33.8688, "lon": 151.2093, "time": "2026-12-01T09:00", "pm2_5": 17.8, "pm10": 28.5, "us_aqi": 59, "eu_aqi": 42}, {"city": "墨爾本", "lat": -37.8136, "lon": 144.9631, "time": "2026-12-01T09:00", "pm2_5": 14.7, "pm10": 23.1, "us_aqi": 59, "eu_aqi": 39}, {"city": "奧克蘭", "lat": -36.8485, "lon": 174.7633, "time": "2026-12-01T11:00", "pm2_5": 2.6, "pm10": 3.8, "us_aqi": 21, "eu_aqi": 14}, {"city": "雷克雅未克", "lat": 64.1466, "lon": -21.9426, "time": "2026-11-30T22:00", "pm2_5": 3.3, "pm10": 5.5, "us_aqi": 28, "eu_aqi": 26}];
+const SNAPSHOT_LABEL = "快照 2026-12-01 約 07:00 HKT";
+const API_URL = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.3193,39.9042,31.2304,28.6139,31.5204,23.8103,22.5726,19.076,-6.2088,13.7563,10.8231,14.5995,3.139,1.3521,37.5665,35.6762,34.6937,25.0329,51.5074,48.8566,52.52,40.4168,41.9028,52.3676,55.7558,41.0082,30.0444,6.5244,-26.2041,40.7128,34.0522,41.8781,43.6532,19.4326,-23.5505,-33.8688,-37.8136,-36.8485,64.1466&longitude=114.1694,116.4074,121.4737,77.209,74.3587,90.4125,88.3639,72.8777,106.8456,100.5018,106.6297,120.9842,101.6869,103.8198,126.978,139.6503,135.5023,121.5654,-0.1278,2.3522,13.405,-3.7038,12.4964,4.9041,37.6173,28.9784,31.2357,3.3792,28.0473,-74.006,-118.2437,-87.6298,-79.3832,-99.1332,-46.6333,151.2093,144.9631,174.7633,-21.9426&current=pm2_5,pm10,us_aqi,european_aqi&timezone=auto";
+function catOf(a){
+  if(a<=50) return {name:"良好",color:"#1d7a4f",bg:"#e6f7ee"};
+  if(a<=100) return {name:"普通",color:"#8a6d00",bg:"#fff8d6"};
+  if(a<=150) return {name:"對敏感人士唔健康",color:"#c2570a",bg:"#ffedd5"};
+  if(a<=200) return {name:"唔健康",color:"#b91c1c",bg:"#fee2e2"};
+  if(a<=300) return {name:"非常唔健康",color:"#7b2fbe",bg:"#f3e8ff"};
+  return {name:"危害",color:"#7e0023",bg:"#fde8e8"};
+}
+let data = SNAPSHOT.slice();
+let map, markers = [];
+function fmtTime(t){ return t ? t.replace("T"," ") : "—"; }
+function render(){
+  const q = (document.getElementById("q").value||"").trim();
+  const sort = document.getElementById("sort").value;
+  const cat = document.querySelector("#chips .chip.on").dataset.cat;
+  let rows = data.filter(d => (!q || d.city.includes(q)) && (cat==="all" || catOf(d.us_aqi).name===cat));
+  if(sort==="aqi-desc") rows.sort((a,b)=>b.us_aqi-a.us_aqi);
+  if(sort==="aqi-asc") rows.sort((a,b)=>a.us_aqi-b.us_aqi);
+  if(sort==="pm-desc") rows.sort((a,b)=>b.pm2_5-a.pm2_5);
+  if(sort==="name") rows.sort((a,b)=>a.city.localeCompare(b.city,"zh-Hant"));
+  const maxAqi = Math.max(...data.map(d=>d.us_aqi),1);
+  document.getElementById("list").innerHTML = rows.length ? rows.map((d,i)=>{
+    const c = catOf(d.us_aqi);
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.city}</div><div class="sub">當地時間 ${fmtTime(d.time)} · PM2.5 ${d.pm2_5} µg/m³ · PM10 ${d.pm10} µg/m³ · 歐洲 AQI ${d.eu_aqi}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.round(d.us_aqi/maxAqi*100)}%;background:${c.color}"></div></div>
+    <div class="num"><span class="aqi-badge" style="color:${c.color};background:${c.bg}">${d.us_aqi}</span><small>${c.name}</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅城市，試下改搜尋字或者篩選。</p>";
+  // distribution
+  const counts = {};
+  data.forEach(d=>{ const n=catOf(d.us_aqi).name; counts[n]=(counts[n]||0)+1; });
+  const order = ["良好","普通","對敏感人士唔健康","唔健康","非常唔健康","危害"];
+  document.getElementById("dist").innerHTML = order.filter(n=>counts[n]).map(n=>{
+    const c = catOf(n==="良好"?10:n==="普通"?60:n==="對敏感人士唔健康"?120:n==="唔健康"?180:n==="非常唔健康"?250:400);
+    return `<div style="background:${c.bg}"><b style="color:${c.color}">${counts[n]}</b><br>${n}</div>`;
+  }).join("");
+  // top 10
+  const top = data.slice().sort((a,b)=>b.us_aqi-a.us_aqi).slice(0,10);
+  document.getElementById("top10").innerHTML = top.map((d,i)=>{
+    const c = catOf(d.us_aqi);
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.city}</div><div class="sub">PM2.5 ${d.pm2_5} µg/m³</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.round(d.us_aqi/maxAqi*100)}%;background:${c.color}"></div></div>
+    <div class="num"><span class="aqi-badge" style="color:${c.color};background:${c.bg}">${d.us_aqi}</span><small>${c.name}</small></div></div>`;
+  }).join("");
+  drawMap();
+}
+function drawMap(){
+  try{
+    if(!window.L) return;
+    if(!map){
+      map = L.map("map").setView([30,40],2);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+    }
+    markers.forEach(m=>map.removeLayer(m)); markers=[];
+    data.forEach(d=>{
+      const c = catOf(d.us_aqi);
+      const m = L.circleMarker([d.lat,d.lon],{radius:6+Math.min(d.us_aqi,300)/40,color:"#1e2a1e",weight:1.5,fillColor:c.color,fillOpacity:.85})
+        .bindPopup(`<b>${d.city}</b><br>美國 AQI：<b>${d.us_aqi}</b>（${c.name}）<br>PM2.5：${d.pm2_5} µg/m³<br>PM10：${d.pm10} µg/m³<br>歐洲 AQI：${d.eu_aqi}<br>當地時間：${fmtTime(d.time)}`);
+      m.addTo(map); markers.push(m);
+    });
+  }catch(e){ console.error(e); }
+}
+async function loadLive(){
+  const st = document.getElementById("status");
+  try{
+    const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(),15000);
+    const r = await fetch(API_URL,{signal:ctrl.signal}); clearTimeout(t);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j = await r.json();
+    const arr = Array.isArray(j)?j:[j];
+    if(arr.length!==SNAPSHOT.length || !arr.every(x=>x.current&&typeof x.current.us_aqi==="number")) throw new Error("數據不完整");
+    data = arr.map((x,i)=>({city:SNAPSHOT[i].city,lat:SNAPSHOT[i].lat,lon:SNAPSHOT[i].lon,
+      time:x.current.time,pm2_5:x.current.pm2_5,pm10:x.current.pm10,us_aqi:x.current.us_aqi,eu_aqi:x.current.european_aqi}));
+    const worst = data.slice().sort((a,b)=>b.us_aqi-a.us_aqi)[0];
+    st.className="status";
+    st.innerHTML = `✅ 已讀到即時數據（${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"}) } HKT 讀取）。而家最差係 <b>${worst.city}</b>，美國 AQI <b>${worst.us_aqi}</b>。`;
+    render();
+  }catch(e){
+    st.className="status snap";
+    st.innerHTML = `⚠️ 即時讀取唔到（${e.message}），而家顯示 ${SNAPSHOT_LABEL} 嘅已核實快照。撳「重新讀取即時數據」可以再試。`;
+    data = SNAPSHOT.slice(); render();
+  }
+}
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
+}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el = b.nextElementSibling;
+  while(el && !(el.classList && el.classList.contains("ans"))) el = el.nextElementSibling;
+  if(el) el.textContent = b.dataset.a;
+}));
+render(); loadLive();
+</script>
+</body>
+</html>
