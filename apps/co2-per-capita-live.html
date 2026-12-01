@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏭 邊個國家人均排碳最多？— 全球人均二氧化碳排放 | Daily Fun Web 第 019 期</title>
+<style>
+  :root{--ink:#23272e;--paper:#faf6ec;--gold:#f5b301;--green:#1d7a4f;--deep:#3d3a35;--blue:#1d4ed8;--red:#d64541;--orange:#ea580c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#23272e,#4a4a45 55%,#ea580c);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:110px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  .tchip{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;margin:3px;font-family:inherit}
+  .tchip.on{color:#fff}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+  svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="archive/index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🏭 邊個國家人均排碳最多？</h1>
+  <p>2025 年全球 218 個國家入面，人均二氧化碳排放最高係卡塔爾，每人每年 31.47 噸，係全球平均 4.74 噸嘅 6.6 倍、係最低嘅剛果民主共和國（0.04 噸）嘅近 800 倍。香港每人 4.12 噸，218 國排第 85，低過全球平均。呢頁用 Our World in Data（原始數據：Global Carbon Budget 2025）即時讀全球人均排碳數據，睇下邊個國家最「大食」。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊最新數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取最新數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">🇶🇦 31.47 噸</div><div class="lbl">卡塔爾人均排碳最高<br>全球平均 4.74 噸嘅 6.6 倍</div></div>
+    <div class="card"><div class="big">🇨🇩 0.04 噸</div><div class="lbl">剛果民主共和國最低<br>只係卡塔爾嘅 1/787</div></div>
+    <div class="card"><div class="big">🇭🇰 4.12 噸</div><div class="lbl">香港人均排碳<br>218 國排第 85，低過全球平均</div></div>
+    <div class="card"><div class="big">🇨🇳 31.8%</div><div class="lbl">中國總排放佔全球<br>12.42 Gt，全球第一</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>📊 218 國人均排碳分佈（2025 年，噸／人／年）</h2>
+    <p>一半國家人均少過 3.14 噸（中位數），平均數 4.51 噸；有 10 個國家人均超過 15 噸，54 個國家少過 1 噸。</p>
+    <div class="dist" id="dist"></div>
+    <p>💡 冷知識：頭十名入面有 7 個係中東產油國（卡塔爾、巴林、科威特、阿聯酋、沙特阿拉伯、阿曼），另外 3 個係加勒比海／太平洋島國同地區；美國 14.5 噸排第 12，中國 8.77 噸排第 29，印度 2.19 噸排第 131。</p>
+  </div>
+
+  <div class="panel">
+    <h2>📈 2000–2025 年走勢：邊個升、邊個跌？</h2>
+    <p>撳下面掣揀想睇嘅地方。卡塔爾由 2000 年人均 56.85 噸跌到 2025 年 31.47 噸（-44.6%）；美國由 21.38 噸跌到 14.5 噸（-32.2%）；中國由 2.88 噸升到 8.77 噸（+204.5%）；香港由 5.93 噸跌到 4.12 噸（-30.5%）；全球平均由 4.13 噸升到 4.74 噸（+14.8%）。</p>
+    <div id="trendChips" style="margin:8px 0"></div>
+    <div id="trendChart"></div>
+    <p class="legend">單位：噸二氧化碳／人／年。數據來源：Our World in Data／Global Carbon Budget。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 人均排碳頭十名（2025 年）</h2>
+    <div id="top10"></div>
+    <p>💡 冷知識：卡塔爾人均排碳高，主因係天然氣開採同液化、加上人口得約 300 萬；但講總排放量，卡塔爾一年只排 98.1 Mt，唔夠中國 12,417 Mt 嘅 1%。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🌍 總排放量頭五名（2025 年）</h2>
+    <div id="topTotal"></div>
+    <p>💡 人均同總量係兩回事：中國總排放全球第一（佔全球 31.8%），但人均 8.77 噸只排第 29；美國總量第二、人均排第 12；印度總量第三，但人均 2.19 噸只排第 131。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 完整排名</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋國家名…（例如：香港、中國、美國）">
+      <select id="sort">
+        <option value="pc-desc">按人均排碳由高到低</option>
+        <option value="pc-asc">按人均排碳由低到高</option>
+        <option value="total-desc">按總排放量由高到低</option>
+        <option value="name">按國家名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部</button>
+      <button class="chip" data-cat="gt15">超過 15 噸</button>
+      <button class="chip" data-cat="10-15">10–15 噸</button>
+      <button class="chip" data-cat="5-10">5–10 噸</button>
+      <button class="chip" data-cat="2-5">2–5 噸</button>
+      <button class="chip" data-cat="1-2">1–2 噸</button>
+      <button class="chip" data-cat="lt1">少過 1 噸</button>
+    </div>
+    <div id="list"></div>
+    <p class="legend" id="listNote"></p>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 2025 年邊個國家人均二氧化碳排放最高？</b></p>
+    <button data-a="啱！卡塔爾人均 31.47 噸全球最高，係全球平均 4.74 噸嘅 6.6 倍。">A. 卡塔爾</button>
+    <button data-a="錯！美國人均 14.5 噸排第 12，最高係卡塔爾 31.47 噸。">B. 美國</button>
+    <button data-a="錯！中國人均 8.77 噸排第 29，最高係卡塔爾 31.47 噸。">C. 中國</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 香港人均排碳喺全球 218 國排第幾？</b></p>
+    <button data-a="錯！香港人均 4.12 噸，排第 85，低過全球平均 4.74 噸。">A. 第 29</button>
+    <button data-a="錯！香港人均 4.12 噸，排第 85，低過全球平均 4.74 噸。">B. 第 131</button>
+    <button data-a="啱！香港人均 4.12 噸，218 國排第 85，低過全球平均 4.74 噸；2000 年香港人均 5.93 噸，25 年間跌咗 30.5%。">C. 第 85</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 邊個國家嘅二氧化碳總排放量佔全球最多？佔幾多？</b></p>
+    <button data-a="錯！美國總排放 5.04 Gt 排第二，佔全球約 12.9%。">A. 美國，約 12.9%</button>
+    <button data-a="啱！中國 2025 年總排放 12.42 Gt，佔全球 38.995 Gt 嘅 31.8%，全球第一。">B. 中國，31.8%</button>
+    <button data-a="錯！印度總排放 3.20 Gt 排第三，佔全球約 8.2%。">C. 印度，約 8.2%</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://ourworldindata.org/grapher/co2" target="_blank" rel="noopener">Our World in Data「Annual CO₂ emissions (per capita)」</a>及<a href="https://ourworldindata.org/grapher/annual-co2-emissions" target="_blank" rel="noopener">「Annual CO₂ emissions」</a>，原始數據來自 <b>Global Carbon Budget 2025</b>（全球碳預算），經 Our World in Data 開放數據平台發佈（CC BY 授權），免金鑰。數據年份：<b>2025 年</b>，全球 218 個國家／地區有人均數據。人均排放 = 該國全年二氧化碳總排放量 ÷ 人口；只計化石燃料燃燒同水泥生產產生嘅二氧化碳，唔包括土地利用變化。快照查核時間：<b>2026-12-02 約 07:00 HKT</b>。頁面載入時會即時再讀一次 OWID 數據，讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：人均排放高唔等於總排放高（例如卡塔爾人均第一、總量唔入頭十）；比較各國時要人均同總量一齊睇。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 019 期 · 2026-12-02 · 數據來源：Our World in Data／Global Carbon Budget 2025 · 由 K仔 每日製作
+</footer>
+<script>
+const SNAPSHOT = [{"zh":"卡塔爾","en":"Qatar","code":"QAT","pc":31.47,"total_mt":98.1,"rank":1},{"zh":"汶萊","en":"Brunei","code":"BRN","pc":23.2,"total_mt":10.8,"rank":2},{"zh":"巴林","en":"Bahrain","code":"BHR","pc":22.5,"total_mt":37.0,"rank":3},{"zh":"科威特","en":"Kuwait","code":"KWT","pc":22.46,"total_mt":112.9,"rank":4},{"zh":"阿聯酋","en":"United Arab Emirates","code":"ARE","pc":20.74,"total_mt":235.3,"rank":5},{"zh":"千里達及托巴哥","en":"Trinidad and Tobago","code":"TTO","pc":19.48,"total_mt":29.4,"rank":6},{"zh":"沙特阿拉伯","en":"Saudi Arabia","code":"SAU","pc":18.46,"total_mt":638.2,"rank":7},{"zh":"聖馬丁（荷屬）","en":"Sint Maarten (Dutch part)","code":"SXM","pc":18.03,"total_mt":0.8,"rank":8},{"zh":"新喀里多尼亞","en":"New Caledonia","code":"NCL","pc":17.45,"total_mt":5.2,"rank":9},{"zh":"阿曼","en":"Oman","code":"OMN","pc":16.25,"total_mt":89.3,"rank":10},{"zh":"哈薩克","en":"Kazakhstan","code":"KAZ","pc":14.87,"total_mt":310.0,"rank":11},{"zh":"美國","en":"United States","code":"USA","pc":14.5,"total_mt":5035.6,"rank":12},{"zh":"澳洲","en":"Australia","code":"AUS","pc":14.04,"total_mt":378.8,"rank":13},{"zh":"法羅群島","en":"Faroe Islands","code":"FRO","pc":13.81,"total_mt":0.8,"rank":14},{"zh":"帛琉","en":"Palau","code":"PLW","pc":13.77,"total_mt":0.2,"rank":15},{"zh":"加拿大","en":"Canada","code":"CAN","pc":13.64,"total_mt":547.3,"rank":16},{"zh":"俄羅斯","en":"Russia","code":"RUS","pc":12.27,"total_mt":1766.7,"rank":17},{"zh":"蒙古","en":"Mongolia","code":"MNG","pc":11.86,"total_mt":41.7,"rank":18},{"zh":"聖皮埃爾和密克隆","en":"Saint Pierre and Miquelon","code":"SPM","pc":11.69,"total_mt":0.1,"rank":19},{"zh":"土庫曼","en":"Turkmenistan","code":"TKM","pc":11.27,"total_mt":85.9,"rank":20},{"zh":"南韓","en":"South Korea","code":"KOR","pc":11.24,"total_mt":580.6,"rank":21},{"zh":"格陵蘭","en":"Greenland","code":"GRL","pc":10.98,"total_mt":0.6,"rank":22},{"zh":"台灣","en":"Taiwan","code":"TWN","pc":10.82,"total_mt":250.1,"rank":23},{"zh":"安圭拉","en":"Anguilla","code":"AIA","pc":10.69,"total_mt":0.2,"rank":24},{"zh":"利比亞","en":"Libya","code":"LBY","pc":10.4,"total_mt":77.6,"rank":25},{"zh":"伊朗","en":"Iran","code":"IRN","pc":9.25,"total_mt":855.3,"rank":26},{"zh":"盧森堡","en":"Luxembourg","code":"LUX","pc":9.24,"total_mt":6.3,"rank":27},{"zh":"新加坡","en":"Singapore","code":"SGP","pc":9.22,"total_mt":54.1,"rank":28},{"zh":"中國","en":"China","code":"CHN","pc":8.77,"total_mt":12417.5,"rank":29},{"zh":"冰島","en":"Iceland","code":"ISL","pc":8.75,"total_mt":3.5,"rank":30},{"zh":"庫拉索","en":"Curacao","code":"CUW","pc":8.56,"total_mt":1.6,"rank":31},{"zh":"馬來西亞","en":"Malaysia","code":"MYS","pc":8.52,"total_mt":306.4,"rank":32},{"zh":"阿魯巴","en":"Aruba","code":"ABW","pc":8.46,"total_mt":0.9,"rank":33},{"zh":"特克斯和凱科斯群島","en":"Turks and Caicos Islands","code":"TCA","pc":8.29,"total_mt":0.4,"rank":34},{"zh":"百慕達","en":"Bermuda","code":"BMU","pc":8.28,"total_mt":0.5,"rank":35},{"zh":"日本","en":"Japan","code":"JPN","pc":7.8,"total_mt":960.2,"rank":36},{"zh":"波蘭","en":"Poland","code":"POL","pc":7.44,"total_mt":283.7,"rank":37},{"zh":"比利時","en":"Belgium","code":"BEL","pc":7.4,"total_mt":87.0,"rank":38},{"zh":"捷克","en":"Czechia","code":"CZE","pc":7.35,"total_mt":78.0,"rank":39},{"zh":"南非","en":"South Africa","code":"ZAF","pc":7.11,"total_mt":460.1,"rank":40},{"zh":"安提瓜和巴布達","en":"Antigua and Barbuda","code":"ATG","pc":7.06,"total_mt":0.7,"rank":41},{"zh":"德國","en":"Germany","code":"DEU","pc":6.82,"total_mt":573.5,"rank":42},{"zh":"庫克群島","en":"Cook Islands","code":"COK","pc":6.62,"total_mt":0.1,"rank":43},{"zh":"挪威","en":"Norway","code":"NOR","pc":6.48,"total_mt":36.5,"rank":44},{"zh":"巴哈馬","en":"Bahamas","code":"BHS","pc":6.44,"total_mt":2.6,"rank":45},{"zh":"塞爾維亞","en":"Serbia","code":"SRB","pc":6.34,"total_mt":42.4,"rank":46},{"zh":"荷蘭","en":"Netherlands","code":"NLD","pc":6.34,"total_mt":116.3,"rank":47},{"zh":"以色列","en":"Israel","code":"ISR","pc":6.19,"total_mt":58.9,"rank":48},{"zh":"奧地利","en":"Austria","code":"AUT","pc":6.05,"total_mt":55.2,"rank":49},{"zh":"愛爾蘭","en":"Ireland","code":"IRL","pc":5.97,"total_mt":31.7,"rank":50},{"zh":"波斯尼亞和黑塞哥維那","en":"Bosnia and Herzegovina","code":"BIH","pc":5.96,"total_mt":18.7,"rank":51},{"zh":"新西蘭","en":"New Zealand","code":"NZL","pc":5.91,"total_mt":31.0,"rank":52},{"zh":"白俄羅斯","en":"Belarus","code":"BLR","pc":5.9,"total_mt":53.1,"rank":53},{"zh":"博內爾、聖尤斯特歇斯和薩巴","en":"Bonaire Sint Eustatius and Saba","code":"BES","pc":5.76,"total_mt":0.2,"rank":54},{"zh":"聖基茨和尼維斯","en":"Saint Kitts and Nevis","code":"KNA","pc":5.74,"total_mt":0.3,"rank":55},{"zh":"斯洛文尼亞","en":"Slovenia","code":"SVN","pc":5.63,"total_mt":11.9,"rank":56},{"zh":"愛沙尼亞","en":"Estonia","code":"EST","pc":5.61,"total_mt":7.5,"rank":57},{"zh":"瓜德羅普","en":"Guadeloupe","code":"GLP","pc":5.61,"total_mt":2.1,"rank":58},{"zh":"馬提尼克","en":"Martinique","code":"MTQ","pc":5.59,"total_mt":1.9,"rank":59},{"zh":"土耳其","en":"Turkey","code":"TUR","pc":5.54,"total_mt":485.9,"rank":60},{"zh":"英國","en":"United Kingdom","code":"GBR","pc":4.6,"total_mt":319.9,"rank":77},{"zh":"香港","en":"Hong Kong","code":"HKG","pc":4.12,"total_mt":30.4,"rank":85},{"zh":"印度","en":"India","code":"IND","pc":2.19,"total_mt":3203.4,"rank":131},{"zh":"馬拉維","en":"Malawi","code":"MWI","pc":0.09,"total_mt":1.9,"rank":214},{"zh":"中非共和國","en":"Central African Republic","code":"CAF","pc":0.08,"total_mt":0.4,"rank":215},{"zh":"索馬里","en":"Somalia","code":"SOM","pc":0.07,"total_mt":1.4,"rank":216},{"zh":"布隆迪","en":"Burundi","code":"BDI","pc":0.05,"total_mt":0.8,"rank":217},{"zh":"剛果民主共和國","en":"Democratic Republic of Congo","code":"COD","pc":0.04,"total_mt":4.5,"rank":218}];
+const SNAPSHOT_TREND = {"全球平均":{"2000":4.13,"2001":4.11,"2002":4.14,"2003":4.31,"2004":4.4,"2005":4.5,"2006":4.58,"2007":4.66,"2008":4.68,"2009":4.54,"2010":4.75,"2011":4.85,"2012":4.85,"2013":4.84,"2014":4.81,"2015":4.75,"2016":4.7,"2017":4.72,"2018":4.77,"2019":4.74,"2020":4.45,"2021":4.64,"2022":4.67,"2023":4.71,"2024":4.74,"2025":4.74},"中國":{"2000":2.88,"2001":2.92,"2002":3.2,"2003":3.75,"2004":4.03,"2005":4.51,"2006":4.95,"2007":5.29,"2008":5.65,"2009":5.91,"2010":6.43,"2011":7.06,"2012":7.19,"2013":7.27,"2014":7.24,"2015":7.12,"2016":7.01,"2017":7.15,"2018":7.36,"2019":7.5,"2020":7.62,"2021":7.93,"2022":8.21,"2023":8.65,"2024":8.74,"2025":8.77},"美國":{"2000":21.38,"2001":20.76,"2002":20.7,"2003":20.7,"2004":20.87,"2005":20.71,"2006":20.24,"2007":20.27,"2008":19.4,"2009":17.81,"2010":18.21,"2011":17.62,"2012":16.8,"2013":17.08,"2014":17.11,"2015":16.45,"2016":15.94,"2017":15.63,"2018":15.99,"2019":15.51,"2020":13.83,"2021":14.75,"2022":14.83,"2023":14.34,"2024":14.22,"2025":14.5},"香港":{"2000":5.93,"2001":5.51,"2002":5.72,"2003":6.23,"2004":5.98,"2005":6.27,"2006":6.05,"2007":6.25,"2008":6.1,"2009":5.89,"2010":5.64,"2011":6.04,"2012":5.94,"2013":6.1,"2014":6.22,"2015":5.76,"2016":5.85,"2017":5.7,"2018":5.7,"2019":5.6,"2020":4.47,"2021":4.49,"2022":4.11,"2023":4.3,"2024":4.35,"2025":4.12},"卡塔爾":{"2000":56.85,"2001":59.67,"2002":55.25,"2003":55.02,"2004":58.4,"2005":54.69,"2006":58.87,"2007":47.45,"2008":41.19,"2009":39.23,"2010":40.07,"2011":34.48,"2012":43.25,"2013":44.46,"2014":39.56,"2015":36.63,"2016":32.97,"2017":36.47,"2018":34.58,"2019":33.79,"2020":33.79,"2021":34.78,"2022":35.77,"2023":32.84,"2024":33.21,"2025":31.47},"印度":{"2000":0.91,"2001":0.9,"2002":0.9,"2003":0.92,"2004":0.96,"2005":1.02,"2006":1.1,"2007":1.17,"2008":1.23,"2009":1.32,"2010":1.35,"2011":1.4,"2012":1.51,"2013":1.54,"2014":1.64,"2015":1.68,"2016":1.75,"2017":1.78,"2018":1.89,"2019":1.88,"2020":1.72,"2021":1.89,"2022":1.98,"2023":2.12,"2024":2.19,"2025":2.19},"歐盟 27 國":{"2000":8.42,"2001":8.53,"2002":8.51,"2003":8.67,"2004":8.66,"2005":8.59,"2006":8.61,"2007":8.46,"2008":8.24,"2009":7.58,"2010":7.77,"2011":7.52,"2012":7.35,"2013":7.17,"2014":6.84,"2015":6.94,"2016":6.94,"2017":6.98,"2018":6.81,"2019":6.48,"2020":5.84,"2021":6.24,"2022":6.07,"2023":5.48,"2024":5.36,"2025":5.36}};
+const ZH = {"Qatar":"卡塔爾","Brunei":"汶萊","Bahrain":"巴林","Kuwait":"科威特","United Arab Emirates":"阿聯酋","Trinidad and Tobago":"千里達及托巴哥","Saudi Arabia":"沙特阿拉伯","Sint Maarten (Dutch part)":"聖馬丁（荷屬）","New Caledonia":"新喀里多尼亞","Oman":"阿曼","Kazakhstan":"哈薩克","United States":"美國","Australia":"澳洲","Faroe Islands":"法羅群島","Palau":"帛琉","Canada":"加拿大","Russia":"俄羅斯","Mongolia":"蒙古","Saint Pierre and Miquelon":"聖皮埃爾和密克隆","Turkmenistan":"土庫曼","South Korea":"南韓","Greenland":"格陵蘭","Taiwan":"台灣","Anguilla":"安圭拉","Libya":"利比亞","Iran":"伊朗","Luxembourg":"盧森堡","Singapore":"新加坡","China":"中國","Iceland":"冰島","Curacao":"庫拉索","Malaysia":"馬來西亞","Aruba":"阿魯巴","Turks and Caicos Islands":"特克斯和凱科斯群島","Bermuda":"百慕達","Japan":"日本","Poland":"波蘭","Belgium":"比利時","Czechia":"捷克","South Africa":"南非","Antigua and Barbuda":"安提瓜和巴布達","Germany":"德國","Cook Islands":"庫克群島","Norway":"挪威","Bahamas":"巴哈馬","Serbia":"塞爾維亞","Netherlands":"荷蘭","Israel":"以色列","Austria":"奧地利","Ireland":"愛爾蘭","Bosnia and Herzegovina":"波斯尼亞和黑塞哥維那","New Zealand":"新西蘭","Belarus":"白俄羅斯","Bonaire Sint Eustatius and Saba":"博內爾、聖尤斯特歇斯和薩巴","Saint Kitts and Nevis":"聖基茨和尼維斯","Slovenia":"斯洛文尼亞","Estonia":"愛沙尼亞","Guadeloupe":"瓜德羅普","Martinique":"馬提尼克","Turkey":"土耳其","United Kingdom":"英國","Hong Kong":"香港","India":"印度","Malawi":"馬拉維","Central African Republic":"中非共和國","Somalia":"索馬里","Burundi":"布隆迪","Democratic Republic of Congo":"剛果民主共和國","World":"全球"};
+const SNAPSHOT_YEAR = 2025;
+const SNAPSHOT_LABEL = "快照 2026-12-02 約 07:00 HKT（數據年份 2025）";
+const PC_URL = "https://ourworldindata.org/grapher/co2.csv";
+const TOT_URL = "https://ourworldindata.org/grapher/annual-co2-emissions.csv";
+const TREND_COLORS = {"全球平均":"#5a6076","中國":"#d64541","美國":"#1d4ed8","香港":"#1d7a4f","卡塔爾":"#ea580c","印度":"#7b2fbe","歐盟 27 國":"#0e7490"};
+let data = SNAPSHOT.slice();
+let trend = SNAPSHOT_TREND;
+let year = SNAPSHOT_YEAR;
+let fullCount = 218;
+let liveMode = false;
+let trendSel = new Set(["全球平均","中國","美國","香港","卡塔爾"]);
+
+function bucketOf(v){
+  if(v>15) return {key:"gt15",name:"超過 15 噸",color:"#7e0023",bg:"#fde8e8"};
+  if(v>10) return {key:"10-15",name:"10–15 噸",color:"#b91c1c",bg:"#fee2e2"};
+  if(v>5) return {key:"5-10",name:"5–10 噸",color:"#c2570a",bg:"#ffedd5"};
+  if(v>2) return {key:"2-5",name:"2–5 噸",color:"#8a6d00",bg:"#fff8d6"};
+  if(v>1) return {key:"1-2",name:"1–2 噸",color:"#1d7a4f",bg:"#e6f7ee"};
+  return {key:"lt1",name:"少過 1 噸",color:"#0e7490",bg:"#e0f2fe"};
+}
+function parseCSV(text){
+  const rows=[]; let cur=[], field="", inQ=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){field+='"';i++;} else inQ=false; } else field+=ch; }
+    else if(ch==='"') inQ=true;
+    else if(ch===','){ cur.push(field); field=""; }
+    else if(ch==='\n'){ cur.push(field); rows.push(cur); cur=[]; field=""; }
+    else if(ch!=='\r') field+=ch;
+  }
+  if(field!==""||cur.length){ cur.push(field); rows.push(cur); }
+  return rows;
+}
+function render(){
+  const q = (document.getElementById("q").value||"").trim().toLowerCase();
+  const sort = document.getElementById("sort").value;
+  const cat = document.querySelector("#chips .chip.on").dataset.cat;
+  let rows = data.filter(d => (!q || d.zh.toLowerCase().includes(q) || d.en.toLowerCase().includes(q)) && (cat==="all" || bucketOf(d.pc).key===cat));
+  if(sort==="pc-desc") rows.sort((a,b)=>b.pc-a.pc);
+  if(sort==="pc-asc") rows.sort((a,b)=>a.pc-b.pc);
+  if(sort==="total-desc") rows.sort((a,b)=>(b.total_mt||0)-(a.total_mt||0));
+  if(sort==="name") rows.sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  const maxPc = Math.max(...data.map(d=>d.pc),1);
+  document.getElementById("list").innerHTML = rows.length ? rows.map(d=>{
+    const b = bucketOf(d.pc);
+    return `<div class="row"><div class="rank">${d.rank}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">總排放 ${d.total_mt!=null?d.total_mt.toLocaleString("en-US")+" Mt":"—"} · ${year} 年</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.pc/maxPc*100),2)}%;background:${b.color}"></div></div>
+    <div class="num">${d.pc.toFixed(2)}<small>噸／人 · ${b.name}</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅國家，試下改搜尋字或者篩選。</p>";
+  document.getElementById("listNote").textContent = liveMode
+    ? `而家顯示 ${year} 年全部 ${data.length} 個國家／地區（即時讀取）。排名為該年全部國家中嘅名次。`
+    : `快照顯示 ${data.length} 個國家／地區（人均頭 60 名＋香港、中國、印度、英國等重點國家＋最低 5 名）；排名為 ${year} 年全部 ${fullCount} 國中嘅名次。撳「重新讀取」可睇齊全部 ${fullCount} 國。`;
+  const counts = {};
+  data.forEach(d=>{ const k=bucketOf(d.pc).key; counts[k]=(counts[k]||0)+1; });
+  const order = ["gt15","10-15","5-10","2-5","1-2","lt1"];
+  const names = {"gt15":"超過 15 噸","10-15":"10–15 噸","5-10":"5–10 噸","2-5":"2–5 噸","1-2":"1–2 噸","lt1":"少過 1 噸"};
+  const cols = {"gt15":"#7e0023","10-15":"#b91c1c","5-10":"#c2570a","2-5":"#8a6d00","1-2":"#1d7a4f","lt1":"#0e7490"};
+  const bgs = {"gt15":"#fde8e8","10-15":"#fee2e2","5-10":"#ffedd5","2-5":"#fff8d6","1-2":"#e6f7ee","lt1":"#e0f2fe"};
+  document.getElementById("dist").innerHTML = order.filter(k=>counts[k]).map(k=>
+    `<div style="background:${bgs[k]}"><b style="color:${cols[k]}">${counts[k]}</b><br>${names[k]}</div>`).join("");
+  const top = data.slice().sort((a,b)=>b.pc-a.pc).slice(0,10);
+  document.getElementById("top10").innerHTML = top.map(d=>{
+    const b = bucketOf(d.pc);
+    return `<div class="row"><div class="rank">${d.rank}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">總排放 ${d.total_mt!=null?d.total_mt.toLocaleString("en-US")+" Mt":"—"}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.pc/maxPc*100),2)}%;background:${b.color}"></div></div>
+    <div class="num">${d.pc.toFixed(2)}<small>噸／人</small></div></div>`;
+  }).join("");
+  const topT = data.filter(d=>d.total_mt!=null).sort((a,b)=>b.total_mt-a.total_mt).slice(0,5);
+  const maxT = Math.max(...topT.map(d=>d.total_mt),1);
+  const worldTot = topT.length ? null : null;
+  document.getElementById("topTotal").innerHTML = topT.map((d,i)=>{
+    const share = d.en==="China" ? " · 佔全球 31.8%" : d.en==="United States" ? " · 佔全球約 12.9%" : d.en==="India" ? " · 佔全球約 8.2%" : "";
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">人均 ${d.pc.toFixed(2)} 噸／人${share}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.total_mt/maxT*100),2)}%;background:#ea580c"></div></div>
+    <div class="num">${(d.total_mt/1000).toFixed(2)}<small>Gt／年</small></div></div>`;
+  }).join("");
+  renderTrend();
+}
+function renderTrend(){
+  const chips = document.getElementById("trendChips");
+  chips.innerHTML = Object.keys(trend).map(n=>{
+    const on = trendSel.has(n);
+    return `<button class="tchip ${on?"on":""}" data-n="${n}" style="${on?`background:${TREND_COLORS[n]};border-color:#23272e`:""}">${n}</button>`;
+  }).join("");
+  chips.querySelectorAll(".tchip").forEach(b=>b.addEventListener("click",()=>{
+    const n=b.dataset.n;
+    if(trendSel.has(n)){ if(trendSel.size>1) trendSel.delete(n); } else trendSel.add(n);
+    renderTrend();
+  }));
+  const W=860,H=340,pl=46,pr=14,pt=18,pb=30;
+  const years=[...Array(26)].map((_,i)=>2000+i);
+  let maxV=0;
+  trendSel.forEach(n=>{ Object.values(trend[n]).forEach(v=>{ if(v>maxV) maxV=v; }); });
+  maxV = Math.ceil((maxV*1.08)/10)*10;
+  const X=y=>pl+(y-2000)/25*(W-pl-pr), Y=v=>pt+(1-v/maxV)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="2000 至 2025 年人均二氧化碳排放走勢圖">`;
+  for(let g=0;g<=5;g++){
+    const v=maxV*g/5, y=Y(v);
+    s+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#e5e0d0" stroke-width="1"/><text x="${pl-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#5a6076">${v}</text>`;
+  }
+  [2000,2005,2010,2015,2020,2025].forEach(y=>{
+    s+=`<text x="${X(y)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#5a6076">${y}</text>`;
+  });
+  trendSel.forEach(n=>{
+    const pts=years.filter(y=>trend[n][y]!=null).map(y=>`${X(y).toFixed(1)},${Y(trend[n][y]).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${TREND_COLORS[n]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const lastY=years.filter(y=>trend[n][y]!=null).pop();
+    s+=`<circle cx="${X(lastY)}" cy="${Y(trend[n][lastY])}" r="4" fill="${TREND_COLORS[n]}" stroke="#23272e" stroke-width="1.5"/><text x="${X(lastY)-8}" y="${Y(trend[n][lastY])-8}" font-size="13" font-weight="700" text-anchor="end" fill="${TREND_COLORS[n]}">${n} ${trend[n][lastY]}</text>`;
+  });
+  s+="</svg>";
+  document.getElementById("trendChart").innerHTML=s;
+}
+async function fetchCSV(url, ms){
+  const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),ms);
+  const r=await fetch(url,{signal:ctrl.signal}); clearTimeout(t);
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return await r.text();
+}
+async function loadLive(){
+  const st=document.getElementById("status");
+  try{
+    const [pcText, totText]=await Promise.all([fetchCSV(PC_URL,20000), fetchCSV(TOT_URL,20000)]);
+    const pcRows=parseCSV(pcText), totRows=parseCSV(totText);
+    const yIdx=2, vIdx=3;
+    const yrs=new Set();
+    pcRows.slice(1).forEach(r=>{ if(r[yIdx]) yrs.add(+r[yIdx]); });
+    const yMax=Math.max(...yrs);
+    const totMap={};
+    totRows.slice(1).forEach(r=>{ if(+r[yIdx]===yMax && r[vIdx]!=="") totMap[r[0]]= +r[vIdx]/1e6; });
+    const seen=new Set(); const arr=[];
+    pcRows.slice(1).forEach(r=>{
+      if(+r[yIdx]!==yMax || r[vIdx]==="" || !r[1] || r[1].startsWith("OWID") || seen.has(r[0])) return;
+      seen.add(r[0]);
+      arr.push({zh:ZH[r[0]]||r[0], en:r[0], code:r[1], pc:+r[vIdx], total_mt: totMap[r[0]]!=null?Math.round(totMap[r[0]]*10)/10:null});
+    });
+    if(arr.length<150) throw new Error("數據不完整（得 "+arr.length+" 國）");
+    arr.sort((a,b)=>b.pc-a.pc);
+    arr.forEach((d,i)=>d.rank=i+1);
+    const tr={};
+    TREND_ENTS_ZH.forEach(en=>{
+      const zh=ZH[en]||en;
+      tr[zh]={};
+      pcRows.slice(1).forEach(r=>{
+        const y=+r[yIdx];
+        if(r[0]===en && y>=2000 && r[vIdx]!=="") tr[zh][y]=Math.round(+r[vIdx]*100)/100;
+      });
+    });
+    data=arr; trend=tr; year=yMax; fullCount=arr.length; liveMode=true;
+    const top=data[0];
+    const hk=data.find(d=>d.en==="Hong Kong");
+    st.className="status";
+    st.innerHTML=`✅ 已讀到最新數據（${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT 讀取，數據年份 ${yMax}）。而家最高係 <b>${top.zh}</b>，人均 <b>${top.pc.toFixed(2)} 噸</b>；香港人均 <b>${hk?hk.pc.toFixed(2):"—"} 噸</b>，排第 ${hk?hk.rank:"—"}。`;
+    render();
+  }catch(e){
+    st.className="status snap";
+    st.innerHTML=`⚠️ 即時讀取唔到（${e.message}），而家顯示 ${SNAPSHOT_LABEL} 嘅已核實快照。撳「重新讀取最新數據」可以再試。`;
+    data=SNAPSHOT.slice(); trend=SNAPSHOT_TREND; year=SNAPSHOT_YEAR; liveMode=false; render();
+  }
+}
+const TREND_ENTS_ZH = ["World","China","United States","Hong Kong","Qatar","India","European Union (27)"];
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
+}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el=b.nextElementSibling;
+  while(el && !(el.classList && el.classList.contains("ans"))) el=el.nextElementSibling;
+  if(el) el.textContent=b.dataset.a;
+}));
+render(); loadLive();
+</script>
+</body>
+</html>
