@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌞 今日邊度日頭最長？— 全球 48 城日出日落大比拼 | Daily Fun Web 第 020 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#23272e;--paper:#faf6ec;--gold:#f5b301;--green:#1d7a4f;--blue:#1d4ed8;--red:#d64541;--orange:#ea580c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#1e1b4b,#7c2d12 55%,#ea580c);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:130px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  #map{height:420px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="archive/index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🌞 今日邊度日頭最長？</h1>
+  <p>今日 12 月 3 號，北半球就嚟冬至，日頭愈嚟愈短；南半球就啱啱相反，正值夏天，日頭長到夜晚九點幾先天黑。全球 48 個城市入面，日頭最長係阿根廷最南端嘅烏斯懷亞，足足 16 小時 55 分；最短係挪威北極圈內嘅特羅姆瑟，今日太陽根本唔會升起——極夜 0 分鐘。兩地相差成 16 小時 55 分。香港今日日長 10 小時 51 分，48 城排第 23。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊最新數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取最新數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">🇦🇷 16小時55分</div><div class="lbl">烏斯懷亞日頭最長<br>04:55 日出，21:50 先日落</div></div>
+    <div class="card"><div class="big">🇳🇴 0 分鐘</div><div class="lbl">特羅姆瑟極夜<br>今日太陽唔會升起</div></div>
+    <div class="card"><div class="big">🇭🇰 10小時51分</div><div class="lbl">香港今日日長<br>06:47 日出，17:38 日落，48 城排第 23</div></div>
+    <div class="card"><div class="big">⏱️ 相差 16小時55分</div><div class="lbl">最長同最短之間<br>48 城平均日長 10小時38分</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 全球日長地圖</h2>
+    <p>撳地圖上任何一點，睇嗰個城市今日幾點日出、幾點日落、日長幾耐。圓點顏色由深藍（日頭短）到金黃（日頭長）。</p>
+    <div id="map"></div>
+    <p class="legend"><span style="background:#1e3a5f"></span>極夜／少過 7 小時　<span style="background:#2563eb"></span>7–10 小時　<span style="background:#0e7490"></span>10–13 小時　<span style="background:#f59e0b"></span>13 小時或以上</p>
+  </div>
+
+  <div class="panel">
+    <h2>📊 48 城日長分佈</h2>
+    <p>今日 48 個城市入面，南半球 15 個城市日長全部超過 12 小時；北半球最長係新加坡 12 小時 02 分。赤道附近（新加坡、內羅畢、雅加達）全年日長都係 12 小時左右，變化最細。</p>
+    <div class="dist" id="dist"></div>
+    <p>💡 冷知識：日頭最長嘅頭 12 名全部都喺南半球；日頭最短嘅頭 10 名全部都喺北半球。12 月 21 號就係冬至，到時北半球日頭會再短啲、南半球再長啲。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🌅 日出最早／最遲 · 日落最早／最遲</h2>
+    <div id="extremes"></div>
+    <p>💡 冷知識：雷克雅未克今日 10:48 先日出，15:45 就日落，全日得 4 小時 56 分日光；布里斯班 04:44 就日出，係 48 城最早。烏斯懷亞 21:50 先日落，係 48 城最遲。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 日頭最長頭十名</h2>
+    <div id="top10"></div>
+    <p>💡 冷知識：頭十名入面有 5 個澳洲城市（霍巴特、墨爾本、悉尼、珀斯、布里斯班）、2 個新西蘭城市（惠靈頓、奧克蘭），其餘係烏斯懷亞、布宜諾斯艾利斯同開普敦——全部都喺南半球。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🌑 日頭最短頭五名</h2>
+    <div id="bottom5"></div>
+    <p>💡 特羅姆瑟喺北緯 69.65°，已經入咗北極圈，今日係極夜：太陽全日都唔會升出地平線，要等到出年 1 月中先再見到日出。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 完整排名</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋城市名…（例如：香港、東京、悉尼）">
+      <select id="sort">
+        <option value="dl-desc">按日長由長到短</option>
+        <option value="dl-asc">按日長由短到長</option>
+        <option value="rise">按日出時間由早到遲</option>
+        <option value="set">按日落時間由早到遲</option>
+        <option value="name">按城市名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部</button>
+      <button class="chip" data-cat="polar">極夜</button>
+      <button class="chip" data-cat="lt7">少過 7 小時</button>
+      <button class="chip" data-cat="7-10">7–10 小時</button>
+      <button class="chip" data-cat="10-13">10–13 小時</button>
+      <button class="chip" data-cat="ge13">13 小時或以上</button>
+      <button class="chip" data-cat="north">北半球</button>
+      <button class="chip" data-cat="south">南半球</button>
+    </div>
+    <div id="list"></div>
+    <p class="legend" id="listNote"></p>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 今日 48 個城市入面，邊度日頭最長？</b></p>
+    <button data-a="啱！烏斯懷亞今日日長 16 小時 55 分，04:55 日出、21:50 先日落，係 48 城之冠。">A. 烏斯懷亞（阿根廷最南端）</button>
+    <button data-a="錯！悉尼今日日長 14 小時 15 分，排第 8；最長係烏斯懷亞 16 小時 55 分。">B. 悉尼</button>
+    <button data-a="錯！開普敦今日日長 14 小時 16 分，排第 7；最長係烏斯懷亞 16 小時 55 分。">C. 開普敦</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 挪威特羅姆瑟今日有幾多小時日光？</b></p>
+    <button data-a="啱！特羅姆瑟喺北極圈內，今日係極夜，太陽全日唔升起，日長 0 分鐘。">A. 0 分鐘——極夜</button>
+    <button data-a="錯！4 小時 56 分係雷克雅未克嘅日長，特羅姆瑟今日係極夜，日長 0 分鐘。">B. 4 小時 56 分</button>
+    <button data-a="錯！6 小時係安克雷奇嘅日長，特羅姆瑟今日係極夜，日長 0 分鐘。">C. 6 小時</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 香港今日日長幾多？喺 48 城排第幾？</b></p>
+    <button data-a="啱！香港今日 06:47 日出、17:38 日落，日長 10 小時 51 分，48 城排第 23。">A. 10 小時 51 分，第 23</button>
+    <button data-a="錯！12 小時 02 分係新加坡嘅日長；香港今日係 10 小時 51 分，排第 23。">B. 12 小時 02 分，第 17</button>
+    <button data-a="錯！9 小時 53 分係東京嘅日長；香港今日係 10 小時 51 分，排第 23。">C. 9 小時 53 分，第 30</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo 天氣 API</a>（Forecast API，免金鑰、支援 CORS），一次過讀 48 個城市嘅 <b>daily=sunrise,sunset,daylight_duration</b>，timezone=auto（每個城市用返當地時區），forecast_days=1。日出／日落時間為當地時間；日長 = daylight_duration（秒）。快照查核時間：<b>2026-12-03 約 07:00 HKT</b>。頁面載入時會即時再讀一次 Open-Meteo 數據，讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：查核嗰陣香港係 12 月 3 號朝早 7 點，美洲同歐洲部分城市當地仲係 12 月 2 號，所以每個城市嘅「今日」係按佢哋當地日期計；特羅姆瑟極夜嗰日，日出／日落時間顯示為 00:00，代表太陽唔升起／唔落下。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 020 期 · 2026-12-03 · 數據來源：Open-Meteo Forecast API · 由 K仔 每日製作
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SNAPSHOT = [{"zh":"烏斯懷亞","en":"Ushuaia","country":"阿根廷","lat":-54.8,"lon":-68.3,"date":"2026-12-02","rise":"04:55","set":"21:50","daylight_s":60909},{"zh":"霍巴特","en":"Hobart","country":"澳洲","lat":-42.88,"lon":147.33,"date":"2026-12-03","rise":"05:26","set":"20:34","daylight_s":54445},{"zh":"惠靈頓","en":"Wellington","country":"新西蘭","lat":-41.29,"lon":174.78,"date":"2026-12-03","rise":"05:42","set":"20:39","daylight_s":53830},{"zh":"墨爾本","en":"Melbourne","country":"澳洲","lat":-37.81,"lon":144.96,"date":"2026-12-03","rise":"05:51","set":"20:28","daylight_s":52574},{"zh":"奧克蘭","en":"Auckland","country":"新西蘭","lat":-36.85,"lon":174.76,"date":"2026-12-03","rise":"05:55","set":"20:26","daylight_s":52264},{"zh":"布宜諾斯艾利斯","en":"Buenos Aires","country":"阿根廷","lat":-34.6,"lon":-58.38,"date":"2026-12-02","rise":"05:33","set":"19:52","daylight_s":51528},{"zh":"開普敦","en":"Cape Town","country":"南非","lat":-33.92,"lon":18.42,"date":"2026-12-03","rise":"05:27","set":"19:44","daylight_s":51381},{"zh":"悉尼","en":"Sydney","country":"澳洲","lat":-33.87,"lon":151.21,"date":"2026-12-03","rise":"05:37","set":"19:52","daylight_s":51318},{"zh":"聖地亞哥","en":"Santiago","country":"智利","lat":-33.45,"lon":-70.67,"date":"2026-12-02","rise":"06:25","set":"20:38","daylight_s":51168},{"zh":"珀斯","en":"Perth","country":"澳洲","lat":-31.95,"lon":115.86,"date":"2026-12-03","rise":"05:03","set":"19:09","daylight_s":50766},{"zh":"布里斯班","en":"Brisbane","country":"澳洲","lat":-27.47,"lon":153.03,"date":"2026-12-03","rise":"04:44","set":"18:30","daylight_s":49538},{"zh":"聖保羅","en":"São Paulo","country":"巴西","lat":-23.55,"lon":-46.63,"date":"2026-12-02","rise":"05:11","set":"18:40","daylight_s":48543},{"zh":"利馬","en":"Lima","country":"秘魯","lat":-12.05,"lon":-77.04,"date":"2026-12-02","rise":"05:34","set":"18:21","daylight_s":46023},{"zh":"雅加達","en":"Jakarta","country":"印尼","lat":-6.21,"lon":106.85,"date":"2026-12-03","rise":"05:28","set":"17:56","daylight_s":44853},{"zh":"內羅畢","en":"Nairobi","country":"肯尼亞","lat":-1.29,"lon":36.82,"date":"2026-12-03","rise":"06:16","set":"18:28","daylight_s":43886},{"zh":"新加坡","en":"Singapore","country":"新加坡","lat":1.35,"lon":103.82,"date":"2026-12-03","rise":"06:53","set":"18:56","daylight_s":43365},{"zh":"拉各斯","en":"Lagos","country":"尼日利亞","lat":6.52,"lon":3.38,"date":"2026-12-02","rise":"06:42","set":"18:29","daylight_s":42368},{"zh":"曼谷","en":"Bangkok","country":"泰國","lat":13.76,"lon":100.5,"date":"2026-12-03","rise":"06:26","set":"17:48","daylight_s":40911},{"zh":"馬尼拉","en":"Manila","country":"菲律賓","lat":14.6,"lon":120.98,"date":"2026-12-03","rise":"06:06","set":"17:25","daylight_s":40738},{"zh":"孟買","en":"Mumbai","country":"印度","lat":19.08,"lon":72.88,"date":"2026-12-03","rise":"06:56","set":"17:59","daylight_s":39782},{"zh":"墨西哥城","en":"Mexico City","country":"墨西哥","lat":19.43,"lon":-99.13,"date":"2026-12-02","rise":"06:54","set":"17:57","daylight_s":39721},{"zh":"檀香山","en":"Honolulu","country":"美國","lat":21.31,"lon":-157.86,"date":"2026-12-02","rise":"06:53","set":"17:48","daylight_s":39298},{"zh":"香港","en":"Hong Kong","country":"香港","lat":22.32,"lon":114.17,"date":"2026-12-03","rise":"06:47","set":"17:38","daylight_s":39068},{"zh":"台北","en":"Taipei","country":"台灣","lat":25.03,"lon":121.57,"date":"2026-12-03","rise":"06:23","set":"17:03","daylight_s":38432},{"zh":"杜拜","en":"Dubai","country":"阿聯酋","lat":25.2,"lon":55.27,"date":"2026-12-03","rise":"06:48","set":"17:28","daylight_s":38389},{"zh":"新德里","en":"New Delhi","country":"印度","lat":28.61,"lon":77.21,"date":"2026-12-03","rise":"06:57","set":"17:24","daylight_s":37567},{"zh":"開羅","en":"Cairo","country":"埃及","lat":30.04,"lon":31.24,"date":"2026-12-03","rise":"06:34","set":"16:54","daylight_s":37187},{"zh":"洛杉磯","en":"Los Angeles","country":"美國","lat":34.05,"lon":-118.24,"date":"2026-12-02","rise":"06:41","set":"16:43","daylight_s":36114},{"zh":"東京","en":"Tokyo","country":"日本","lat":35.68,"lon":139.69,"date":"2026-12-03","rise":"06:33","set":"16:27","daylight_s":35616},{"zh":"首爾","en":"Seoul","country":"南韓","lat":37.57,"lon":126.98,"date":"2026-12-03","rise":"07:29","set":"17:13","daylight_s":35046},{"zh":"雅典","en":"Athens","country":"希臘","lat":37.98,"lon":23.73,"date":"2026-12-03","rise":"07:23","set":"17:05","daylight_s":34897},{"zh":"北京","en":"Beijing","country":"中國","lat":39.9,"lon":116.4,"date":"2026-12-03","rise":"07:18","set":"16:49","daylight_s":34274},{"zh":"馬德里","en":"Madrid","country":"西班牙","lat":40.42,"lon":-3.7,"date":"2026-12-02","rise":"08:19","set":"17:48","daylight_s":34153},{"zh":"紐約","en":"New York","country":"美國","lat":40.71,"lon":-74.01,"date":"2026-12-02","rise":"07:01","set":"16:29","daylight_s":34026},{"zh":"羅馬","en":"Rome","country":"意大利","lat":41.9,"lon":12.5,"date":"2026-12-02","rise":"07:18","set":"16:39","daylight_s":33624},{"zh":"芝加哥","en":"Chicago","country":"美國","lat":41.88,"lon":-87.63,"date":"2026-12-02","rise":"06:59","set":"16:20","daylight_s":33607},{"zh":"多倫多","en":"Toronto","country":"加拿大","lat":43.65,"lon":-79.38,"date":"2026-12-02","rise":"07:32","set":"16:41","daylight_s":32947},{"zh":"巴黎","en":"Paris","country":"法國","lat":48.86,"lon":2.35,"date":"2026-12-02","rise":"08:23","set":"16:55","daylight_s":30722},{"zh":"溫哥華","en":"Vancouver","country":"加拿大","lat":49.28,"lon":-123.12,"date":"2026-12-02","rise":"08:47","set":"17:15","daylight_s":30484},{"zh":"倫敦","en":"London","country":"英國","lat":51.51,"lon":-0.13,"date":"2026-12-02","rise":"07:45","set":"15:54","daylight_s":29342},{"zh":"柏林","en":"Berlin","country":"德國","lat":52.52,"lon":13.4,"date":"2026-12-02","rise":"07:55","set":"15:55","daylight_s":28780},{"zh":"莫斯科","en":"Moscow","country":"俄羅斯","lat":55.76,"lon":37.62,"date":"2026-12-03","rise":"08:38","set":"16:00","daylight_s":26524},{"zh":"斯德哥爾摩","en":"Stockholm","country":"瑞典","lat":59.33,"lon":18.07,"date":"2026-12-02","rise":"08:19","set":"14:54","daylight_s":23734},{"zh":"奧斯陸","en":"Oslo","country":"挪威","lat":59.91,"lon":10.75,"date":"2026-12-02","rise":"08:53","set":"15:19","daylight_s":23173},{"zh":"赫爾辛基","en":"Helsinki","country":"芬蘭","lat":60.17,"lon":24.94,"date":"2026-12-03","rise":"09:00","set":"15:19","daylight_s":22724},{"zh":"安克雷奇","en":"Anchorage","country":"美國","lat":61.22,"lon":-149.9,"date":"2026-12-02","rise":"09:48","set":"15:49","daylight_s":21636},{"zh":"雷克雅未克","en":"Reykjavík","country":"冰島","lat":64.15,"lon":-21.94,"date":"2026-12-02","rise":"10:48","set":"15:45","daylight_s":17816},{"zh":"特羅姆瑟","en":"Tromsø","country":"挪威","lat":69.65,"lon":18.96,"date":"2026-12-02","rise":"00:00","set":"00:00","daylight_s":0}];
+const SNAPSHOT_LABEL = "快照 2026-12-03 約 07:00 HKT";
+const CITIES = SNAPSHOT.map(d=>({zh:d.zh,en:d.en,country:d.country,lat:d.lat,lon:d.lon}));
+const API_URL = "https://api.open-meteo.com/v1/forecast?latitude=" + CITIES.map(c=>c.lat).join(",") + "&longitude=" + CITIES.map(c=>c.lon).join(",") + "&daily=sunrise,sunset,daylight_duration&timezone=auto&forecast_days=1";
+let data = SNAPSHOT.slice();
+let liveMode = false;
+let map = null, layerGroup = null;
+
+function fmtDur(s){
+  if(!s) return "0 分鐘";
+  const h=Math.floor(s/3600), m=Math.round((s%3600)/60);
+  if(h===0) return m+" 分鐘";
+  return h+" 小時"+(m<10?"0":"")+m+" 分";
+}
+function bucketOf(s){
+  const h=s/3600;
+  if(h===0) return {key:"polar",name:"極夜",color:"#1e3a5f",bg:"#e0e7f5"};
+  if(h<7) return {key:"lt7",name:"少過 7 小時",color:"#2563eb",bg:"#dbeafe"};
+  if(h<10) return {key:"7-10",name:"7–10 小時",color:"#0e7490",bg:"#cffafe"};
+  if(h<13) return {key:"10-13",name:"10–13 小時",color:"#d97706",bg:"#fef3c7"};
+  return {key:"ge13",name:"13 小時或以上",color:"#ea580c",bg:"#ffedd5"};
+}
+function sunText(d){
+  return d.daylight_s===0 ? "極夜（太陽唔升起）" : d.rise+" 日出 · "+d.set+" 日落";
+}
+function rankOf(d){
+  const s=data.slice().sort((a,b)=>b.daylight_s-a.daylight_s);
+  return s.findIndex(x=>x.en===d.en)+1;
+}
+function render(){
+  const q=(document.getElementById("q").value||"").trim().toLowerCase();
+  const sort=document.getElementById("sort").value;
+  const cat=document.querySelector("#chips .chip.on").dataset.cat;
+  let rows=data.filter(d=>{
+    if(q && !d.zh.toLowerCase().includes(q) && !d.en.toLowerCase().includes(q) && !d.country.includes(q)) return false;
+    if(cat==="north") return d.lat>0;
+    if(cat==="south") return d.lat<0;
+    if(cat==="all") return true;
+    return bucketOf(d.daylight_s).key===cat;
+  });
+  if(sort==="dl-desc") rows.sort((a,b)=>b.daylight_s-a.daylight_s);
+  if(sort==="dl-asc") rows.sort((a,b)=>a.daylight_s-b.daylight_s);
+  if(sort==="rise") rows.sort((a,b)=>a.rise.localeCompare(b.rise));
+  if(sort==="set") rows.sort((a,b)=>a.set.localeCompare(b.set));
+  if(sort==="name") rows.sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  const maxS=Math.max(...data.map(d=>d.daylight_s),1);
+  document.getElementById("list").innerHTML = rows.length ? rows.map(d=>{
+    const b=bucketOf(d.daylight_s);
+    return `<div class="row"><div class="rank">${rankOf(d)}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en} · ${d.country}</span></div><div class="sub">${sunText(d)} · 當地 ${d.date}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.daylight_s/maxS*100),2)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtDur(d.daylight_s)}<small>${b.name} · ${d.lat>0?"北半球":"南半球"}</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅城市，試下改搜尋字或者篩選。</p>";
+  document.getElementById("listNote").textContent = liveMode
+    ? "而家顯示即時讀取嘅 48 個城市（各地按當地日期）。排名為日長由長到短嘅名次。"
+    : "快照顯示 48 個城市（"+SNAPSHOT_LABEL+"）。排名為日長由長到短嘅名次。撳「重新讀取」可再即時讀一次。";
+  const counts={};
+  data.forEach(d=>{ const k=bucketOf(d.daylight_s).key; counts[k]=(counts[k]||0)+1; });
+  const order=["polar","lt7","7-10","10-13","ge13"];
+  const names={polar:"極夜（0 分鐘）",lt7:"少過 7 小時","7-10":"7–10 小時","10-13":"10–13 小時",ge13:"13 小時或以上"};
+  const cols={polar:"#1e3a5f",lt7:"#2563eb","7-10":"#0e7490","10-13":"#d97706",ge13:"#ea580c"};
+  const bgs={polar:"#e0e7f5",lt7:"#dbeafe","7-10":"#cffafe","10-13":"#fef3c7",ge13:"#ffedd5"};
+  document.getElementById("dist").innerHTML = order.filter(k=>counts[k]).map(k=>
+    `<div style="background:${bgs[k]}"><b style="color:${cols[k]}">${counts[k]}</b><br>${names[k]}</div>`).join("");
+  const srt=data.slice().sort((a,b)=>b.daylight_s-a.daylight_s);
+  document.getElementById("top10").innerHTML = srt.slice(0,10).map((d,i)=>{
+    const b=bucketOf(d.daylight_s);
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en} · ${d.country}</span></div><div class="sub">${sunText(d)}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.daylight_s/maxS*100),2)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtDur(d.daylight_s)}<small>${b.name}</small></div></div>`;
+  }).join("");
+  document.getElementById("bottom5").innerHTML = srt.slice(-5).reverse().map(d=>{
+    const b=bucketOf(d.daylight_s);
+    return `<div class="row"><div class="rank">${rankOf(d)}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en} · ${d.country}</span></div><div class="sub">${sunText(d)}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.daylight_s/maxS*100),2)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtDur(d.daylight_s)}<small>${b.name}</small></div></div>`;
+  }).join("");
+  const withSun=data.filter(d=>d.daylight_s>0);
+  const er=withSun.slice().sort((a,b)=>a.rise.localeCompare(b.rise))[0];
+  const lr=withSun.slice().sort((a,b)=>b.rise.localeCompare(a.rise))[0];
+  const es=withSun.slice().sort((a,b)=>a.set.localeCompare(b.set))[0];
+  const ls=withSun.slice().sort((a,b)=>b.set.localeCompare(a.set))[0];
+  document.getElementById("extremes").innerHTML =
+    `<div class="row"><div class="place"><div class="nm">🌅 日出最早</div><div class="sub">${er.zh} · ${er.country}</div></div><div class="num">${er.rise}<small>當地 ${er.date}</small></div></div>`+
+    `<div class="row"><div class="place"><div class="nm">🌇 日出最遲</div><div class="sub">${lr.zh} · ${lr.country}</div></div><div class="num">${lr.rise}<small>當地 ${lr.date}</small></div></div>`+
+    `<div class="row"><div class="place"><div class="nm">🌆 日落最早</div><div class="sub">${es.zh} · ${es.country}</div></div><div class="num">${es.set}<small>當地 ${es.date}</small></div></div>`+
+    `<div class="row"><div class="place"><div class="nm">🌃 日落最遲</div><div class="sub">${ls.zh} · ${ls.country}</div></div><div class="num">${ls.set}<small>當地 ${ls.date}</small></div></div>`;
+  renderMap();
+}
+function renderMap(){
+  if(typeof L==="undefined"){ document.getElementById("map").innerHTML="<p style='padding:16px'>地圖載入唔到（Leaflet 未能載入），下面排名列表照常用得。</p>"; return; }
+  if(!map){
+    map=L.map("map").setView([20,0],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  }
+  if(layerGroup) layerGroup.clearLayers(); else layerGroup=L.layerGroup().addTo(map);
+  data.forEach(d=>{
+    const b=bucketOf(d.daylight_s);
+    L.circleMarker([d.lat,d.lon],{radius:d.daylight_s===0?5:6+Math.min(d.daylight_s/3600,16)*0.7,color:"#23272e",weight:1.5,fillColor:b.color,fillOpacity:0.85})
+      .bindPopup(`<b>${d.zh}</b>（${d.en} · ${d.country}）<br>日長：<b>${fmtDur(d.daylight_s)}</b><br>${sunText(d)}<br>當地日期：${d.date}`)
+      .addTo(layerGroup);
+  });
+}
+async function loadLive(){
+  const st=document.getElementById("status");
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),20000);
+    const r=await fetch(API_URL,{signal:ctrl.signal}); clearTimeout(t);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    const arr=j.map((res,i)=>{
+      const d=res.daily;
+      return {zh:CITIES[i].zh,en:CITIES[i].en,country:CITIES[i].country,lat:CITIES[i].lat,lon:CITIES[i].lon,
+        date:(d.sunrise[0]||"").slice(0,10),rise:(d.sunrise[0]||"").slice(11,16),set:(d.sunset[0]||"").slice(11,16),
+        daylight_s:Math.round(d.daylight_duration[0])};
+    });
+    if(arr.length<40 || arr.some(x=>!x.date)) throw new Error("數據不完整（得 "+arr.length+" 城）");
+    data=arr; liveMode=true;
+    const top=data.slice().sort((a,b)=>b.daylight_s-a.daylight_s)[0];
+    const hk=data.find(d=>d.en==="Hong Kong");
+    st.className="status";
+    st.innerHTML=`✅ 已讀到最新數據（${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT 讀取）。而家日頭最長係 <b>${top.zh}</b>（${fmtDur(top.daylight_s)}）；香港日長 <b>${hk?fmtDur(hk.daylight_s):"—"}</b>，排第 ${hk?rankOf(hk):"—"}。`;
+    render();
+  }catch(e){
+    st.className="status snap";
+    st.innerHTML=`⚠️ 即時讀取唔到（${e.message}），而家顯示 ${SNAPSHOT_LABEL} 嘅已核實快照。撳「重新讀取最新數據」可以再試。`;
+    data=SNAPSHOT.slice(); liveMode=false; render();
+  }
+}
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
+}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el=b.nextElementSibling;
+  while(el && !(el.classList && el.classList.contains("ans"))) el=el.nextElementSibling;
+  if(el) el.textContent=b.dataset.a;
+}));
+render(); loadLive();
+</script>
+</body>
+</html>
