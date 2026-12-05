@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌳 邊個國家最多森林？— 世界銀行各國森林覆蓋率 2023 大比拼 | Daily Fun Web 第 022 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#23272e;--paper:#f6f9f0;--gold:#f5b301;--green:#1d7a4f;--blue:#1d4ed8;--red:#d64541;--orange:#ea580c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#14532d,#166534 55%,#15803d);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:130px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  #map{height:420px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+  .trend{width:100%;height:auto;display:block}
+  .trend-lbl{font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="archive/index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🌳 邊個國家最多森林？</h1>
+  <p>2023 年，全球陸地面積入面有 <b>31.1%</b> 係森林，總面積超過 <b>4,035 萬平方公里</b>——等於約 36,400 個香港咁大。森林覆蓋率最高嘅國家係太平洋島國<b>密克羅尼西亞聯邦，高達 92.0%</b>，即係全國九成以上土地都係樹；另一邊廂，摩納哥、直布羅陀同瑙魯嘅森林覆蓋率係 0%。1995 年至今，全球森林佔比由 32.7% 跌到 31.1%，但越南就由 32.5% 大升到 47.0%，中國亦由 17.8% 升到 23.9%。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊最新數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取最新數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">31.1%</div><div class="lbl">全球森林佔陸地面積比例（2023）<br>213 國中位數 32.7%</div></div>
+    <div class="card"><div class="big">🇫🇲 92.0%</div><div class="lbl">密克羅尼西亞聯邦全球第一<br>蘇里南 91.7% 第二、加蓬 91.5% 第三</div></div>
+    <div class="card"><div class="big">4,035 萬 km²</div><div class="lbl">全球森林總面積<br>俄羅斯佔 20.6%，頭三名佔 41.9%</div></div>
+    <div class="card"><div class="big">🇭🇰 冇數據</div><div class="lbl">世界銀行未有香港森林覆蓋數據<br>但郊野公園佔全港土地約 40%</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 全球森林地圖</h2>
+    <p>撳地圖上任何一個圓點，睇嗰個國家／地區 2023 年森林覆蓋率有幾高、森林有幾大。圓點愈大代表森林總面積愈大，顏色代表覆蓋率高低。</p>
+    <div id="map"></div>
+    <p class="legend"><span style="background:#166534"></span>≥ 70%　<span style="background:#1d7a4f"></span>50–70%　<span style="background:#65a30d"></span>30–50%　<span style="background:#d97706"></span>10–30%　<span style="background:#d64541"></span>少過 10%</p>
+  </div>
+
+  <div class="panel">
+    <h2>📊 森林覆蓋率分佈</h2>
+    <p>213 個國家／地區入面，覆蓋率中位數係 32.7%——即係一半國家超過三分一土地係森林，另一半就少過。森林多過一半土地嘅國家有 60 個；另一邊廂，46 個國家覆蓋率少過 10%，其中 3 個係 0%（直布羅陀、摩納哥、瑙魯）。</p>
+    <div class="dist" id="dist"></div>
+    <p>💡 冷知識：覆蓋率頭十名全部都係熱帶國家或島國——赤道附近又濕又熱，樹木生長最快；北歐嘅芬蘭（74.2%）同瑞典（68.6%）就係溫帶森林嘅代表。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 森林覆蓋率頭十名</h2>
+    <div id="top10"></div>
+    <p>💡 冷知識：頭十名入面，密克羅尼西亞聯邦、帕勞、所羅門群島、美屬薩摩亞同多米尼克全部都係太平洋／加勒比海島國——島細、人口少，森林就容易覆蓋全國。蘇里南同圭亞那就係南美洲亞馬遜雨林嘅一部分。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🌲 邊個國家啲森林最大篤？森林總面積頭十名</h2>
+    <p>講覆蓋率，細島國贏晒；但講森林總面積，就係大國嘅天下。俄羅斯森林有 830.95 萬平方公里，佔全球森林 20.6%，等於約 7,500 個香港；頭三名（俄羅斯、巴西、加拿大）加埋已經佔全球森林 41.9%。</p>
+    <div id="topKm2"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📈 1995 → 2023：森林係多咗定少咗？</h2>
+    <p>全球森林佔比 28 年間由 32.7% 跌到 31.1%，跌咗 1.6 個百分點。巴西跌得最甘（70.5% → 58.9%）；相反，越南由 32.5% 升到 47.0%，中國亦升咗 6.1 個百分點。</p>
+    <div id="trendChart"></div>
+    <p class="legend">圖表：世界銀行 AG.LND.FRST.ZS，1995／2000／2010／2020／2023 年。全球平均 1990 年數據缺失，所以由 1995 年起計。</p>
+    <div id="changes"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🇭🇰 香港呢？</h2>
+    <p>世界銀行呢個指標<b>未有香港嘅森林覆蓋數據</b>（香港未有向世界銀行提供相關數字），所以香港唔會出現喺下面嘅排名入面。不過香港都唔係冇樹：郊野公園及特別地區佔地 <b>44,312 公頃，約佔全港土地總面積 40%</b>（漁農自然護理署年報），24 個郊野公園加 22 個特別地區，為本港逾 98% 嘅動植物種提供棲息地。行山嗰陣見到嘅青山綠水，就係呢四成受保護土地。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 完整排名（213 個國家／地區）</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋國家名…（例如：巴西、越南、Japan）">
+      <select id="sort">
+        <option value="pct-desc">按森林覆蓋率由高到低</option>
+        <option value="pct-asc">按森林覆蓋率由低到高</option>
+        <option value="km2-desc">按森林總面積由大到細</option>
+        <option value="name">按國家名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部</button>
+      <button class="chip" data-cat="ge70">≥ 70%</button>
+      <button class="chip" data-cat="50-70">50–70%</button>
+      <button class="chip" data-cat="30-50">30–50%</button>
+      <button class="chip" data-cat="10-30">10–30%</button>
+      <button class="chip" data-cat="lt10">少過 10%</button>
+      <button class="chip" data-cat="r-亞太">亞太</button>
+      <button class="chip" data-cat="r-南亞">南亞</button>
+      <button class="chip" data-cat="r-撒哈拉以南非洲">撒哈拉以南非洲</button>
+      <button class="chip" data-cat="r-歐洲及中亞">歐洲及中亞</button>
+      <button class="chip" data-cat="r-中東及北非">中東及北非</button>
+      <button class="chip" data-cat="r-拉丁美洲及加勒比">拉丁美洲及加勒比</button>
+      <button class="chip" data-cat="r-北美">北美</button>
+    </div>
+    <div id="list"></div>
+    <p class="legend" id="listNote"></p>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 2023 年邊個國家森林覆蓋率最高？</b></p>
+    <button data-a="啱！密克羅尼西亞聯邦 2023 年森林覆蓋率 92.0%，全球第一；蘇里南 91.7% 第二。">A. 密克羅尼西亞聯邦</button>
+    <button data-a="錯！巴西 2023 年森林覆蓋率 58.9%，排唔入頭十名；第一係密克羅尼西亞聯邦 92.0%。">B. 巴西</button>
+    <button data-a="錯！俄羅斯 2023 年森林覆蓋率 50.7%，但森林總面積全球最大（830.95 萬平方公里）；覆蓋率第一係密克羅尼西亞聯邦 92.0%。">C. 俄羅斯</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 全球森林佔陸地面積幾多？</b></p>
+    <button data-a="啱！2023 年全球森林佔陸地面積 31.1%，總面積 4,035 萬平方公里。">A. 31.1%</button>
+    <button data-a="錯！2023 年全球森林佔陸地面積 31.1%，唔係 45.2%。">B. 45.2%</button>
+    <button data-a="錯！2023 年全球森林佔陸地面積 31.1%，唔係 18.9%。">C. 18.9%</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 1990 年到 2023 年，邊個國家森林覆蓋率升得最多？</b></p>
+    <button data-a="啱！越南由 1990 年 28.8% 升到 2023 年 47.0%，升咗 18.2 個百分點，係全球升幅最大。">A. 越南（升 18.2 個百分點）</button>
+    <button data-a="錯！巴西 1990–2023 年森林覆蓋率由 74.0% 跌到 58.9%，跌咗 15.1 個百分點；升得最多係越南（+18.2 個百分點）。">B. 巴西（跌 15.1 個百分點）</button>
+    <button data-a="錯！剛果民主共和國 1990–2023 年由 70.8% 跌到 61.6%，跌咗 9.2 個百分點；升得最多係越南（+18.2 個百分點）。">C. 剛果民主共和國（跌 9.2 個百分點）</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://data.worldbank.org/" target="_blank" rel="noopener">世界銀行開放數據（World Bank Open Data）</a>，指標 <b>AG.LND.FRST.ZS</b>（森林面積佔土地面積百分比）同 <b>AG.LND.FRST.K2</b>（森林面積，平方公里），年份 2023，涵蓋 213 個國家／地區；數據最後更新 <b>2026-11-11</b>。快照查核時間：<b>2026-12-05 約 07:00 HKT</b>。頁面載入時會即時再讀一次世界銀行 API（免金鑰、支援 CORS），讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：森林覆蓋率 = 森林面積 ÷ 土地面積（土地面積不計內陸水域）；「個百分點」係兩個百分比相減嘅差（例如由 28.8% 升到 47.0% 就係升 18.2 個百分點）。世界銀行未有香港、澳門、科索沃、海峽群島嘅 2023 年森林數據，唔代表嗰度完全冇森林。香港郊野公園數字來自<a href="https://www.afcd.gov.hk/misc/download/annualreport2019/tc/country_marine_parks/" target="_blank" rel="noopener">漁農自然護理署年報</a>（44,312 公頃，約佔全港土地總面積 40%）。地圖上部分小島嶼地區嘅座標為補充近似值。「等於幾多個香港」按香港陸地面積約 1,108 平方公里計算。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 022 期 · 2026-12-05 · 數據來源：World Bank Open Data（AG.LND.FRST.ZS、AG.LND.FRST.K2） · 由 K仔 每日製作
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SNAPSHOT = [{"c":"FSM","zh":"密克羅尼西亞聯邦","en":"Micronesia, Fed. Sts.","pct":92.03,"km2":645,"lat":6.91771,"lon":158.185,"r":"亞太"},{"c":"SUR","zh":"蘇里南","en":"Suriname","pct":91.65,"km2":147107,"lat":5.8232,"lon":-55.1679,"r":"拉丁美洲及加勒比"},{"c":"GAB","zh":"加蓬","en":"Gabon","pct":91.47,"km2":235688,"lat":0.38832,"lon":9.45162,"r":"撒哈拉以南非洲"},{"c":"PLW","zh":"帕勞","en":"Palau","pct":90.83,"km2":417,"lat":7.34194,"lon":134.479,"r":"亞太"},{"c":"SLB","zh":"所羅門群島","en":"Solomon Islands","pct":89.87,"km2":25154,"lat":-9.42676,"lon":159.949,"r":"亞太"},{"c":"GUY","zh":"圭亞那","en":"Guyana","pct":87.11,"km2":183924,"lat":6.80461,"lon":-58.1548,"r":"拉丁美洲及加勒比"},{"c":"GNQ","zh":"赤道幾內亞","en":"Equatorial Guinea","pct":86.39,"km2":24233,"lat":3.7523,"lon":8.7741,"r":"撒哈拉以南非洲"},{"c":"ASM","zh":"美屬薩摩亞","en":"American Samoa","pct":79.65,"km2":158,"lat":-14.2846,"lon":-170.691,"r":"亞太"},{"c":"DMA","zh":"多米尼克","en":"Dominica","pct":76.48,"km2":574,"lat":15.2976,"lon":-61.39,"r":"拉丁美洲及加勒比"},{"c":"PNG","zh":"巴布亞新幾內亞","en":"Papua New Guinea","pct":75.16,"km2":340365,"lat":-9.47357,"lon":147.194,"r":"亞太"},{"c":"GNB","zh":"幾內亞比紹","en":"Guinea-Bissau","pct":74.97,"km2":21081,"lat":11.8037,"lon":-15.1804,"r":"撒哈拉以南非洲"},{"c":"VUT","zh":"瓦努阿圖","en":"Vanuatu","pct":74.84,"km2":9122,"lat":-17.7404,"lon":168.321,"r":"亞太"},{"c":"FIN","zh":"芬蘭","en":"Finland","pct":74.16,"km2":225430,"lat":60.1608,"lon":24.9525,"r":"歐洲及中亞"},{"c":"VCT","zh":"聖文森特和格林納丁斯","en":"St. Vincent and the Grenadines","pct":73.42,"km2":286,"lat":13.2035,"lon":-61.2653,"r":"拉丁美洲及加勒比"},{"c":"CAF","zh":"中非共和國","en":"Central African Republic","pct":72.54,"km2":451879,"lat":5.63056,"lon":21.6407,"r":"撒哈拉以南非洲"},{"c":"BRN","zh":"汶萊","en":"Brunei Darussalam","pct":72.11,"km2":3800,"lat":4.94199,"lon":114.946,"r":"亞太"},{"c":"TLS","zh":"東帝汶","en":"Timor-Leste","pct":71.02,"km2":10560,"lat":-8.56667,"lon":125.567,"r":"亞太"},{"c":"BTN","zh":"不丹","en":"Bhutan","pct":70.57,"km2":26917,"lat":27.5768,"lon":89.6177,"r":"南亞"},{"c":"SWE","zh":"瑞典","en":"Sweden","pct":68.59,"km2":279340,"lat":59.3327,"lon":18.0645,"r":"歐洲及中亞"},{"c":"JPN","zh":"日本","en":"Japan","pct":68.35,"km2":249124,"lat":35.67,"lon":139.77,"r":"亞太"},{"c":"LBR","zh":"利比里亞","en":"Liberia","pct":66.52,"km2":64077,"lat":6.30039,"lon":-10.7957,"r":"撒哈拉以南非洲"},{"c":"VGB","zh":"英屬維爾京群島","en":"British Virgin Islands","pct":66.03,"km2":100,"lat":18.431389,"lon":-64.623056,"r":"拉丁美洲及加勒比"},{"c":"KOR","zh":"南韓","en":"Korea","pct":64.41,"km2":62867,"lat":37.5323,"lon":126.957,"r":"亞太"},{"c":"PRK","zh":"北韓","en":"Korea, Dem. People's Rep.","pct":63.99,"km2":77052,"lat":39.0319,"lon":125.754,"r":"亞太"},{"c":"COG","zh":"剛果共和國","en":"Congo","pct":63.91,"km2":218258,"lat":-4.2767,"lon":15.2662,"r":"撒哈拉以南非洲"},{"c":"PAN","zh":"巴拿馬","en":"Panama","pct":62.29,"km2":46206,"lat":8.99427,"lon":-79.5188,"r":"拉丁美洲及加勒比"},{"c":"SVN","zh":"斯洛文尼亞","en":"Slovenia","pct":61.77,"km2":12437,"lat":46.0546,"lon":14.5044,"r":"歐洲及中亞"},{"c":"FJI","zh":"斐濟","en":"Fiji","pct":61.7,"km2":11273,"lat":-18.1149,"lon":178.399,"r":"亞太"},{"c":"COD","zh":"剛果民主共和國","en":"Congo (Dem. Rep.)","pct":61.65,"km2":1397548,"lat":-4.325,"lon":15.3222,"r":"撒哈拉以南非洲"},{"c":"MNE","zh":"黑山","en":"Montenegro","pct":61.49,"km2":8270,"lat":42.4602,"lon":19.2595,"r":"歐洲及中亞"},{"c":"ZMB","zh":"贊比亞","en":"Zambia","pct":60.63,"km2":450686,"lat":-15.3982,"lon":28.2937,"r":"撒哈拉以南非洲"},{"c":"CRI","zh":"哥斯達黎加","en":"Costa Rica","pct":58.99,"km2":29826,"lat":9.63701,"lon":-84.0089,"r":"拉丁美洲及加勒比"},{"c":"SYC","zh":"塞舌爾","en":"Seychelles","pct":58.99,"km2":270,"lat":-4.6309,"lon":55.4466,"r":"撒哈拉以南非洲"},{"c":"BRA","zh":"巴西","en":"Brazil","pct":58.94,"km2":4925987,"lat":-15.7801,"lon":-47.9292,"r":"拉丁美洲及加勒比"},{"c":"VIR","zh":"美屬維爾京群島","en":"Virgin Islands (U.S.)","pct":58.51,"km2":204,"lat":18.3358,"lon":-64.8963,"r":"拉丁美洲及加勒比"},{"c":"BLZ","zh":"伯利茲","en":"Belize","pct":58.31,"km2":13301,"lat":17.2534,"lon":-88.7713,"r":"拉丁美洲及加勒比"},{"c":"MYS","zh":"馬來西亞","en":"Malaysia","pct":57.84,"km2":190047,"lat":3.12433,"lon":101.684,"r":"亞太"},{"c":"WSM","zh":"薩摩亞","en":"Samoa","pct":57.81,"km2":1607,"lat":-13.8314,"lon":-171.752,"r":"亞太"},{"c":"STP","zh":"聖多美和普林西比","en":"Sao Tome and Principe","pct":57.53,"km2":552,"lat":0.20618,"lon":6.6071,"r":"撒哈拉以南非洲"},{"c":"EST","zh":"愛沙尼亞","en":"Estonia","pct":57.23,"km2":24456,"lat":59.4392,"lon":24.7586,"r":"歐洲及中亞"},{"c":"LAO","zh":"老撾","en":"Lao PDR","pct":56.79,"km2":131067,"lat":18.5826,"lon":102.177,"r":"亞太"},{"c":"JAM","zh":"牙買加","en":"Jamaica","pct":56.19,"km2":6085,"lat":17.9927,"lon":-76.792,"r":"拉丁美洲及加勒比"},{"c":"LVA","zh":"拉脫維亞","en":"Latvia","pct":55.5,"km2":34538,"lat":56.9465,"lon":24.1048,"r":"歐洲及中亞"},{"c":"COL","zh":"哥倫比亞","en":"Colombia","pct":53.83,"km2":597234,"lat":4.60987,"lon":-74.082,"r":"拉丁美洲及加勒比"},{"c":"LCA","zh":"聖盧西亞","en":"St. Lucia","pct":53.67,"km2":327,"lat":14.0,"lon":-60.9832,"r":"拉丁美洲及加勒比"},{"c":"MHL","zh":"馬紹爾群島","en":"Marshall Islands","pct":53.65,"km2":97,"lat":7.11046,"lon":171.135,"r":"亞太"},{"c":"VEN","zh":"委內瑞拉","en":"Venezuela","pct":53.5,"km2":471868,"lat":9.08165,"lon":-69.8371,"r":"拉丁美洲及加勒比"},{"c":"MNP","zh":"北馬里亞納群島","en":"Northern Mariana Islands","pct":53.3,"km2":244,"lat":15.1935,"lon":145.765,"r":"亞太"},{"c":"HND","zh":"洪都拉斯","en":"Honduras","pct":53.28,"km2":59618,"lat":15.1333,"lon":-87.4667,"r":"拉丁美洲及加勒比"},{"c":"CYM","zh":"開曼群島","en":"Cayman Islands","pct":53,"km2":127,"lat":19.3022,"lon":-81.3857,"r":"拉丁美洲及加勒比"},{"c":"PER","zh":"秘魯","en":"Peru","pct":52.94,"km2":677584,"lat":-12.0931,"lon":-77.0465,"r":"拉丁美洲及加勒比"},{"c":"GUM","zh":"關島","en":"Guam","pct":52.26,"km2":283,"lat":13.4443,"lon":144.794,"r":"亞太"},{"c":"AGO","zh":"安哥拉","en":"Angola","pct":51.56,"km2":642824,"lat":-8.81155,"lon":13.242,"r":"撒哈拉以南非洲"},{"c":"GRD","zh":"格林納達","en":"Grenada","pct":51.45,"km2":177,"lat":12.0653,"lon":-61.7449,"r":"拉丁美洲及加勒比"},{"c":"BHS","zh":"巴哈馬","en":"Bahamas","pct":50.94,"km2":5099,"lat":25.0661,"lon":-77.339,"r":"拉丁美洲及加勒比"},{"c":"RUS","zh":"俄羅斯","en":"Russian Federation","pct":50.74,"km2":8309508,"lat":55.7558,"lon":37.6176,"r":"歐洲及中亞"},{"c":"IDN","zh":"印尼","en":"Indonesia","pct":50.63,"km2":958063,"lat":-6.19752,"lon":106.83,"r":"亞太"},{"c":"BOL","zh":"玻利維亞","en":"Bolivia","pct":50.42,"km2":548498,"lat":-13.9908,"lon":-66.1936,"r":"拉丁美洲及加勒比"},{"c":"PRI","zh":"波多黎各","en":"Puerto Rico (US)","pct":50.34,"km2":4465,"lat":18.23,"lon":-66.0,"r":"拉丁美洲及加勒比"},{"c":"TZA","zh":"坦桑尼亞","en":"Tanzania","pct":50.16,"km2":443380,"lat":-6.17486,"lon":35.7382,"r":"撒哈拉以南非洲"},{"c":"ECU","zh":"厄瓜多爾","en":"Ecuador","pct":49.81,"km2":123706,"lat":-0.229498,"lon":-78.5243,"r":"拉丁美洲及加勒比"},{"c":"NCL","zh":"新喀里多尼亞","en":"New Caledonia","pct":48.05,"km2":8926,"lat":-22.2677,"lon":166.464,"r":"亞太"},{"c":"AUT","zh":"奧地利","en":"Austria","pct":47.24,"km2":38983,"lat":48.2201,"lon":16.3798,"r":"歐洲及中亞"},{"c":"VNM","zh":"越南","en":"Viet Nam","pct":47.04,"km2":147449,"lat":21.0069,"lon":105.825,"r":"亞太"},{"c":"DOM","zh":"多米尼加共和國","en":"Dominican Republic","pct":46.56,"km2":22442,"lat":18.479,"lon":-69.8908,"r":"拉丁美洲及加勒比"},{"c":"SEN","zh":"塞內加爾","en":"Senegal","pct":45.09,"km2":86804,"lat":14.7247,"lon":-17.4734,"r":"撒哈拉以南非洲"},{"c":"GEO","zh":"格魯吉亞","en":"Georgia","pct":44.62,"km2":31005,"lat":41.71,"lon":44.793,"r":"歐洲及中亞"},{"c":"TTO","zh":"特立尼達和多巴哥","en":"Trinidad and Tobago","pct":44.25,"km2":2269,"lat":10.6596,"lon":-61.4789,"r":"拉丁美洲及加勒比"},{"c":"BLR","zh":"白俄羅斯","en":"Belarus","pct":43.96,"km2":89225,"lat":53.9678,"lon":27.5766,"r":"歐洲及中亞"},{"c":"NPL","zh":"尼泊爾","en":"Nepal","pct":43.48,"km2":62331,"lat":27.6939,"lon":85.3157,"r":"南亞"},{"c":"PYF","zh":"法屬波利尼西亞","en":"French Polynesia","pct":43.06,"km2":1495,"lat":-17.535,"lon":-149.57,"r":"亞太"},{"c":"MMR","zh":"緬甸","en":"Myanmar","pct":42.4,"km2":276747,"lat":21.914,"lon":95.9562,"r":"亞太"},{"c":"BIH","zh":"波斯尼亞和黑塞哥維那","en":"Bosnia and Herzegovina","pct":42.19,"km2":21600,"lat":43.8607,"lon":18.4214,"r":"歐洲及中亞"},{"c":"KNA","zh":"聖基茨和尼維斯","en":"St. Kitts and Nevis","pct":42.15,"km2":110,"lat":17.3,"lon":-62.7309,"r":"拉丁美洲及加勒比"},{"c":"CAN","zh":"加拿大","en":"Canada","pct":41.97,"km2":3688385,"lat":45.4215,"lon":-75.6919,"r":"北美"},{"c":"MOZ","zh":"莫桑比克","en":"Mozambique","pct":41.68,"km2":327770,"lat":-25.9664,"lon":32.5713,"r":"撒哈拉以南非洲"},{"c":"CMR","zh":"喀麥隆","en":"Cameroon","pct":40.99,"km2":193771,"lat":3.8721,"lon":11.5174,"r":"撒哈拉以南非洲"},{"c":"MKD","zh":"北馬其頓","en":"North Macedonia","pct":40.94,"km2":10326,"lat":42.0024,"lon":21.4361,"r":"歐洲及中亞"},{"c":"SVK","zh":"斯洛伐克","en":"Slovak Republic","pct":40.28,"km2":19368,"lat":48.1484,"lon":17.1073,"r":"歐洲及中亞"},{"c":"TUV","zh":"圖瓦盧","en":"Tuvalu","pct":39.62,"km2":10,"lat":-8.6314877,"lon":179.089567,"r":"亞太"},{"c":"KHM","zh":"柬埔寨","en":"Cambodia","pct":39.38,"km2":69506,"lat":11.5556,"lon":104.874,"r":"亞太"},{"c":"THA","zh":"泰國","en":"Thailand","pct":39.0,"km2":199235,"lat":13.7308,"lon":100.521,"r":"亞太"},{"c":"AND","zh":"安道爾","en":"Andorra","pct":38.89,"km2":182,"lat":42.5075,"lon":1.5218,"r":"歐洲及中亞"},{"c":"SRB","zh":"塞爾維亞","en":"Serbia","pct":38.77,"km2":33958,"lat":44.8024,"lon":20.4656,"r":"歐洲及中亞"},{"c":"NZL","zh":"新西蘭","en":"New Zealand","pct":38.62,"km2":101679,"lat":-41.2865,"lon":174.776,"r":"亞太"},{"c":"CZE","zh":"捷克","en":"Czechia","pct":38.23,"km2":29503,"lat":50.0878,"lon":14.4205,"r":"歐洲及中亞"},{"c":"ESP","zh":"西班牙","en":"Spain","pct":38.17,"km2":190725,"lat":40.4167,"lon":-3.70327,"r":"歐洲及中亞"},{"c":"GRC","zh":"希臘","en":"Greece","pct":36.95,"km2":47628,"lat":37.9792,"lon":23.7166,"r":"歐洲及中亞"},{"c":"PRY","zh":"巴拉圭","en":"Paraguay","pct":36.93,"km2":146248,"lat":-25.3005,"lon":-57.6362,"r":"拉丁美洲及加勒比"},{"c":"PRT","zh":"葡萄牙","en":"Portugal","pct":36.58,"km2":33513,"lat":38.7072,"lon":-9.13552,"r":"歐洲及中亞"},{"c":"LIE","zh":"列支敦士登","en":"Liechtenstein","pct":36.31,"km2":58,"lat":47.1411,"lon":9.52148,"r":"歐洲及中亞"},{"c":"BGR","zh":"保加利亞","en":"Bulgaria","pct":36.24,"km2":39338,"lat":42.7105,"lon":23.3238,"r":"歐洲及中亞"},{"c":"ZWE","zh":"津巴布韋","en":"Zimbabwe","pct":35.86,"km2":138720,"lat":-17.8312,"lon":31.0672,"r":"撒哈拉以南非洲"},{"c":"LTU","zh":"立陶宛","en":"Lithuania","pct":35.31,"km2":22107,"lat":54.6896,"lon":25.2799,"r":"歐洲及中亞"},{"c":"CUB","zh":"古巴","en":"Cuba","pct":34.86,"km2":36180,"lat":23.1333,"lon":-82.3667,"r":"拉丁美洲及加勒比"},{"c":"HRV","zh":"克羅地亞","en":"Croatia","pct":34.73,"km2":19436,"lat":45.8069,"lon":15.9614,"r":"歐洲及中亞"},{"c":"LUX","zh":"盧森堡","en":"Luxembourg","pct":34.45,"km2":887,"lat":49.61,"lon":6.1296,"r":"歐洲及中亞"},{"c":"LKA","zh":"斯里蘭卡","en":"Sri Lanka","pct":34.44,"km2":21306,"lat":6.92148,"lon":79.8528,"r":"南亞"},{"c":"ALB","zh":"阿爾巴尼亞","en":"Albania","pct":34.34,"km2":9410,"lat":41.3317,"lon":19.8172,"r":"歐洲及中亞"},{"c":"SLE","zh":"塞拉利昂","en":"Sierra Leone","pct":34.3,"km2":24757,"lat":8.4821,"lon":-13.2134,"r":"撒哈拉以南非洲"},{"c":"MEX","zh":"墨西哥","en":"Mexico","pct":34.22,"km2":665211,"lat":19.427,"lon":-99.1276,"r":"拉丁美洲及加勒比"},{"c":"USA","zh":"美國","en":"United States","pct":33.78,"km2":3090390,"lat":38.8895,"lon":-77.032,"r":"北美"},{"c":"NOR","zh":"挪威","en":"Norway","pct":33.25,"km2":121135,"lat":59.9138,"lon":10.7387,"r":"歐洲及中亞"},{"c":"GTM","zh":"危地馬拉","en":"Guatemala","pct":33.24,"km2":35620,"lat":14.6248,"lon":-90.5328,"r":"拉丁美洲及加勒比"},{"c":"SLV","zh":"薩爾瓦多","en":"El Salvador","pct":32.97,"km2":6832,"lat":13.7034,"lon":-89.2073,"r":"拉丁美洲及加勒比"},{"c":"DEU","zh":"德國","en":"Germany","pct":32.83,"km2":114718,"lat":52.5235,"lon":13.4115,"r":"歐洲及中亞"},{"c":"FRA","zh":"法國","en":"France","pct":32.69,"km2":176162,"lat":48.8566,"lon":2.35097,"r":"歐洲及中亞"},{"c":"CHE","zh":"瑞士","en":"Switzerland","pct":31.98,"km2":12634,"lat":46.948,"lon":7.44821,"r":"歐洲及中亞"},{"c":"ITA","zh":"意大利","en":"Italy","pct":31.78,"km2":93970,"lat":41.8955,"lon":12.4823,"r":"歐洲及中亞"},{"c":"POL","zh":"波蘭","en":"Poland","pct":30.96,"km2":94827,"lat":52.26,"lon":21.02,"r":"歐洲及中亞"},{"c":"GHA","zh":"加納","en":"Ghana","pct":30.7,"km2":69849,"lat":5.57045,"lon":-0.20795,"r":"撒哈拉以南非洲"},{"c":"ROU","zh":"羅馬尼亞","en":"Romania","pct":30.19,"km2":69459,"lat":44.4479,"lon":26.0979,"r":"歐洲及中亞"},{"c":"TUR","zh":"土耳其","en":"Turkiye","pct":29.33,"km2":225716,"lat":39.7153,"lon":32.3606,"r":"歐洲及中亞"},{"c":"BEN","zh":"貝寧","en":"Benin","pct":28.45,"km2":32080,"lat":6.4779,"lon":2.6323,"r":"撒哈拉以南非洲"},{"c":"BWA","zh":"博茨瓦納","en":"Botswana","pct":27.76,"km2":157302,"lat":-24.6544,"lon":25.9201,"r":"撒哈拉以南非洲"},{"c":"NIC","zh":"尼加拉瓜","en":"Nicaragua","pct":25.82,"km2":31075,"lat":12.1475,"lon":-86.2734,"r":"拉丁美洲及加勒比"},{"c":"RWA","zh":"盧旺達","en":"Rwanda","pct":25.47,"km2":6055,"lat":-1.95325,"lon":30.0587,"r":"撒哈拉以南非洲"},{"c":"SWZ","zh":"斯威士蘭","en":"Eswatini","pct":25.35,"km2":4361,"lat":-26.5225,"lon":31.4659,"r":"撒哈拉以南非洲"},{"c":"PHL","zh":"菲律賓","en":"Philippines","pct":24.66,"km2":73537,"lat":14.5515,"lon":121.035,"r":"亞太"},{"c":"CHL","zh":"智利","en":"Chile","pct":24.46,"km2":181717,"lat":-33.475,"lon":-70.6475,"r":"拉丁美洲及加勒比"},{"c":"IND","zh":"印度","en":"India","pct":24.41,"km2":725670,"lat":28.6353,"lon":77.225,"r":"南亞"},{"c":"CHN","zh":"中國","en":"China","pct":23.85,"km2":2239310,"lat":40.0495,"lon":116.286,"r":"亞太"},{"c":"ETH","zh":"埃塞俄比亞","en":"Ethiopia","pct":23.84,"km2":267549,"lat":9.02274,"lon":38.7468,"r":"撒哈拉以南非洲"},{"c":"MAF","zh":"法屬聖馬丁","en":"St. Martin (French part)","pct":23.4,"km2":12,"lat":18.07,"lon":-63.08,"r":"拉丁美洲及加勒比"},{"c":"HUN","zh":"匈牙利","en":"Hungary","pct":22.74,"km2":20752,"lat":47.4984,"lon":19.0408,"r":"歐洲及中亞"},{"c":"MWI","zh":"馬拉維","en":"Malawi","pct":22.44,"km2":21157,"lat":-13.9899,"lon":33.7703,"r":"撒哈拉以南非洲"},{"c":"TGO","zh":"多哥","en":"Togo","pct":22.4,"km2":12184,"lat":6.1228,"lon":1.2255,"r":"撒哈拉以南非洲"},{"c":"BEL","zh":"比利時","en":"Belgium","pct":21.99,"km2":6705,"lat":50.8371,"lon":4.36761,"r":"歐洲及中亞"},{"c":"GMB","zh":"岡比亞","en":"Gambia","pct":21.99,"km2":2225,"lat":13.4495,"lon":-16.5885,"r":"撒哈拉以南非洲"},{"c":"SGP","zh":"新加坡","en":"Singapore","pct":21.84,"km2":158,"lat":1.28941,"lon":103.85,"r":"亞太"},{"c":"GIN","zh":"幾內亞","en":"Guinea","pct":20.31,"km2":49913,"lat":9.51667,"lon":-13.7,"r":"撒哈拉以南非洲"},{"c":"MUS","zh":"毛里求斯","en":"Mauritius","pct":19.14,"km2":383,"lat":-20.1605,"lon":57.4977,"r":"撒哈拉以南非洲"},{"c":"NGA","zh":"尼日利亞","en":"Nigeria","pct":19.09,"km2":173837,"lat":9.05804,"lon":7.48906,"r":"撒哈拉以南非洲"},{"c":"ZAF","zh":"南非","en":"South Africa","pct":18.72,"km2":227063,"lat":-25.746,"lon":28.1871,"r":"撒哈拉以南非洲"},{"c":"CYP","zh":"塞浦路斯","en":"Cyprus","pct":18.62,"km2":1720,"lat":35.1676,"lon":33.3736,"r":"歐洲及中亞"},{"c":"ATG","zh":"安提瓜和巴布達","en":"Antigua and Barbuda","pct":17.99,"km2":79,"lat":17.1175,"lon":-61.8456,"r":"拉丁美洲及加勒比"},{"c":"COM","zh":"科摩羅","en":"Comoros","pct":17.82,"km2":332,"lat":-11.6986,"lon":43.2418,"r":"撒哈拉以南非洲"},{"c":"MDG","zh":"馬達加斯加","en":"Madagascar","pct":17.48,"km2":101706,"lat":-20.4667,"lon":45.7167,"r":"撒哈拉以南非洲"},{"c":"AUS","zh":"澳洲","en":"Australia","pct":17.35,"km2":1334534,"lat":-35.282,"lon":149.129,"r":"亞太"},{"c":"UKR","zh":"烏克蘭","en":"Ukraine","pct":17.28,"km2":100140,"lat":50.4536,"lon":30.5038,"r":"歐洲及中亞"},{"c":"ARG","zh":"阿根廷","en":"Argentina","pct":17.16,"km2":469570,"lat":-34.6118,"lon":-58.4173,"r":"拉丁美洲及加勒比"},{"c":"SMR","zh":"聖馬力諾","en":"San Marino","pct":16.34,"km2":10,"lat":43.9322,"lon":12.4486,"r":"歐洲及中亞"},{"c":"DNK","zh":"丹麥","en":"Denmark","pct":15.97,"km2":6386,"lat":55.6763,"lon":12.5681,"r":"歐洲及中亞"},{"c":"BRB","zh":"巴巴多斯","en":"Barbados","pct":14.65,"km2":63,"lat":13.0935,"lon":-59.6105,"r":"拉丁美洲及加勒比"},{"c":"BMU","zh":"百慕達","en":"Bermuda","pct":14.44,"km2":8,"lat":32.3293,"lon":-64.706,"r":"北美"},{"c":"AZE","zh":"阿塞拜疆","en":"Azerbaijan","pct":14.43,"km2":11927,"lat":40.3834,"lon":49.8932,"r":"歐洲及中亞"},{"c":"BGD","zh":"孟加拉","en":"Bangladesh","pct":14.41,"km2":18754,"lat":23.7055,"lon":90.4113,"r":"南亞"},{"c":"LBN","zh":"黎巴嫩","en":"Lebanon","pct":13.8,"km2":1411,"lat":33.8872,"lon":35.5134,"r":"中東及北非"},{"c":"GBR","zh":"英國","en":"United Kingdom","pct":13.45,"km2":32528,"lat":51.5002,"lon":-0.126236,"r":"歐洲及中亞"},{"c":"HTI","zh":"海地","en":"Haiti","pct":13.4,"km2":3693,"lat":18.5392,"lon":-72.3288,"r":"拉丁美洲及加勒比"},{"c":"MAR","zh":"摩洛哥","en":"Morocco","pct":12.76,"km2":56947,"lat":33.9905,"lon":-6.8704,"r":"中東及北非"},{"c":"BFA","zh":"布基納法索","en":"Burkina Faso","pct":12.71,"km2":34767,"lat":12.3605,"lon":-1.53395,"r":"撒哈拉以南非洲"},{"c":"MDV","zh":"馬爾代夫","en":"Maldives","pct":12.48,"km2":37,"lat":4.1742,"lon":73.5109,"r":"南亞"},{"c":"CIV","zh":"科特迪瓦","en":"Cote d'Ivoire","pct":12.38,"km2":39358,"lat":5.332,"lon":-4.0305,"r":"撒哈拉以南非洲"},{"c":"CPV","zh":"佛得角","en":"Cabo Verde","pct":12.36,"km2":498,"lat":14.9218,"lon":-23.5087,"r":"撒哈拉以南非洲"},{"c":"TON","zh":"湯加","en":"Tonga","pct":12.12,"km2":87,"lat":-21.136,"lon":-175.216,"r":"亞太"},{"c":"UGA","zh":"烏干達","en":"Uganda","pct":12.09,"km2":24239,"lat":0.314269,"lon":32.5729,"r":"撒哈拉以南非洲"},{"c":"ERI","zh":"厄立特里亞","en":"Eritrea","pct":12.04,"km2":14540,"lat":15.3315,"lon":38.9183,"r":"撒哈拉以南非洲"},{"c":"SDN","zh":"蘇丹","en":"Sudan","pct":11.95,"km2":223287,"lat":15.5932,"lon":32.5363,"r":"撒哈拉以南非洲"},{"c":"IRL","zh":"愛爾蘭","en":"Ireland","pct":11.86,"km2":8170,"lat":53.3441,"lon":-6.26749,"r":"歐洲及中亞"},{"c":"ARM","zh":"亞美尼亞","en":"Armenia","pct":11.85,"km2":3341,"lat":40.1596,"lon":44.509,"r":"歐洲及中亞"},{"c":"URY","zh":"烏拉圭","en":"Uruguay","pct":11.35,"km2":19872,"lat":-34.8941,"lon":-56.0675,"r":"拉丁美洲及加勒比"},{"c":"SSD","zh":"南蘇丹","en":"South Sudan","pct":11.33,"km2":71570,"lat":4.85,"lon":31.6,"r":"撒哈拉以南非洲"},{"c":"MDA","zh":"摩爾多瓦","en":"Moldova","pct":11.28,"km2":3715,"lat":47.0167,"lon":28.8497,"r":"歐洲及中亞"},{"c":"TCA","zh":"特克斯和凱科斯群島","en":"Turks and Caicos Islands","pct":11.09,"km2":105,"lat":21.4602778,"lon":-71.141389,"r":"拉丁美洲及加勒比"},{"c":"NLD","zh":"荷蘭","en":"Netherlands","pct":10.94,"km2":3684,"lat":52.3738,"lon":4.89095,"r":"歐洲及中亞"},{"c":"BDI","zh":"布隆迪","en":"Burundi","pct":10.89,"km2":2796,"lat":-3.3784,"lon":29.3639,"r":"撒哈拉以南非洲"},{"c":"NAM","zh":"納米比亞","en":"Namibia","pct":9.77,"km2":80442,"lat":-22.5648,"lon":17.0931,"r":"撒哈拉以南非洲"},{"c":"MNG","zh":"蒙古","en":"Mongolia","pct":9.1,"km2":141783,"lat":47.9129,"lon":106.937,"r":"亞太"},{"c":"SXM","zh":"荷屬聖馬丁","en":"Sint Maarten (Dutch part)","pct":8.82,"km2":3,"lat":18.04,"lon":-63.05,"r":"拉丁美洲及加勒比"},{"c":"MLI","zh":"馬里","en":"Mali","pct":8.75,"km2":106803,"lat":13.5667,"lon":-7.50034,"r":"撒哈拉以南非洲"},{"c":"UZB","zh":"烏茲別克斯坦","en":"Uzbekistan","pct":8.65,"km2":38121,"lat":41.3052,"lon":69.269,"r":"歐洲及中亞"},{"c":"SOM","zh":"索馬里","en":"Somalia","pct":7.94,"km2":49816,"lat":2.07515,"lon":45.3254,"r":"撒哈拉以南非洲"},{"c":"ISR","zh":"以色列","en":"Israel","pct":6.75,"km2":1460,"lat":31.7717,"lon":35.2035,"r":"中東及北非"},{"c":"IRN","zh":"伊朗","en":"Iran","pct":6.63,"km2":107510,"lat":35.6878,"lon":51.4447,"r":"中東及北非"},{"c":"KGZ","zh":"吉爾吉斯斯坦","en":"Kyrgyz Republic","pct":6.55,"km2":12554,"lat":42.8851,"lon":74.6057,"r":"歐洲及中亞"},{"c":"KEN","zh":"肯尼亞","en":"Kenya","pct":6.52,"km2":37849,"lat":-1.27975,"lon":36.8126,"r":"撒哈拉以南非洲"},{"c":"IMN","zh":"馬恩島","en":"Isle of Man","pct":6.42,"km2":37,"lat":54.1509,"lon":-4.47928,"r":"歐洲及中亞"},{"c":"TKM","zh":"土庫曼斯坦","en":"Turkmenistan","pct":4.96,"km2":23300,"lat":37.9509,"lon":58.3794,"r":"歐洲及中亞"},{"c":"ARE","zh":"阿聯酋","en":"United Arab Emirates","pct":4.56,"km2":3239,"lat":24.4764,"lon":54.3705,"r":"中東及北非"},{"c":"TUN","zh":"突尼斯","en":"Tunisia","pct":4.45,"km2":6921,"lat":36.7899,"lon":10.21,"r":"中東及北非"},{"c":"BHR","zh":"巴林","en":"Bahrain","pct":4.26,"km2":34,"lat":26.1921,"lon":50.5354,"r":"中東及北非"},{"c":"PAK","zh":"巴基斯坦","en":"Pakistan","pct":4.09,"km2":31509,"lat":30.5167,"lon":72.8,"r":"中東及北非"},{"c":"TCD","zh":"乍得","en":"Chad","pct":3.07,"km2":38672,"lat":12.1048,"lon":15.0445,"r":"撒哈拉以南非洲"},{"c":"TJK","zh":"塔吉克斯坦","en":"Tajikistan","pct":3.05,"km2":4239,"lat":38.5878,"lon":68.7864,"r":"歐洲及中亞"},{"c":"SYR","zh":"敘利亞","en":"Syrian Arab Republic","pct":2.87,"km2":5278,"lat":33.5146,"lon":36.3119,"r":"中東及北非"},{"c":"ABW","zh":"阿魯巴","en":"Aruba","pct":2.72,"km2":5,"lat":12.5167,"lon":-70.0167,"r":"拉丁美洲及加勒比"},{"c":"AFG","zh":"阿富汗","en":"Afghanistan","pct":1.85,"km2":12094,"lat":34.5228,"lon":69.1761,"r":"中東及北非"},{"c":"PSE","zh":"巴勒斯坦","en":"West Bank and Gaza","pct":1.84,"km2":111,"lat":31.95,"lon":35.23,"r":"中東及北非"},{"c":"IRQ","zh":"伊拉克","en":"Iraq","pct":1.63,"km2":7058,"lat":33.3302,"lon":44.394,"r":"中東及北非"},{"c":"MLT","zh":"馬耳他","en":"Malta","pct":1.49,"km2":5,"lat":35.9042,"lon":14.5189,"r":"中東及北非"},{"c":"KIR","zh":"基里巴斯","en":"Kiribati","pct":1.32,"km2":11,"lat":1.32905,"lon":172.979,"r":"亞太"},{"c":"KAZ","zh":"哈薩克斯坦","en":"Kazakhstan","pct":1.29,"km2":34927,"lat":51.1879,"lon":71.4382,"r":"歐洲及中亞"},{"c":"SAU","zh":"沙特阿拉伯","en":"Saudi Arabia","pct":1.29,"km2":27726,"lat":24.6748,"lon":46.6977,"r":"中東及北非"},{"c":"LSO","zh":"萊索托","en":"Lesotho","pct":1.14,"km2":345,"lat":-29.5208,"lon":27.7167,"r":"撒哈拉以南非洲"},{"c":"YEM","zh":"也門","en":"Yemen","pct":1.04,"km2":5490,"lat":15.352,"lon":44.2075,"r":"中東及北非"},{"c":"MRT","zh":"毛里塔尼亞","en":"Mauritania","pct":0.98,"km2":10139,"lat":18.2367,"lon":-15.9824,"r":"撒哈拉以南非洲"},{"c":"NER","zh":"尼日爾","en":"Niger","pct":0.84,"km2":10649,"lat":13.514,"lon":2.1073,"r":"撒哈拉以南非洲"},{"c":"JOR","zh":"約旦","en":"Jordan","pct":0.8,"km2":707,"lat":31.9497,"lon":35.9263,"r":"中東及北非"},{"c":"DZA","zh":"阿爾及利亞","en":"Algeria","pct":0.71,"km2":16927,"lat":36.7397,"lon":3.05097,"r":"中東及北非"},{"c":"ISL","zh":"冰島","en":"Iceland","pct":0.59,"km2":596,"lat":64.1353,"lon":-21.8952,"r":"歐洲及中亞"},{"c":"KWT","zh":"科威特","en":"Kuwait","pct":0.35,"km2":63,"lat":29.3721,"lon":47.9824,"r":"中東及北非"},{"c":"DJI","zh":"吉布提","en":"Djibouti","pct":0.25,"km2":59,"lat":11.5806,"lon":43.1425,"r":"中東及北非"},{"c":"CUW","zh":"庫拉索","en":"Curacao","pct":0.16,"km2":1,"lat":12.18,"lon":-68.93,"r":"拉丁美洲及加勒比"},{"c":"LBY","zh":"利比亞","en":"Libya","pct":0.12,"km2":2060,"lat":32.8578,"lon":13.1072,"r":"中東及北非"},{"c":"QAT","zh":"卡塔爾","en":"Qatar","pct":0.12,"km2":14,"lat":25.2948,"lon":51.5082,"r":"中東及北非"},{"c":"FRO","zh":"法羅群島","en":"Faroe Islands","pct":0.06,"km2":1,"lat":61.8926,"lon":-6.91181,"r":"歐洲及中亞"},{"c":"OMN","zh":"阿曼","en":"Oman","pct":0.01,"km2":16,"lat":23.6105,"lon":58.5874,"r":"中東及北非"},{"c":"EGY","zh":"埃及","en":"Egypt","pct":0.0,"km2":41,"lat":30.0982,"lon":31.2461,"r":"中東及北非"},{"c":"GIB","zh":"直布羅陀","en":"Gibraltar","pct":0,"km2":0,"lat":36.14,"lon":-5.35,"r":"歐洲及中亞"},{"c":"GRL","zh":"格陵蘭","en":"Greenland","pct":0.0,"km2":2,"lat":64.1836,"lon":-51.7214,"r":"歐洲及中亞"},{"c":"MCO","zh":"摩納哥","en":"Monaco","pct":0,"km2":0,"lat":43.7325,"lon":7.41891,"r":"歐洲及中亞"},{"c":"NRU","zh":"瑙魯","en":"Naoero","pct":0,"km2":0,"lat":-0.5477,"lon":166.920867,"r":"亞太"}];
+const TREND = {"years":[1995,2000,2010,2020,2023],"series":[{"zh":"全球平均","en":"World","color":"#23272e","v":[32.7,32.4,31.9,31.2,31.1]},{"zh":"巴西","en":"Brazil","color":"#d64541","v":[70.5,67.1,62.8,60.1,58.9]},{"zh":"越南","en":"Viet Nam","color":"#1d7a4f","v":[32.5,37.9,42.7,46.8,47.0]},{"zh":"不丹","en":"Bhutan","color":"#d97706","v":[64.2,65.5,71.0,71.2,70.6]},{"zh":"中國","en":"China","color":"#2563eb","v":[17.8,18.9,21.4,23.3,23.9]}]};
+const CHANGES = {"gain":[{"c":"VNM","zh":"越南","en":"Viet Nam","a":28.8,"b":47.0,"d":18.2},{"c":"BTN","zh":"不丹","en":"Bhutan","a":53.7,"b":70.6,"d":16.9},{"c":"PRI","zh":"波多黎各","en":"Puerto Rico (US)","a":34.3,"b":50.3,"d":16.1},{"c":"CUB","zh":"古巴","en":"Cuba","a":21.5,"b":34.9,"d":13.3},{"c":"FJI","zh":"斐濟","en":"Fiji","a":51.4,"b":61.7,"d":10.3},{"c":"ESP","zh":"西班牙","en":"Spain","a":27.8,"b":38.2,"d":10.3}],"lose":[{"c":"BEN","zh":"貝寧","en":"Benin","a":61.9,"b":28.5,"d":-33.5},{"c":"NIC","zh":"尼加拉瓜","en":"Nicaragua","a":59.0,"b":25.8,"d":-33.2},{"c":"PRY","zh":"巴拉圭","en":"Paraguay","a":64.6,"b":36.9,"d":-27.7},{"c":"KHM","zh":"柬埔寨","en":"Cambodia","a":62.3,"b":39.4,"d":-23.0},{"c":"GMB","zh":"岡比亞","en":"Gambia","a":41.0,"b":22.0,"d":-19.0},{"c":"MMR","zh":"緬甸","en":"Myanmar","a":60.0,"b":42.4,"d":-17.6}]};
+const GROWTH = {"SUR":-1.0,"GAB":-0.8,"SLB":-0.9,"GUY":-7.4,"GNQ":-9.8,"ASM":-10.7,"DMA":-2.0,"PNG":-1.3};
+const BOT10 = [{"c":"GIB","zh":"直布羅陀","en":"Gibraltar","pct":0},{"c":"MCO","zh":"摩納哥","en":"Monaco","pct":0},{"c":"NRU","zh":"瑙魯","en":"Naoero","pct":0},{"c":"GRL","zh":"格陵蘭","en":"Greenland","pct":0.0},{"c":"EGY","zh":"埃及","en":"Egypt","pct":0.0},{"c":"OMN","zh":"阿曼","en":"Oman","pct":0.01},{"c":"FRO","zh":"法羅群島","en":"Faroe Islands","pct":0.06},{"c":"LBY","zh":"利比亞","en":"Libya","pct":0.12},{"c":"QAT","zh":"卡塔爾","en":"Qatar","pct":0.12},{"c":"CUW","zh":"庫拉索","en":"Curacao","pct":0.16}];
+const SNAPSHOT_LABEL = "快照 2026-12-05 約 07:00 HKT";
+const WORLD_KM2 = 40349919;
+const REGION_COLORS = {"亞太":"#2563eb","南亞":"#ea580c","撒哈拉以南非洲":"#1d7a4f","歐洲及中亞":"#d97706","中東及北非":"#7c3aed","拉丁美洲及加勒比":"#d64541","北美":"#0e7490","其他":"#5a6076"};
+let data = SNAPSHOT.slice();
+let liveMode = false;
+let map = null, layerGroup = null;
+
+function fmtPct(p){
+  if(p==null) return "—";
+  if(p===0) return "0%";
+  if(p<0.1) return "<0.1%";
+  if(p<10) return p.toFixed(2)+"%";
+  return p.toFixed(1)+"%";
+}
+function fmtKm2(n){
+  if(n==null) return "—";
+  if(n>=10000) return (n/10000).toFixed(1)+" 萬";
+  return n.toLocaleString("en-US");
+}
+function fmtKm2Full(n){ return n==null?"—":n.toLocaleString("en-US")+" km²"; }
+function bucketOf(p){
+  if(p>=70) return {key:"ge70",name:"≥ 70%",color:"#166534",bg:"#dcfce7"};
+  if(p>=50) return {key:"50-70",name:"50–70%",color:"#1d7a4f",bg:"#d1fae5"};
+  if(p>=30) return {key:"30-50",name:"30–50%",color:"#65a30d",bg:"#ecfccb"};
+  if(p>=10) return {key:"10-30",name:"10–30%",color:"#d97706",bg:"#fef3c7"};
+  return {key:"lt10",name:"少過 10%",color:"#d64541",bg:"#fee2e2"};
+}
+function rankOf(d){
+  const s=data.slice().sort((a,b)=>b.pct-a.pct);
+  return s.findIndex(x=>x.c===d.c)+1;
+}
+function km2RankOf(d){
+  if(d.km2==null) return "—";
+  const s=data.filter(x=>x.km2!=null).sort((a,b)=>b.km2-a.km2);
+  return s.findIndex(x=>x.c===d.c)+1;
+}
+function subLine(d){
+  return d.en+" · "+d.r+" · 森林面積 "+fmtKm2Full(d.km2);
+}
+function render(){
+  const q=(document.getElementById("q").value||"").trim().toLowerCase();
+  const sort=document.getElementById("sort").value;
+  const cat=document.querySelector("#chips .chip.on").dataset.cat;
+  let rows=data.filter(d=>{
+    if(q && !d.zh.toLowerCase().includes(q) && !d.en.toLowerCase().includes(q) && !d.c.toLowerCase().includes(q)) return false;
+    if(cat==="all") return true;
+    if(cat.indexOf("r-")===0) return d.r===cat.slice(2);
+    return bucketOf(d.pct).key===cat;
+  });
+  if(sort==="pct-desc") rows.sort((a,b)=>b.pct-a.pct);
+  if(sort==="pct-asc") rows.sort((a,b)=>a.pct-b.pct);
+  if(sort==="km2-desc") rows.sort((a,b)=>(b.km2||0)-(a.km2||0));
+  if(sort==="name") rows.sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  document.getElementById("list").innerHTML = rows.length ? rows.map(d=>{
+    const b=bucketOf(d.pct);
+    const g=GROWTH[d.c];
+    return `<div class="row"><div class="rank">${rankOf(d)}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${subLine(d)}${g!=null?" · 1990 年至今 "+(g>0?"+":"")+g+" 個百分點":""}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.pct),1)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtPct(d.pct)}<small>森林 ${fmtKm2(d.km2)} km²</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅國家，試下改搜尋字或者篩選。</p>";
+  document.getElementById("listNote").textContent = liveMode
+    ? "而家顯示即時讀取嘅 213 個國家／地區（2023 年數據）。排名為森林覆蓋率由高到低嘅名次。"
+    : "快照顯示 213 個國家／地區（"+SNAPSHOT_LABEL+"）。排名為森林覆蓋率由高到低嘅名次。撳「重新讀取」可再即時讀一次。";
+  const counts={};
+  data.forEach(d=>{ const k=bucketOf(d.pct).key; counts[k]=(counts[k]||0)+1; });
+  const order=["ge70","50-70","30-50","10-30","lt10"];
+  const names={ge70:"≥ 70%","50-70":"50–70%","30-50":"30–50%","10-30":"10–30%",lt10:"少過 10%"};
+  document.getElementById("dist").innerHTML = order.map(k=>{
+    const b=bucketOf(k==="ge70"?80:k==="50-70"?60:k==="30-50"?40:k==="10-30"?20:5);
+    return `<div style="background:${b.bg}"><b style="color:${b.color}">${counts[k]||0}</b><br>${names[k]}<br><span style="font-size:13px;color:#5a6076">個國家／地區</span></div>`;
+  }).join("");
+  const srt=data.slice().sort((a,b)=>b.pct-a.pct);
+  document.getElementById("top10").innerHTML = srt.slice(0,10).map((d,i)=>{
+    const b=bucketOf(d.pct);
+    const g=GROWTH[d.c];
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${d.r} · 森林面積 ${fmtKm2Full(d.km2)}${g!=null?" · 1990 年至今 "+(g>0?"+":"")+g+" 個百分點":""}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.pct),1)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtPct(d.pct)}<small>覆蓋率第 ${i+1} 名</small></div></div>`;
+  }).join("");
+  const srtK=data.filter(x=>x.km2!=null).sort((a,b)=>b.km2-a.km2).slice(0,10);
+  const maxK=srtK[0].km2;
+  document.getElementById("topKm2").innerHTML = srtK.map((d,i)=>{
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${d.r} · 佔全球森林 ${(d.km2/WORLD_KM2*100).toFixed(1)}% · 森林覆蓋率 ${fmtPct(d.pct)} · 約 ${Math.round(d.km2/1108).toLocaleString("en-US")} 個香港咁大</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.km2/maxK*100),1)}%;background:#166534"></div></div>
+    <div class="num">${fmtKm2(d.km2)}<small>km² · ${fmtKm2Full(d.km2)}</small></div></div>`;
+  }).join("");
+  const chRows = (title, items, up) => "<h3 style='margin:14px 0 4px;font-size:17px'>"+title+"</h3>" + items.map(d=>{
+    return `<div class="row"><div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">1990 年 ${d.a}% → 2023 年 ${d.b}%</div></div><div class="num" style="color:${up?"#1d7a4f":"#d64541"}">${d.d>0?"+":""}${d.d}<small>個百分點</small></div></div>`;
+  }).join("");
+  document.getElementById("changes").innerHTML = chRows("🌱 1990 → 2023 升幅最大（森林種返嚟）", CHANGES.gain, true)
+    + chRows("🪓 1990 → 2023 跌幅最大（森林流失最多）", CHANGES.lose, false)
+    + "<p class='legend'>有齊 1990 年同 2023 年數據嘅 177 個國家入面，62 個升咗、87 個跌咗、28 個不變。</p>";
+  renderTrend();
+  renderMap();
+}
+function renderTrend(){
+  const W=860,H=340,PL=70,PR=120,PT=26,PB=36;
+  const yrs=TREND.years, maxV=100;
+  const X=i=>PL+(W-PL-PR)*i/(yrs.length-1);
+  const Y=v=>PT+(H-PT-PB)*(1-v/maxV);
+  let s=`<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="1995 至 2023 年森林覆蓋率走勢圖">`;
+  [0,25,50,75,100].forEach(v=>{
+    s+=`<line x1="${PL}" y1="${Y(v)}" x2="${W-PR}" y2="${Y(v)}" stroke="#e5e0d0" stroke-width="1"/><text x="${PL-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5a6076">${v}%</text>`;
+  });
+  yrs.forEach((y,i)=>{ s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#23272e">${y}</text>`; });
+  TREND.series.forEach(se=>{
+    const pts=se.v.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${se.color}" stroke-width="3" stroke-linejoin="round"/>`;
+    se.v.forEach((v,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${se.color}" stroke="#fff" stroke-width="1.5"/>`; });
+    const last=se.v[se.v.length-1];
+    s+=`<text class="trend-lbl" x="${X(yrs.length-1)+8}" y="${Y(last)+4}" fill="${se.color}">${se.zh} ${last}%</text>`;
+  });
+  s+="</svg>";
+  document.getElementById("trendChart").innerHTML=s;
+}
+function renderMap(){
+  if(typeof L==="undefined"){ document.getElementById("map").innerHTML="<p style='padding:16px'>地圖載入唔到（Leaflet 未能載入），下面排名列表照常用得。</p>"; return; }
+  if(!map){
+    map=L.map("map").setView([20,0],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  }
+  if(layerGroup) layerGroup.clearLayers(); else layerGroup=L.layerGroup().addTo(map);
+  data.forEach(d=>{
+    if(d.lat==null||d.lon==null) return;
+    const r=3+Math.sqrt(Math.max(d.km2||0,1))/220;
+    const b=bucketOf(d.pct);
+    const g=GROWTH[d.c];
+    L.circleMarker([d.lat,d.lon],{radius:Math.min(r,20),color:"#23272e",weight:1.5,fillColor:b.color,fillOpacity:0.8})
+      .bindPopup(`<b>${d.zh}</b>（${d.en}）<br>森林覆蓋率：<b>${fmtPct(d.pct)}</b>（全球第 ${rankOf(d)} 名）<br>森林面積：${fmtKm2Full(d.km2)}（全球第 ${km2RankOf(d)} 大）${g!=null?`<br>1990 年至今：${g>0?"+":""}${g} 個百分點`:""}<br>地區：${d.r}`)
+      .addTo(layerGroup);
+  });
+}
+async function loadLive(){
+  const st=document.getElementById("status");
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),25000);
+    const [rp,rk]=await Promise.all([
+      fetch("https://api.worldbank.org/v2/country/all/indicator/AG.LND.FRST.ZS?date=2023&format=json&per_page=400",{signal:ctrl.signal}),
+      fetch("https://api.worldbank.org/v2/country/all/indicator/AG.LND.FRST.K2?date=2023&format=json&per_page=400",{signal:ctrl.signal})
+    ]);
+    clearTimeout(t);
+    if(!rp.ok||!rk.ok) throw new Error("HTTP "+rp.status+"/"+rk.status);
+    const jp=await rp.json(), jk=await rk.json();
+    const byCode={}; SNAPSHOT.forEach(s=>{ byCode[s.c]=Object.assign({},s); });
+    let nPct=0,nKm2=0;
+    (jp[1]||[]).forEach(r=>{ if(byCode[r.countryiso3code]&&r.value!=null){ byCode[r.countryiso3code].pct=Math.round(r.value*100)/100; nPct++; } });
+    (jk[1]||[]).forEach(r=>{ if(byCode[r.countryiso3code]&&r.value!=null){ byCode[r.countryiso3code].km2=Math.round(r.value); nKm2++; } });
+    if(nPct<200) throw new Error("數據不完整（森林覆蓋率得 "+nPct+" 國）");
+    data=Object.values(byCode);
+    liveMode=true;
+    const top=data.slice().sort((a,b)=>b.pct-a.pct)[0];
+    st.className="status";
+    st.innerHTML=`✅ 已讀到最新數據（${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT 讀取，森林覆蓋率 ${nPct} 國、森林面積 ${nKm2} 國）。而家覆蓋率最高係 <b>${top.zh}</b>（${fmtPct(top.pct)}）。`;
+    render();
+  }catch(e){
+    st.className="status snap";
+    st.innerHTML=`⚠️ 即時讀取唔到（${e.message}），而家顯示 ${SNAPSHOT_LABEL} 嘅已核實快照。撳「重新讀取最新數據」可以再試。`;
+    data=SNAPSHOT.slice(); liveMode=false; render();
+  }
+}
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
+}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el=b.nextElementSibling;
+  while(el && !(el.classList && el.classList.contains("ans"))) el=el.nextElementSibling;
+  if(el) el.textContent=b.dataset.a;
+}));
+render(); loadLive();
+</script>
+</body>
+</html>
