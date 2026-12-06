@@ -23,6 +23,8 @@
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
   .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
   .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .controls input[type=number]{width:76px;padding:10px;border:2.5px solid var(--ink);border-radius:12px;font-size:16px;font-family:inherit}
+  .controls label{font-weight:700;display:flex;align-items:center;gap:8px}
   .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
   .chip.on{background:var(--gold)}
   .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
@@ -113,6 +115,23 @@
     <h2>🇭🇰 香港呢？</h2>
     <p>香港 2024 年每 100 人有 <b>364.8 個流動電話訂閱，全球第 2 名</b>（唔計斐濟異常值就係實質第一梯隊）。呢個數字唔係話每個香港人真係有 3.6 部電話——世界銀行呢個指標計嘅係「流動電話訂閱數」，包括每個人嘅私人號碼、公司配嘅工作號碼、平板／手錶數據卡、車機同物聯網設備卡。香港人出名一人多機、多卡，加上遊客同跨境人士買本地預付卡，訂閱數遠超人口就唔出奇。澳門同樣情況，201.1 個排全球第 5。</p>
     <p>比較下：中國 131.8 個（第 44 名）、新加坡 170.8 個（第 15 名）、南韓 172.5 個（第 14 名）、美國 113.2 個（第 93 名）、英國 121.6 個（第 72 名）、印度 79.4 個（第 132 名）。日本 2024 年未有數據，對上 2023 年係 178.4 個。</p>
+  </div>
+
+  <div class="panel" id="scenario">
+    <h2>✈️ 用得著：去旅行前，睇定目的地電話有幾普及</h2>
+    <p>呢個數字唔止係排行榜——去旅行之前，揀個目的地，睇下當地每 100 人有幾多個流動電話訂閱，可以幫你判斷當地流動市場有幾成熟：數字愈高，通常代表當地人普遍用手機、預付 SIM 卡市場愈成熟，旅客落機買本地 SIM／eSIM 選擇愈多；數字低過 100，就代表唔係人人有一個電話號碼，出發前最好先搞掂漫遊或者預先買定 eSIM，唔好假設落機隨手買到。</p>
+    <p class="legend">⚠️ 先講明限制：呢個指標計嘅係「訂閱數」，唔係「有電話嘅人數」——一個人可以有幾張 SIM（香港 364.8 個就係最好證明），所以數字只反映市場成熟程度，唔等於覆蓋率、網速，或者遊客買 SIM 容唔容易。以下判斷只係參考，唔係旅遊建議。</p>
+    <div class="controls">
+      <select id="dest" style="flex:1;min-width:220px" aria-label="揀目的地國家"></select>
+    </div>
+    <div id="destInfo"></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">🧮 同行計數機：你哋要幾多張 SIM？</h3>
+    <p>輸入同行人數同每人帶幾多部要上網嘅裝置（電話、平板、手錶數據卡等等），計下全團要幾多張 SIM／數據卡，再對照目的地嘅平均數。</p>
+    <div class="controls">
+      <label>同行人數 <input type="number" id="travellers" min="1" max="30" value="2"></label>
+      <label>每人裝置數 <input type="number" id="devicesPer" min="1" max="5" value="2"></label>
+    </div>
+    <div id="calcOut"></div>
   </div>
 
   <div class="panel">
@@ -258,6 +277,7 @@ function render(){
     + "<p class='legend'>有齊 2014 年同 2024 年數據嘅國家入面，斐濟升咗 478.7 個（95.5 → 574.2），但因 2023 年起數字異常跳升，唔列入升幅榜，詳見上文提示。</p>";
   renderTrend();
   renderMap();
+  renderScenario();
 }
 function renderTrend(){
   const W=860,H=340,PL=56,PR=110,PT=26,PB=36;
@@ -295,6 +315,40 @@ function renderMap(){
       .addTo(layerGroup);
   });
 }
+function tierText(v){
+  if(v>=200) return "流動市場極度成熟：平均每人多過 2 個訂閱，當地人普遍一人多卡，預付 SIM／eSIM 市場好成熟，旅客落機買卡選擇應該好多。";
+  if(v>=150) return "流動網絡非常普及：平均每人多過 1.5 個訂閱，買本地預付 SIM／eSIM 應該唔難，機場、便利店一般有售。";
+  if(v>=100) return "普及程度同全球平均相若：平均每人多過 1 個訂閱，大城市買本地 SIM 問題不大，但偏遠地區覆蓋可能有限。";
+  return "訂閱數低過 100：唔係人人有一個電話號碼，流動市場相對唔成熟；出發前最好先搞掂漫遊或者預先買定 eSIM，唔好假設落機隨手買到平 SIM。";
+}
+function renderScenario(){
+  const sel=document.getElementById("dest");
+  if(!sel) return;
+  const cur=sel.value;
+  const opts=data.slice().sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  sel.innerHTML=opts.map(d=>`<option value="${d.c}">${d.zh}（${d.en}）— 每 100 人 ${fmtV(d.v)} 個</option>`).join("");
+  if(cur && data.some(d=>d.c===cur)) sel.value=cur; else sel.value="THA";
+  updateScenario();
+}
+function updateScenario(){
+  const sel=document.getElementById("dest");
+  const d=data.find(x=>x.c===sel.value); if(!d) return;
+  const perPerson=d.v/100;
+  const vsAvg=(d.v-WORLD_AVG)/WORLD_AVG*100;
+  const hk=data.find(x=>x.c==="HKG");
+  const vsHK=hk? (d.v/hk.v*100).toFixed(0) : "—";
+  const warn=d.c==="FJI"?"<p class='warn' style='margin:10px 0 0'>⚠️ 斐濟數字異常（2022 年 111.7 → 2024 年 574.2），疑似統計口徑改變或申報錯誤，呢個判斷唔可靠，淨係參考排名就得。</p>":"";
+  document.getElementById("destInfo").innerHTML=
+    `<p><b>${d.zh}</b>（${d.en}）— 2024 年每 100 人有 <b>${fmtV(d.v)} 個</b>流動電話訂閱，全球第 ${rankOf(d)} 名，${d.r}地區；即係平均每人 <b>${perPerson.toFixed(2)} 個</b>訂閱，比全球平均 110.4 個${vsAvg>=0?"高":"低"} ${Math.abs(vsAvg).toFixed(1)}%，係香港 ${hk?fmtV(hk.v):"—"} 個嘅 ${vsHK}%。</p><p>${tierText(d.v)}</p>${warn}`;
+  const n=Math.min(30,Math.max(1,parseInt(document.getElementById("travellers").value)||1));
+  const m=Math.min(5,Math.max(1,parseInt(document.getElementById("devicesPer").value)||1));
+  const total=n*m;
+  const localTotal=n*perPerson;
+  const cmp= total>localTotal
+    ? `你哋合共要 ${total} 張 SIM／數據卡，多過當地 ${n} 個人平均合共約 ${localTotal.toFixed(1)} 個訂閱——記得預返足夠嘅卡，唔好去到先發現唔夠。`
+    : `你哋合共要 ${total} 張 SIM／數據卡，少過當地 ${n} 個人平均合共約 ${localTotal.toFixed(1)} 個訂閱——按裝置數計，呢個數量喺當地市場水平之內。`;
+  document.getElementById("calcOut").innerHTML=`<p><b>全團要 ${total} 張 SIM／數據卡</b>（${n} 人 × 每人 ${m} 部裝置）。${cmp}</p><p class="legend">計法：每部要獨立上網嘅裝置一般要一張 SIM／eSIM；呢個只係按裝置數計出嚟嘅數量，實際要幾多張、買邊種 plan，要睇返當地電訊商價錢同你哋嘅用量，呢頁冇價錢數據。</p>`;
+}
 async function loadLive(){
   const st=document.getElementById("status");
   try{
@@ -325,6 +379,9 @@ document.getElementById("sort").addEventListener("change",render);
 document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
 }));
+document.getElementById("dest").addEventListener("change",updateScenario);
+document.getElementById("travellers").addEventListener("input",updateScenario);
+document.getElementById("devicesPer").addEventListener("input",updateScenario);
 document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
   let el=b.nextElementSibling;
   while(el && !(el.classList && el.classList.contains("ans"))) el=el.nextElementSibling;
