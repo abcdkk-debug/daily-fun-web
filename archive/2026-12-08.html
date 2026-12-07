@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚰 邊個國家啲水飲得最安心？— 世界銀行各國安全管理飲用水 2022 大比拼 | Daily Fun Web 第 025 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#23272e;--paper:#f4f6fb;--gold:#f5b301;--green:#1d7a4f;--blue:#1d4ed8;--red:#d64541;--orange:#ea580c;--purple:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0c4a6e,#0369a1 55%,#0ea5e9);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .controls input[type=number]{width:96px;padding:10px;border:2.5px solid var(--ink);border-radius:12px;font-size:16px;font-family:inherit}
+  .controls label{font-weight:700;display:flex;align-items:center;gap:8px}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:130px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  #map{height:420px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+  .trend{width:100%;height:auto;display:block}
+  .trend-lbl{font-size:12px;font-weight:700}
+  .warn{background:#fef3c7;border:2px solid #d9a400;border-radius:12px;padding:12px 14px;line-height:1.7;margin:12px 0}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<header>
+  <h1>🚰 邊個國家啲水飲得最安心？</h1>
+  <p>2022 年，全球 <b>71.5% 人口</b>用上「安全管理飲用水」——即係仲有約 <b>22.8 億人</b>未能用上，差唔多每 4 個人就有 1 個。149 個有數據嘅國家入面，<b>11 個已經 100%</b>，但中非共和國得 <b>6.1%</b>，即係每 100 個人得 6 個人飲到安全水。香港 100%，由 2000 年 98.4% 升上嚟。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊最新數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取最新數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">71.5%</div><div class="lbl">全球人口用上安全管理飲用水（2022）<br>149 個國家平均 70.6%、中位數 80.5%</div></div>
+    <div class="card"><div class="big">約 22.8 億人</div><div class="lbl">全球未能用上安全管理飲用水<br>約每 4 個人有 1 個（以 2022 年全球人口約 80 億計）</div></div>
+    <div class="card"><div class="big">🇭🇰 100%</div><div class="lbl">香港 100% 安全飲用水<br>11 個 100% 國家之一，2000 年 98.4% → 2022 年 100%</div></div>
+    <div class="card"><div class="big">6.1%</div><div class="lbl">中非共和國全球最低<br>未能用上安全水嘅人約 480 萬人</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>🗺️ 全球安全飲用水地圖</h2>
+    <p>撳地圖上任何一個圓點，睇嗰個國家／地區 2022 年有幾多 % 人口用上安全管理飲用水、同埋仲有幾多人未能用上。圓點愈大代表未能用上嘅人愈多，顏色代表比率級別。留意撒哈拉以南非洲嗰堆大紅點——149 個國家未能用上安全水嘅人入面，約三分之一喺嗰度。</p>
+    <div id="map"></div>
+    <p class="legend"><span style="background:#1d7a4f"></span>100%　<span style="background:#65a30d"></span>90–99.9%　<span style="background:#d97706"></span>50–89.9%　<span style="background:#d64541"></span>少過 50%　·　圓點大細 = 未能用上安全水嘅人數</p>
+  </div>
+
+  <div class="panel">
+    <h2>📊 安全飲用水比率分佈</h2>
+    <p>149 個國家／地區入面，11 個已經 100%，51 個係 90–99.9%，45 個係 50–89.9%，42 個少過 50%。中位數係 80.5%——即係一半國家有八成以上人口飲到安全水；但平均得 70.6%，因為落後嗰批拉低咗好多。</p>
+    <div class="dist" id="dist"></div>
+    <p>💡 冷知識：「安全管理飲用水」唔係淨係「有水喉」咁簡單。按世衞／聯合國兒童基金會聯合監測計劃（JMP）嘅定義，要同時滿足四個條件先計：水源經過改良（例如水喉、受保護嘅水井）、喺屋企附近攞到、隨時有水用，而且唔含糞便同優先化學污染物。所以一個國家就算人人屋企有水喉，如果水質唔達標，都唔會計入呢個比率。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🏆 未能用上安全水人數最多頭十名</h2>
+    <p>比率最低唔等於人數最多——印度安全飲用水比率 73.0% 唔算最低，但人口多，未能用上嘅人全球最多，約 3.85 億人，等於差唔多 52 個香港人口。頭十名合共約 13.19 億人，佔 149 國未能用上安全水總人數嘅三分之二。</p>
+    <div id="topWithout"></div>
+    <p>💡 冷知識：印尼比率得 30.3%，未能用上安全水嘅人約 1.94 億，排全球第二；尼日利亞比率 28.9%，約 1.59 億人排第三。頭十名入面，七個都係亞洲或者非洲國家。</p>
+  </div>
+
+  <div class="panel">
+    <h2>🌍 各地區平均大比拼</h2>
+    <p>以各地區國家平均計，北美 97.2%、歐洲及中亞 91.7%、中東及北非 78.7%、拉丁美洲及加勒比 70.0%、亞太 64.1%、南亞 52.7%，撒哈拉以南非洲得 29.1%，同其他地區差成截。</p>
+    <div id="regions"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📈 2000 → 2022：22 年間安全飲用水比率升咗幾多？</h2>
+    <p>全球平均由 2000 年 61.2% 升到 2022 年 71.5%，升咗 10.3 個百分點。印度由 37.6% 升到 73.0%，不丹由 28.4% 升到 67.8%，摩洛哥由 40.7% 升到 77.6%，埃塞俄比亞由 5.4% 升到 12.9%，尼日利亞由 12.6% 升到 28.9%，印尼由 23.5% 升到 30.3%——升得最慢，22 年先升咗 6.8 個百分點。</p>
+    <div id="trendChart"></div>
+    <p class="legend">圖表：世界銀行 SH.H2O.SMDW.ZS，2000／2005／2010／2015／2020／2022 年。香港 2000 年 98.4%，2020 年起已經係 100%。</p>
+    <div id="changes"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🇭🇰 香港呢？</h2>
+    <p>香港 2022 年安全飲用水比率 <b>100%</b>，係 11 個全面達標國家之一；2000 年 98.4%，2015 年 99.7%，2020 年起已經係 100%。澳門同樣 100%，新加坡、日本 98.7%、南韓 99.2% 都接近全面達標。越南 57.6%、菲律賓 48.0%、緬甸 59.6%——呢啲港人成日去嘅旅遊熱點，比率都仲有一大截要追。順帶一提，世界銀行呢個指標未有泰國數據，所以去泰國旅行唔能夠用呢份數據判斷，要另外睇當地水質資訊。</p>
+    <p>不過要提一提：呢個指標計嘅係全國人口平均，唔代表每一個水龍頭都一樣。香港水務署嘅食水符合世衞《飲用水水質準則》，但大廈內部水管老化仍然可以影響個別單位水質；去旅行嗰陣，就算目的地全國比率高，偏遠地區同鄉村嘅供水質素通常都差過大城市。下面個計數機就係幫你出發前計一計。</p>
+  </div>
+
+  <div class="panel" id="scenario">
+    <h2>🧳 用得著：去旅行之前，先睇下目的地啲水飲唔飲得</h2>
+    <p>呢個數字唔止係排行榜——去旅行之前，揀目的地、輸入日數同同行人數，即刻睇到當地水龍頭水飲唔飲得，同埋要預幾多樽裝水先夠全程飲用，唔使到埗先估估下。</p>
+    <p class="legend">⚠️ 先講明限制：以下建議係按全國平均比率分級，唔代表個別城市、酒店或者景點嘅實際水質——大城市同大型酒店供水通常好過全國平均，鄉村就差啲。樽裝水用量係按每人每日建議量計出嚟嘅參考數，實際用量視乎天氣同活動量。以下只係行前參考，唔係水質檢測。</p>
+    <div class="controls">
+      <select id="dest" style="flex:1;min-width:220px" aria-label="揀目的地國家"></select>
+    </div>
+    <div id="destInfo"></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">🧮 計數機：成團要預幾多樽裝水？</h3>
+    <p>輸入旅行日數同同行人數，按嗰個國家嘅安全飲用水級別，計出建議預留嘅樽裝水總量（以 1.5 公升裝計）。</p>
+    <div class="controls">
+      <label>旅行日數 <input type="number" id="days" min="1" max="90" value="5"></label>
+      <label>同行人數 <input type="number" id="people" min="1" max="100" value="2"></label>
+    </div>
+    <div id="calcOut"></div>
+  </div>
+
+  <div class="panel">
+    <h2>🔍 完整排名（149 個國家／地區）</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋國家名…（例如：香港、泰國、Nigeria）">
+      <select id="sort">
+        <option value="v-desc">按安全飲用水比率由高到低</option>
+        <option value="v-asc">按安全飲用水比率由低到高</option>
+        <option value="w-desc">按未能用上人數由多到少</option>
+        <option value="name">按國家名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部</button>
+      <button class="chip" data-cat="v100">100%</button>
+      <button class="chip" data-cat="v90">90–99.9%</button>
+      <button class="chip" data-cat="v50">50–89.9%</button>
+      <button class="chip" data-cat="lt50">少過 50%</button>
+      <button class="chip" data-cat="r-亞太">亞太</button>
+      <button class="chip" data-cat="r-南亞">南亞</button>
+      <button class="chip" data-cat="r-撒哈拉以南非洲">撒哈拉以南非洲</button>
+      <button class="chip" data-cat="r-歐洲及中亞">歐洲及中亞</button>
+      <button class="chip" data-cat="r-中東及北非">中東及北非</button>
+      <button class="chip" data-cat="r-拉丁美洲及加勒比">拉丁美洲及加勒比</button>
+      <button class="chip" data-cat="r-北美">北美</button>
+    </div>
+    <div id="list"></div>
+    <p class="legend" id="listNote"></p>
+  </div>
+
+  <div class="panel quiz">
+    <h2>🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 2022 年全球有幾多人未能用上安全管理飲用水？</b></p>
+    <button data-a="啱！2022 年全球仲有約 22.8 億人未能用上安全管理飲用水，佔全球人口 28.5%，差唔多每 4 個人就有 1 個。">A. 約 22.8 億人</button>
+    <button data-a="錯！約 6.8 億人係上一期「未通電」嘅人數；未能用上安全飲用水嘅係約 22.8 億人。">B. 約 6.8 億人</button>
+    <button data-a="錯！2022 年全球未能用上安全管理飲用水嘅人約 22.8 億人，唔係 1.5 億人。">C. 約 1.5 億人</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 邊個國家未能用上安全水嘅人最多？</b></p>
+    <button data-a="啱！印度未能用上安全水嘅人約 3.85 億，全球最多，等於差唔多 52 個香港人口。">A. 印度（約 3.85 億人）</button>
+    <button data-a="錯！尼日利亞未能用上安全水嘅人約 1.59 億人，排第三，少過印度嘅 3.85 億人。">B. 尼日利亞（約 1.59 億人）</button>
+    <button data-a="錯！埃塞俄比亞未能用上安全水嘅人約 1.09 億人，排第五，少過印度嘅 3.85 億人。">C. 埃塞俄比亞（約 1.09 億人）</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 2000 年到 2022 年，邊個國家安全飲用水比率升得最多？</b></p>
+    <button data-a="啱！不丹由 2000 年 28.4% 升到 2022 年 67.8%，升咗 39.3 個百分點，係全球升幅最大。">A. 不丹（升 39.3 個百分點）</button>
+    <button data-a="錯！印度由 2000 年 37.6% 升到 2022 年 73.0%，升咗 35.4 個百分點，排第三；升得最多係不丹（+39.3 個百分點）。">B. 印度（升 35.4 個百分點）</button>
+    <button data-a="錯！尼泊爾由 2000 年 26.8% 跌到 2022 年 16.2%，跌咗 10.6 個百分點，係跌幅最大，唔係升幅最大。">C. 尼泊爾（跌 10.6 個百分點）</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2>ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://data.worldbank.org/" target="_blank" rel="noopener">世界銀行開放數據（World Bank Open Data）</a>，指標 <b>SH.H2O.SMDW.ZS</b>（People using safely managed drinking water services, % of population），原始來源為世界衞生組織／聯合國兒童基金會聯合監測計劃（WHO/UNICEF Joint Monitoring Programme, JMP），年份 2022，涵蓋 149 個國家／地區；未能用上人數由比率配合指標 <b>SP.POP.TOTL</b>（2022 年人口總數）計出；數據最後更新 <b>2026-11-11</b>。快照查核時間：<b>2026-12-08 約 07:00 HKT</b>。頁面載入時會即時再讀一次世界銀行 API（免金鑰、支援 CORS），讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：「安全管理飲用水」按 JMP 定義，要水源改良、喺屋企附近攞到、隨時有水用，而且唔含糞便同優先化學污染物。未能用上人數係用 2022 年人口乘以未能用上比率計出嚟嘅估算值，個別國家因四捨五入會有少少出入。世界銀行呢個指標未有中國同泰國數據（2000–2022 年都冇兩國數值），亦未有台灣數據。2000→2022 年升跌幅比較只計有齊兩年數據嘅 142 個國家／地區；部分國家嘅升跌可能反映調查方法或估算修訂，而唔係單純現實變化。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 025 期 · 2026-12-08 · 數據來源：World Bank Open Data（SH.H2O.SMDW.ZS，原始來源 WHO/UNICEF JMP） · 由 K仔 每日製作
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SNAPSHOT = [{"c":"GIB","zh":"直布羅陀","en":"Gibraltar","v":100,"w":0.0,"p":37609,"lat":null,"lon":null,"r":"歐洲及中亞"},{"c":"HKG","zh":"香港","en":"Hong Kong SAR, China","v":100,"w":0.0,"p":7346100,"lat":22.3964,"lon":114.109,"r":"亞太"},{"c":"ISL","zh":"冰島","en":"Iceland","v":100.0,"w":0.0,"p":382003,"lat":64.1353,"lon":-21.8952,"r":"歐洲及中亞"},{"c":"KWT","zh":"科威特","en":"Kuwait","v":100,"w":0.0,"p":4589643,"lat":29.3721,"lon":47.9824,"r":"中東及北非"},{"c":"LIE","zh":"列支敦士登","en":"Liechtenstein","v":100,"w":0.0,"p":39493,"lat":47.1411,"lon":9.52148,"r":"歐洲及中亞"},{"c":"MAC","zh":"澳門","en":"Macao SAR, China","v":100,"w":0.0,"p":677300,"lat":22.1667,"lon":113.55,"r":"亞太"},{"c":"MCO","zh":"摩納哥","en":"Monaco","v":100,"w":0.0,"p":38931,"lat":43.7325,"lon":7.41891,"r":"歐洲及中亞"},{"c":"NLD","zh":"荷蘭","en":"Netherlands","v":100.0,"w":0.0,"p":17700982,"lat":52.3738,"lon":4.89095,"r":"歐洲及中亞"},{"c":"NZL","zh":"新西蘭","en":"New Zealand","v":100,"w":0.0,"p":5081700,"lat":-41.2865,"lon":174.776,"r":"亞太"},{"c":"SMR","zh":"聖馬力諾","en":"San Marino","v":100,"w":0.0,"p":33755,"lat":43.9322,"lon":12.4486,"r":"歐洲及中亞"},{"c":"SGP","zh":"新加坡","en":"Singapore","v":100,"w":0.0,"p":5637022,"lat":1.28941,"lon":103.85,"r":"亞太"},{"c":"DNK","zh":"丹麥","en":"Denmark","v":99.9,"w":0.0059,"p":5903037,"lat":55.6763,"lon":12.5681,"r":"歐洲及中亞"},{"c":"DEU","zh":"德國","en":"Germany","v":99.9,"w":0.0832,"p":83177813,"lat":52.5235,"lon":13.4115,"r":"歐洲及中亞"},{"c":"MLT","zh":"馬耳他","en":"Malta","v":99.8,"w":0.0011,"p":531113,"lat":35.9042,"lon":14.5189,"r":"中東及北非"},{"c":"GBR","zh":"英國","en":"United Kingdom","v":99.8,"w":0.1353,"p":67636000,"lat":51.5002,"lon":-0.126236,"r":"歐洲及中亞"},{"c":"CYP","zh":"塞浦路斯","en":"Cyprus","v":99.7,"w":0.004,"p":1331370,"lat":35.1676,"lon":33.3736,"r":"歐洲及中亞"},{"c":"FRA","zh":"法國","en":"France","v":99.7,"w":0.2046,"p":68184457,"lat":48.8566,"lon":2.35097,"r":"歐洲及中亞"},{"c":"HUN","zh":"匈牙利","en":"Hungary","v":99.7,"w":0.0288,"p":9605074,"lat":47.4984,"lon":19.0408,"r":"歐洲及中亞"},{"c":"IMN","zh":"馬恩島","en":"Isle of Man","v":99.7,"w":0.0003,"p":84132,"lat":54.1509,"lon":-4.47928,"r":"歐洲及中亞"},{"c":"SWE","zh":"瑞典","en":"Sweden","v":99.7,"w":0.0315,"p":10486941,"lat":59.3327,"lon":18.0645,"r":"歐洲及中亞"},{"c":"BEL","zh":"比利時","en":"Belgium","v":99.6,"w":0.0467,"p":11680210,"lat":50.8371,"lon":4.36761,"r":"歐洲及中亞"},{"c":"FIN","zh":"芬蘭","en":"Finland","v":99.6,"w":0.0222,"p":5556106,"lat":60.1608,"lon":24.9525,"r":"歐洲及中亞"},{"c":"LUX","zh":"盧森堡","en":"Luxembourg","v":99.6,"w":0.0026,"p":653103,"lat":49.61,"lon":6.1296,"r":"歐洲及中亞"},{"c":"ISR","zh":"以色列","en":"Israel","v":99.5,"w":0.0478,"p":9557500,"lat":31.7717,"lon":35.2035,"r":"中東及北非"},{"c":"SVK","zh":"斯洛伐克","en":"Slovak Republic","v":99.5,"w":0.0272,"p":5431752,"lat":48.1484,"lon":17.1073,"r":"歐洲及中亞"},{"c":"ESP","zh":"西班牙","en":"Spain","v":99.5,"w":0.2389,"p":47786102,"lat":40.4167,"lon":-3.70327,"r":"歐洲及中亞"},{"c":"PRI","zh":"波多黎各","en":"Puerto Rico (US)","v":99.3,"w":0.0225,"p":3220148,"lat":18.23,"lon":-66.0,"r":"拉丁美洲及加勒比"},{"c":"KOR","zh":"南韓","en":"Korea, Rep.","v":99.2,"w":0.4134,"p":51672569,"lat":37.5323,"lon":126.957,"r":"亞太"},{"c":"SVN","zh":"斯洛文尼亞","en":"Slovenia","v":99.2,"w":0.0169,"p":2112076,"lat":46.0546,"lon":14.5044,"r":"歐洲及中亞"},{"c":"NOR","zh":"挪威","en":"Norway","v":99.1,"w":0.0491,"p":5457127,"lat":59.9138,"lon":10.7387,"r":"歐洲及中亞"},{"c":"AUT","zh":"奧地利","en":"Austria","v":98.9,"w":0.0995,"p":9041851,"lat":48.2201,"lon":16.3798,"r":"歐洲及中亞"},{"c":"BHR","zh":"巴林","en":"Bahrain","v":98.9,"w":0.0168,"p":1524693,"lat":26.1921,"lon":50.5354,"r":"中東及北非"},{"c":"JPN","zh":"日本","en":"Japan","v":98.7,"w":1.6266,"p":125124989,"lat":35.67,"lon":139.77,"r":"亞太"},{"c":"VIR","zh":"美屬維爾京群島","en":"Virgin Islands (U.S.)","v":98.7,"w":0.0014,"p":105413,"lat":18.3358,"lon":-64.8963,"r":"拉丁美洲及加勒比"},{"c":"EST","zh":"愛沙尼亞","en":"Estonia","v":98.6,"w":0.0189,"p":1348840,"lat":59.4392,"lon":24.7586,"r":"歐洲及中亞"},{"c":"ARE","zh":"阿聯酋","en":"United Arab Emirates","v":98.6,"w":0.141,"p":10074977,"lat":24.4764,"lon":54.3705,"r":"中東及北非"},{"c":"CZE","zh":"捷克","en":"Czechia","v":98.1,"w":0.2028,"p":10672118,"lat":50.0878,"lon":14.4205,"r":"歐洲及中亞"},{"c":"CHL","zh":"智利","en":"Chile","v":97.6,"w":0.4693,"p":19553036,"lat":-33.475,"lon":-70.6475,"r":"拉丁美洲及加勒比"},{"c":"USA","zh":"美國","en":"United States","v":97.5,"w":8.3499,"p":333996304,"lat":38.8895,"lon":-77.032,"r":"北美"},{"c":"GRC","zh":"希臘","en":"Greece","v":97.1,"w":0.3027,"p":10437805,"lat":37.9792,"lon":23.7166,"r":"歐洲及中亞"},{"c":"CAN","zh":"加拿大","en":"Canada","v":97.0,"w":1.1685,"p":38950132,"lat":45.4215,"lon":-75.6919,"r":"北美"},{"c":"LVA","zh":"拉脫維亞","en":"Latvia","v":96.9,"w":0.0583,"p":1879383,"lat":56.9465,"lon":24.1048,"r":"歐洲及中亞"},{"c":"NCL","zh":"新喀里多尼亞","en":"New Caledonia","v":96.9,"w":0.0089,"p":287123,"lat":-22.2677,"lon":166.464,"r":"亞太"},{"c":"ITA","zh":"意大利","en":"Italy","v":96.7,"w":1.9475,"p":59013667,"lat":41.8955,"lon":12.4823,"r":"歐洲及中亞"},{"c":"CHE","zh":"瑞士","en":"Switzerland","v":96.7,"w":0.2896,"p":8777088,"lat":46.948,"lon":7.44821,"r":"歐洲及中亞"},{"c":"MAF","zh":"法屬聖馬丁","en":"St. Martin (French part)","v":96.6,"w":0.001,"p":28870,"lat":null,"lon":null,"r":"拉丁美洲及加勒比"},{"c":"BGR","zh":"保加利亞","en":"Bulgaria","v":96.4,"w":0.2327,"p":6465097,"lat":42.7105,"lon":23.3238,"r":"歐洲及中亞"},{"c":"LTU","zh":"立陶宛","en":"Lithuania","v":96.4,"w":0.1019,"p":2831639,"lat":54.6896,"lon":25.2799,"r":"歐洲及中亞"},{"c":"GUM","zh":"關島","en":"Guam","v":96.2,"w":0.0063,"p":165180,"lat":13.4443,"lon":144.794,"r":"亞太"},{"c":"QAT","zh":"卡塔爾","en":"Qatar","v":95.5,"w":0.1196,"p":2657333,"lat":25.2948,"lon":51.5082,"r":"中東及北非"},{"c":"IRL","zh":"愛爾蘭","en":"Ireland","v":95.1,"w":0.2554,"p":5212836,"lat":53.3441,"lon":-6.26749,"r":"歐洲及中亞"},{"c":"PRT","zh":"葡萄牙","en":"Portugal","v":95.1,"w":0.5113,"p":10434332,"lat":38.7072,"lon":-9.13552,"r":"歐洲及中亞"},{"c":"TKM","zh":"土庫曼斯坦","en":"Turkmenistan","v":94.7,"w":0.3832,"p":7230193,"lat":37.9509,"lon":58.3794,"r":"歐洲及中亞"},{"c":"MYS","zh":"馬來西亞","en":"Malaysia","v":94.5,"w":1.9083,"p":34695493,"lat":3.12433,"lon":101.684,"r":"亞太"},{"c":"IRN","zh":"伊朗","en":"Iran, Islamic Rep.","v":94.2,"w":5.1924,"p":89524246,"lat":35.6878,"lon":51.4447,"r":"中東及北非"},{"c":"BLR","zh":"白俄羅斯","en":"Belarus","v":93.0,"w":0.646,"p":9228071,"lat":53.9678,"lon":27.5766,"r":"歐洲及中亞"},{"c":"KAZ","zh":"哈薩克斯坦","en":"Kazakhstan","v":91.3,"w":1.743,"p":20034609,"lat":51.1879,"lon":71.4382,"r":"歐洲及中亞"},{"c":"OMN","zh":"阿曼","en":"Oman","v":90.9,"w":0.4305,"p":4730226,"lat":23.6105,"lon":58.5874,"r":"中東及北非"},{"c":"AND","zh":"安道爾","en":"Andorra","v":90.6,"w":0.0075,"p":79705,"lat":42.5075,"lon":1.5218,"r":"歐洲及中亞"},{"c":"ASM","zh":"美屬薩摩亞","en":"American Samoa","v":90.5,"w":0.0046,"p":48342,"lat":-14.2846,"lon":-170.691,"r":"亞太"},{"c":"PYF","zh":"法屬波利尼西亞","en":"French Polynesia","v":90.4,"w":0.0269,"p":280378,"lat":-17.535,"lon":-149.57,"r":"亞太"},{"c":"PLW","zh":"帕勞","en":"Palau","v":90.4,"w":0.0017,"p":17759,"lat":7.34194,"lon":134.479,"r":"亞太"},{"c":"POL","zh":"波蘭","en":"Poland","v":89.7,"w":3.7926,"p":36821749,"lat":52.26,"lon":21.02,"r":"歐洲及中亞"},{"c":"UKR","zh":"烏克蘭","en":"Ukraine","v":88.1,"w":4.8848,"p":41048766,"lat":50.4536,"lon":30.5038,"r":"歐洲及中亞"},{"c":"BRA","zh":"巴西","en":"Brazil","v":87.1,"w":27.1295,"p":210306415,"lat":-15.7801,"lon":-47.9292,"r":"拉丁美洲及加勒比"},{"c":"HRV","zh":"克羅地亞","en":"Croatia","v":87.1,"w":0.4974,"p":3855641,"lat":45.8069,"lon":15.9614,"r":"歐洲及中亞"},{"c":"BIH","zh":"波斯尼亞和黑塞哥維那","en":"Bosnia and Herzegovina","v":87.0,"w":0.4166,"p":3204802,"lat":43.8607,"lon":18.4214,"r":"歐洲及中亞"},{"c":"MNE","zh":"黑山","en":"Montenegro","v":85.5,"w":0.0904,"p":623591,"lat":42.4602,"lon":19.2595,"r":"歐洲及中亞"},{"c":"JOR","zh":"約旦","en":"Jordan","v":85.3,"w":1.6547,"p":11256263,"lat":31.9497,"lon":35.9263,"r":"中東及北非"},{"c":"ARM","zh":"亞美尼亞","en":"Armenia","v":82.4,"w":0.5226,"p":2969200,"lat":40.1596,"lon":44.509,"r":"歐洲及中亞"},{"c":"ROU","zh":"羅馬尼亞","en":"Romania","v":82.1,"w":3.4097,"p":19048502,"lat":44.4479,"lon":26.0979,"r":"歐洲及中亞"},{"c":"MNP","zh":"北馬里亞納群島","en":"Northern Mariana Islands","v":81.5,"w":0.0085,"p":46078,"lat":15.1935,"lon":145.765,"r":"亞太"},{"c":"MKD","zh":"北馬其頓","en":"North Macedonia","v":80.7,"w":0.3535,"p":1831712,"lat":42.0024,"lon":21.4361,"r":"歐洲及中亞"},{"c":"PSE","zh":"巴勒斯坦","en":"West Bank and Gaza","v":80.6,"w":0.9785,"p":5043612,"lat":null,"lon":null,"r":"中東及北非"},{"c":"CRI","zh":"哥斯達黎加","en":"Costa Rica","v":80.5,"w":0.9909,"p":5081765,"lat":9.63701,"lon":-84.0089,"r":"拉丁美洲及加勒比"},{"c":"UZB","zh":"烏茲別克斯坦","en":"Uzbekistan","v":79.8,"w":7.0577,"p":34938955,"lat":41.3052,"lon":69.269,"r":"歐洲及中亞"},{"c":"EGY","zh":"埃及","en":"Egypt, Arab Rep.","v":77.7,"w":25.1139,"p":112618250,"lat":30.0982,"lon":31.2461,"r":"中東及北非"},{"c":"MAR","zh":"摩洛哥","en":"Morocco","v":77.6,"w":8.3617,"p":37329064,"lat":33.9905,"lon":-6.8704,"r":"中東及北非"},{"c":"KGZ","zh":"吉爾吉斯斯坦","en":"Kyrgyz Republic","v":76.9,"w":1.6113,"p":6975220,"lat":42.8851,"lon":74.6057,"r":"歐洲及中亞"},{"c":"RUS","zh":"俄羅斯","en":"Russian Federation","v":76.1,"w":34.4726,"p":144236933,"lat":55.7558,"lon":37.6176,"r":"歐洲及中亞"},{"c":"MDA","zh":"摩爾多瓦","en":"Moldova","v":75.1,"w":0.6296,"p":2528654,"lat":47.0167,"lon":28.8497,"r":"歐洲及中亞"},{"c":"SRB","zh":"塞爾維亞","en":"Serbia","v":74.9,"w":1.6728,"p":6664449,"lat":44.8024,"lon":20.4656,"r":"歐洲及中亞"},{"c":"COL","zh":"哥倫比亞","en":"Colombia","v":73.9,"w":13.5036,"p":51737944,"lat":4.60987,"lon":-74.082,"r":"拉丁美洲及加勒比"},{"c":"IND","zh":"印度","en":"India","v":73.0,"w":384.8643,"p":1425423212,"lat":28.6353,"lon":77.225,"r":"南亞"},{"c":"ALB","zh":"阿爾巴尼亞","en":"Albania","v":70.7,"w":0.7183,"p":2451636,"lat":41.3317,"lon":19.8172,"r":"歐洲及中亞"},{"c":"GEO","zh":"格魯吉亞","en":"Georgia","v":70.0,"w":1.1138,"p":3712502,"lat":41.71,"lon":44.793,"r":"歐洲及中亞"},{"c":"ECU","zh":"厄瓜多爾","en":"Ecuador","v":69.5,"w":5.4363,"p":17823897,"lat":-0.229498,"lon":-78.5243,"r":"拉丁美洲及加勒比"},{"c":"TTO","zh":"特立尼達和多巴哥","en":"Trinidad and Tobago","v":69.3,"w":0.4193,"p":1365805,"lat":10.6596,"lon":-61.4789,"r":"拉丁美洲及加勒比"},{"c":"ZAF","zh":"南非","en":"South Africa","v":69.1,"w":19.2749,"p":62378410,"lat":-25.746,"lon":28.1871,"r":"撒哈拉以南非洲"},{"c":"DZA","zh":"阿爾及利亞","en":"Algeria","v":68.9,"w":14.1435,"p":45477389,"lat":36.7397,"lon":3.05097,"r":"中東及北非"},{"c":"BTN","zh":"不丹","en":"Bhutan","v":67.8,"w":0.2515,"p":780914,"lat":27.5768,"lon":89.6177,"r":"南亞"},{"c":"TUN","zh":"突尼斯","en":"Tunisia","v":67.8,"w":3.9024,"p":12119334,"lat":36.7899,"lon":10.21,"r":"中東及北非"},{"c":"GUY","zh":"圭亞那","en":"Guyana","v":67.1,"w":0.2703,"p":821637,"lat":6.80461,"lon":-58.1548,"r":"拉丁美洲及加勒比"},{"c":"PRK","zh":"北韓","en":"Korea, Dem. People's Rep.","v":66.5,"w":8.8202,"p":26328845,"lat":39.0319,"lon":125.754,"r":"亞太"},{"c":"TJK","zh":"塔吉克斯坦","en":"Tajikistan","v":64.9,"w":3.574,"p":10182222,"lat":38.5878,"lon":68.7864,"r":"歐洲及中亞"},{"c":"HND","zh":"洪都拉斯","en":"Honduras","v":64.8,"w":3.6833,"p":10463872,"lat":15.1333,"lon":-87.4667,"r":"拉丁美洲及加勒比"},{"c":"BWA","zh":"博茨瓦納","en":"Botswana","v":64.5,"w":0.8662,"p":2439892,"lat":-24.6544,"lon":25.9201,"r":"撒哈拉以南非洲"},{"c":"SYC","zh":"塞舌爾","en":"Seychelles","v":64.5,"w":0.0426,"p":119878,"lat":-4.6309,"lon":55.4466,"r":"撒哈拉以南非洲"},{"c":"PRY","zh":"巴拉圭","en":"Paraguay","v":64.2,"w":2.4202,"p":6760464,"lat":-25.3005,"lon":-57.6362,"r":"拉丁美洲及加勒比"},{"c":"WSM","zh":"薩摩亞","en":"Samoa","v":62.4,"w":0.0809,"p":215261,"lat":-13.8314,"lon":-171.752,"r":"亞太"},{"c":"IRQ","zh":"伊拉克","en":"Iraq","v":59.7,"w":17.7604,"p":44070551,"lat":33.3302,"lon":44.394,"r":"中東及北非"},{"c":"MMR","zh":"緬甸","en":"Myanmar","v":59.6,"w":21.7177,"p":53756787,"lat":21.914,"lon":95.9562,"r":"亞太"},{"c":"BGD","zh":"孟加拉","en":"Bangladesh","v":59.2,"w":69.109,"p":169384897,"lat":23.7055,"lon":90.4113,"r":"南亞"},{"c":"VNM","zh":"越南","en":"Viet Nam","v":57.6,"w":42.2646,"p":99680655,"lat":21.0069,"lon":105.825,"r":"亞太"},{"c":"AZE","zh":"阿塞拜疆","en":"Azerbaijan","v":57.1,"w":4.3508,"p":10141756,"lat":40.3834,"lon":49.8932,"r":"歐洲及中亞"},{"c":"SUR","zh":"蘇里南","en":"Suriname","v":55.8,"w":0.2754,"p":623164,"lat":5.8232,"lon":-55.1679,"r":"拉丁美洲及加勒比"},{"c":"PER","zh":"秘魯","en":"Peru","v":50.9,"w":16.4364,"p":33475438,"lat":-12.0931,"lon":-77.0465,"r":"拉丁美洲及加勒比"},{"c":"GTM","zh":"危地馬拉","en":"Guatemala","v":49.0,"w":9.1024,"p":17847877,"lat":14.6248,"lon":-90.5328,"r":"拉丁美洲及加勒比"},{"c":"PHL","zh":"菲律賓","en":"Philippines","v":48.0,"w":59.2615,"p":113964338,"lat":14.5515,"lon":121.035,"r":"亞太"},{"c":"LBN","zh":"黎巴嫩","en":"Lebanon","v":47.7,"w":3.0044,"p":5744489,"lat":33.8872,"lon":35.5134,"r":"中東及北非"},{"c":"GMB","zh":"岡比亞","en":"Gambia, The","v":47.3,"w":1.3894,"p":2636470,"lat":13.4495,"lon":-16.5885,"r":"撒哈拉以南非洲"},{"c":"LKA","zh":"斯里蘭卡","en":"Sri Lanka","v":47.1,"w":11.7337,"p":22181000,"lat":6.92148,"lon":79.8528,"r":"南亞"},{"c":"TCA","zh":"特克斯和凱科斯群島","en":"Turks and Caicos Islands","v":47.1,"w":0.0243,"p":45847,"lat":21.4602778,"lon":-71.141389,"r":"拉丁美洲及加勒比"},{"c":"DOM","zh":"多米尼加共和國","en":"Dominican Republic","v":45.2,"w":6.1544,"p":11230734,"lat":18.479,"lon":-69.8908,"r":"拉丁美洲及加勒比"},{"c":"PAK","zh":"巴基斯坦","en":"Pakistan","v":45.0,"w":134.0354,"p":243700667,"lat":30.5167,"lon":72.8,"r":"中東及北非"},{"c":"MEX","zh":"墨西哥","en":"Mexico","v":42.9,"w":73.4381,"p":128613117,"lat":19.427,"lon":-99.1276,"r":"拉丁美洲及加勒比"},{"c":"FJI","zh":"斐濟","en":"Fiji","v":41.9,"w":0.5342,"p":919422,"lat":-18.1149,"lon":178.399,"r":"亞太"},{"c":"MNG","zh":"蒙古","en":"Mongolia","v":41.2,"w":2.019,"p":3433748,"lat":47.9129,"lon":106.937,"r":"亞太"},{"c":"GHA","zh":"加納","en":"Ghana","v":40.2,"w":19.8232,"p":33149152,"lat":5.57045,"lon":-0.20795,"r":"撒哈拉以南非洲"},{"c":"CIV","zh":"科特迪瓦","en":"Cote d'Ivoire","v":37.7,"w":18.9361,"p":30395002,"lat":5.332,"lon":-4.0305,"r":"撒哈拉以南非洲"},{"c":"SWZ","zh":"斯威士蘭","en":"Eswatini","v":37.5,"w":0.7618,"p":1218917,"lat":-26.5225,"lon":31.4659,"r":"撒哈拉以南非洲"},{"c":"STP","zh":"聖多美和普林西比","en":"Sao Tome and Principe","v":36.4,"w":0.1439,"p":226305,"lat":0.20618,"lon":6.6071,"r":"撒哈拉以南非洲"},{"c":"IDN","zh":"印尼","en":"Indonesia","v":30.3,"w":194.3449,"p":278830529,"lat":-6.19752,"lon":106.83,"r":"亞太"},{"c":"TZA","zh":"坦桑尼亞","en":"Tanzania","v":30.0,"w":45.2983,"p":64711821,"lat":-6.17486,"lon":35.7382,"r":"撒哈拉以南非洲"},{"c":"LAO","zh":"老撾","en":"Lao PDR","v":29.6,"w":5.3215,"p":7559007,"lat":18.5826,"lon":102.177,"r":"亞太"},{"c":"TON","zh":"湯加","en":"Tonga","v":29.6,"w":0.0739,"p":105042,"lat":-21.136,"lon":-175.216,"r":"亞太"},{"c":"LSO","zh":"萊索托","en":"Lesotho","v":29.4,"w":1.614,"p":2286110,"lat":-29.5208,"lon":27.7167,"r":"撒哈拉以南非洲"},{"c":"AFG","zh":"阿富汗","en":"Afghanistan","v":29.2,"w":28.7298,"p":40578842,"lat":34.5228,"lon":69.1761,"r":"中東及北非"},{"c":"KHM","zh":"柬埔寨","en":"Cambodia","v":28.9,"w":12.2304,"p":17201724,"lat":11.5556,"lon":104.874,"r":"亞太"},{"c":"NGA","zh":"尼日利亞","en":"Nigeria","v":28.9,"w":158.6603,"p":223150896,"lat":9.05804,"lon":7.48906,"r":"撒哈拉以南非洲"},{"c":"SEN","zh":"塞內加爾","en":"Senegal","v":26.6,"w":12.9559,"p":17651103,"lat":14.7247,"lon":-17.4734,"r":"撒哈拉以南非洲"},{"c":"ZWE","zh":"津巴布韋","en":"Zimbabwe","v":25.8,"w":11.9232,"p":16069056,"lat":-17.8312,"lon":31.0672,"r":"撒哈拉以南非洲"},{"c":"MOZ","zh":"莫桑比克","en":"Mozambique","v":25.4,"w":24.3616,"p":32656246,"lat":-25.9664,"lon":32.5713,"r":"撒哈拉以南非洲"},{"c":"GNB","zh":"幾內亞比紹","en":"Guinea-Bissau","v":23.8,"w":1.6044,"p":2105529,"lat":11.8037,"lon":-15.1804,"r":"撒哈拉以南非洲"},{"c":"MDG","zh":"馬達加斯加","en":"Madagascar","v":21.0,"w":24.0454,"p":30437261,"lat":-20.4667,"lon":45.7167,"r":"撒哈拉以南非洲"},{"c":"TGO","zh":"多哥","en":"Togo","v":19.9,"w":6.463,"p":8068616,"lat":6.1228,"lon":1.2255,"r":"撒哈拉以南非洲"},{"c":"VUT","zh":"瓦努阿圖","en":"Vanuatu","v":19.0,"w":0.2536,"p":313046,"lat":-17.7404,"lon":168.321,"r":"亞太"},{"c":"NRU","zh":"瑙魯","en":"Naoero","v":18.7,"w":0.0096,"p":11801,"lat":-0.5477,"lon":166.920867,"r":"亞太"},{"c":"MWI","zh":"馬拉維","en":"Malawi","v":17.7,"w":16.9281,"p":20568728,"lat":-13.9899,"lon":33.7703,"r":"撒哈拉以南非洲"},{"c":"BEN","zh":"貝寧","en":"Benin","v":17.4,"w":11.3653,"p":13759501,"lat":6.4779,"lon":2.6323,"r":"撒哈拉以南非洲"},{"c":"UGA","zh":"烏干達","en":"Uganda","v":16.9,"w":39.3169,"p":47312719,"lat":0.314269,"lon":32.5729,"r":"撒哈拉以南非洲"},{"c":"NPL","zh":"尼泊爾","en":"Nepal","v":16.2,"w":24.9015,"p":29715436,"lat":27.6939,"lon":85.3157,"r":"南亞"},{"c":"KIR","zh":"基里巴斯","en":"Kiribati","v":14.9,"w":0.111,"p":130469,"lat":1.32905,"lon":172.979,"r":"亞太"},{"c":"ETH","zh":"埃塞俄比亞","en":"Ethiopia","v":12.9,"w":109.2097,"p":125384287,"lat":9.02274,"lon":38.7468,"r":"撒哈拉以南非洲"},{"c":"COD","zh":"剛果民主共和國","en":"Congo, Dem. Rep.","v":11.6,"w":90.5189,"p":102396968,"lat":-4.325,"lon":15.3222,"r":"撒哈拉以南非洲"},{"c":"SLE","zh":"塞拉利昂","en":"Sierra Leone","v":10.3,"w":7.4243,"p":8276807,"lat":8.4821,"lon":-13.2134,"r":"撒哈拉以南非洲"},{"c":"TUV","zh":"圖瓦盧","en":"Tuvalu","v":8.7,"w":0.0091,"p":9992,"lat":-8.6314877,"lon":179.089567,"r":"亞太"},{"c":"TCD","zh":"乍得","en":"Chad","v":6.2,"w":17.3111,"p":18455316,"lat":12.1048,"lon":15.0445,"r":"撒哈拉以南非洲"},{"c":"CAF","zh":"中非共和國","en":"Central African Republic","v":6.1,"w":4.7871,"p":5098039,"lat":5.63056,"lon":21.6407,"r":"撒哈拉以南非洲"}];
+const TREND = {"years":[2000,2005,2010,2015,2020,2022],"series":[{"zh":"全球平均","en":"WLD","color":"#23272e","v":[61.2,62.8,64.8,67.7,70.5,71.5]},{"zh":"印度","en":"IND","color":"#2563eb","v":[37.6,45.2,53.1,61.2,69.6,73.0]},{"zh":"不丹","en":"BTN","color":"#1d7a4f","v":[28.4,30.5,32.1,47.1,63.6,67.8]},{"zh":"摩洛哥","en":"MAR","color":"#d97706","v":[40.7,43.7,52.7,62.7,73.3,77.6]},{"zh":"埃塞俄比亞","en":"ETH","color":"#d64541","v":[5.4,6.2,7.7,9.7,12.0,12.9]},{"zh":"尼日利亞","en":"NGA","color":"#7c3aed","v":[12.6,16.4,21.2,24.9,27.8,28.9]},{"zh":"印尼","en":"IDN","color":"#0e7490","v":[23.5,25.2,26.8,28.3,29.8,30.3]}]};
+const CHANGES = {"gain":[{"c":"BTN","zh":"不丹","en":"Bhutan","a":28.4,"b":67.8,"d":39.3},{"c":"MAR","zh":"摩洛哥","en":"Morocco","a":40.7,"b":77.6,"d":37.0},{"c":"IND","zh":"印度","en":"India","a":37.6,"b":73.0,"d":35.4},{"c":"MDA","zh":"摩爾多瓦","en":"Moldova","a":40.4,"b":75.1,"d":34.7},{"c":"MMR","zh":"緬甸","en":"Myanmar","a":27.1,"b":59.6,"d":32.4},{"c":"KGZ","zh":"吉爾吉斯斯坦","en":"Kyrgyz Republic","a":46.4,"b":76.9,"d":30.5}],"lose":[{"c":"NPL","zh":"尼泊爾","en":"Nepal","a":26.8,"b":16.2,"d":-10.6},{"c":"TUN","zh":"突尼斯","en":"Tunisia","a":76.8,"b":67.8,"d":-9.0},{"c":"ZWE","zh":"津巴布韋","en":"Zimbabwe","a":29.4,"b":25.8,"d":-3.6},{"c":"GUM","zh":"關島","en":"Guam","a":99.5,"b":96.2,"d":-3.3}]};
+const TOPWITHOUT = [{"c":"IND","zh":"印度","en":"India","v":73.0,"w":384.8643,"r":"南亞"},{"c":"IDN","zh":"印尼","en":"Indonesia","v":30.3,"w":194.3449,"r":"亞太"},{"c":"NGA","zh":"尼日利亞","en":"Nigeria","v":28.9,"w":158.6603,"r":"撒哈拉以南非洲"},{"c":"PAK","zh":"巴基斯坦","en":"Pakistan","v":45.0,"w":134.0354,"r":"中東及北非"},{"c":"ETH","zh":"埃塞俄比亞","en":"Ethiopia","v":12.9,"w":109.2097,"r":"撒哈拉以南非洲"},{"c":"COD","zh":"剛果民主共和國","en":"Congo, Dem. Rep.","v":11.6,"w":90.5189,"r":"撒哈拉以南非洲"},{"c":"MEX","zh":"墨西哥","en":"Mexico","v":42.9,"w":73.4381,"r":"拉丁美洲及加勒比"},{"c":"BGD","zh":"孟加拉","en":"Bangladesh","v":59.2,"w":69.109,"r":"南亞"},{"c":"PHL","zh":"菲律賓","en":"Philippines","v":48.0,"w":59.2615,"r":"亞太"},{"c":"TZA","zh":"坦桑尼亞","en":"Tanzania","v":30.0,"w":45.2983,"r":"撒哈拉以南非洲"}];
+const REGAVG = [{"r":"北美","n":2,"avg":97.2},{"r":"歐洲及中亞","n":53,"avg":91.7},{"r":"中東及北非","n":18,"avg":78.7},{"r":"拉丁美洲及加勒比","n":18,"avg":70.0},{"r":"亞太","n":28,"avg":64.1},{"r":"南亞","n":5,"avg":52.7},{"r":"撒哈拉以南非洲","n":25,"avg":29.1}];
+const REGWO = {"歐洲及中亞":76.9,"亞太":351.1,"中東及北非":243.6,"拉丁美洲及加勒比":159.8,"北美":9.5,"南亞":490.9,"撒哈拉以南非洲":645.0};
+const SNAPSHOT_LABEL = "快照 2026-12-08 約 07:00 HKT";
+const WORLD_ACCESS = 71.5;
+const HK_POP_M = 7.35;
+const REGION_COLORS = {"亞太":"#2563eb","南亞":"#ea580c","撒哈拉以南非洲":"#1d7a4f","歐洲及中亞":"#d97706","中東及北非":"#7c3aed","拉丁美洲及加勒比":"#d64541","北美":"#0e7490","其他":"#5a6076"};
+let data = SNAPSHOT.slice();
+let liveMode = false;
+let map = null, layerGroup = null;
+
+function fmtV(v){
+  if(v==null) return "—";
+  return v.toFixed(1);
+}
+function fmtW(w){
+  if(w==null) return "—";
+  if(w<=0) return "0";
+  if(w>=100) return (w/100).toFixed(2).replace(/\.00$/,"")+" 億";
+  if(w>=0.1) return Math.round(w*100).toLocaleString("en-US")+" 萬";
+  return Math.round(w*1000000).toLocaleString("en-US")+" 人";
+}
+function bucketOf(v){
+  if(v>=100) return {key:"v100",name:"100%",color:"#1d7a4f",bg:"#d1fae5"};
+  if(v>=90) return {key:"v90",name:"90–99.9%",color:"#65a30d",bg:"#ecfccb"};
+  if(v>=50) return {key:"v50",name:"50–89.9%",color:"#d97706",bg:"#fef3c7"};
+  return {key:"lt50",name:"少過 50%",color:"#d64541",bg:"#fee2e2"};
+}
+function rankOf(d){
+  const s=data.slice().sort((a,b)=>b.v-a.v);
+  return s.findIndex(x=>x.c===d.c)+1;
+}
+function subLine(d){
+  return d.en+" · "+d.r+" · 安全飲用水比率全球第 "+rankOf(d)+" 名";
+}
+function render(){
+  const q=(document.getElementById("q").value||"").trim().toLowerCase();
+  const sort=document.getElementById("sort").value;
+  const cat=document.querySelector("#chips .chip.on").dataset.cat;
+  let rows=data.filter(d=>{
+    if(q && !d.zh.toLowerCase().includes(q) && !d.en.toLowerCase().includes(q) && !d.c.toLowerCase().includes(q)) return false;
+    if(cat==="all") return true;
+    if(cat.indexOf("r-")===0) return d.r===cat.slice(2);
+    return bucketOf(d.v).key===cat;
+  });
+  if(sort==="v-desc") rows.sort((a,b)=>b.v-a.v);
+  if(sort==="v-asc") rows.sort((a,b)=>a.v-b.v);
+  if(sort==="w-desc") rows.sort((a,b)=>b.w-a.w);
+  if(sort==="name") rows.sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  document.getElementById("list").innerHTML = rows.length ? rows.map(d=>{
+    const b=bucketOf(d.v);
+    return `<div class="row"><div class="rank">${rankOf(d)}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${subLine(d)} · 未能用上安全水約 ${fmtW(d.w)}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.v),1)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtV(d.v)}%<small>安全飲用水比率</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅國家，試下改搜尋字或者篩選。</p>";
+  document.getElementById("listNote").textContent = liveMode
+    ? "而家顯示即時讀取嘅 "+data.length+" 個國家／地區（2022 年數據）。排名為安全飲用水比率由高到低嘅名次；未能用上人數由比率配合 2022 年人口計出。"
+    : "快照顯示 "+data.length+" 個國家／地區（"+SNAPSHOT_LABEL+"）。排名為安全飲用水比率由高到低嘅名次。撳「重新讀取」可再即時讀一次。未能用上人數由比率配合 2022 年人口計出。";
+  const counts={};
+  data.forEach(d=>{ const k=bucketOf(d.v).key; counts[k]=(counts[k]||0)+1; });
+  const order=["v100","v90","v50","lt50"];
+  const names={v100:"100%",v90:"90–99.9%",v50:"50–89.9%",lt50:"少過 50%"};
+  document.getElementById("dist").innerHTML = order.map(k=>{
+    const b=bucketOf(k==="v100"?100:k==="v90"?95:k==="v50"?70:25);
+    return `<div style="background:${b.bg}"><b style="color:${b.color}">${counts[k]||0}</b><br>${names[k]}<br><span style="font-size:13px;color:#5a6076">個國家／地區</span></div>`;
+  }).join("");
+  document.getElementById("topWithout").innerHTML = TOPWITHOUT.map((d,i)=>{
+    const b=bucketOf(d.v);
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${d.r} · 安全飲用水比率 ${fmtV(d.v)}% · 等於約 ${(d.w/HK_POP_M).toFixed(1)} 個香港人口</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(d.w/TOPWITHOUT[0].w*100),1)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtW(d.w)}<small>未能用上</small></div></div>`;
+  }).join("");
+  document.getElementById("regions").innerHTML = REGAVG.map(x=>{
+    const wo=REGWO[x.r]||0;
+    const woTxt = wo>=1 ? " · 未能用上約 "+fmtW(wo) : " · 未能用上約 0";
+    return `<div class="row"><div class="place"><div class="nm">${x.r}</div><div class="sub">${x.n} 個國家／地區平均${woTxt}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(x.avg),1)}%;background:#0284c7"></div></div>
+    <div class="num">${x.avg.toFixed(1)}%<small>平均比率</small></div></div>`;
+  }).join("");
+  const chRows = (title, items, up) => "<h3 style='margin:14px 0 4px;font-size:17px'>"+title+"</h3>" + items.map(d=>{
+    return `<div class="row"><div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">2000 年 ${d.a}% → 2022 年 ${d.b}%</div></div><div class="num" style="color:${up?"#1d7a4f":"#d64541"}">${d.d>0?"+":""}${d.d}<small>個百分點</small></div></div>`;
+  }).join("");
+  document.getElementById("changes").innerHTML = chRows("📈 2000 → 2022 升幅最大", CHANGES.gain, true)
+    + chRows("📉 2000 → 2022 跌幅最大", CHANGES.lose, false)
+    + "<p class='legend'>有齊 2000 年同 2022 年數據嘅 142 個國家入面，21 個國家比率下跌，不過大部分跌幅少過 1 個百分點；跌得最多係尼泊爾（−10.6 個百分點）同突尼斯（−9.0 個百分點）。部分升跌可能反映調查方法或估算修訂，而唔係單純現實變化。</p>";
+  renderTrend();
+  renderMap();
+  renderScenario();
+}
+function renderTrend(){
+  const W=860,H=340,PL=56,PR=110,PT=26,PB=36;
+  const yrs=TREND.years, maxV=100;
+  const X=i=>PL+(W-PL-PR)*i/(yrs.length-1);
+  const Y=v=>PT+(H-PT-PB)*(1-v/maxV);
+  let s=`<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="2000 至 2022 年安全飲用水比率走勢圖">`;
+  [0,25,50,75,100].forEach(v=>{
+    s+=`<line x1="${PL}" y1="${Y(v)}" x2="${W-PR}" y2="${Y(v)}" stroke="#e5e0d0" stroke-width="1"/><text x="${PL-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5a6076">${v}%</text>`;
+  });
+  yrs.forEach((y,i)=>{ s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#23272e">${y}</text>`; });
+  TREND.series.forEach(se=>{
+    const pts=se.v.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${se.color}" stroke-width="3" stroke-linejoin="round"/>`;
+    se.v.forEach((v,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${se.color}" stroke="#fff" stroke-width="1.5"/>`; });
+    const last=se.v[se.v.length-1];
+    s+=`<text class="trend-lbl" x="${X(yrs.length-1)+8}" y="${Y(last)+4}" fill="${se.color}">${se.zh} ${last}%</text>`;
+  });
+  s+="</svg>";
+  document.getElementById("trendChart").innerHTML=s;
+}
+function renderMap(){
+  if(typeof L==="undefined"){ document.getElementById("map").innerHTML="<p style='padding:16px'>地圖載入唔到（Leaflet 未能載入），下面排名列表照常用得。</p>"; return; }
+  if(!map){
+    map=L.map("map").setView([20,0],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  }
+  if(layerGroup) layerGroup.clearLayers(); else layerGroup=L.layerGroup().addTo(map);
+  data.forEach(d=>{
+    if(d.lat==null||d.lon==null) return;
+    const r=Math.min(4+Math.sqrt(Math.max(d.w,0))*2.2,26);
+    const b=bucketOf(d.v);
+    L.circleMarker([d.lat,d.lon],{radius:r,color:"#23272e",weight:1.5,fillColor:b.color,fillOpacity:0.8})
+      .bindPopup(`<b>${d.zh}</b>（${d.en}）<br>安全飲用水比率：<b>${fmtV(d.v)}%</b>（全球第 ${rankOf(d)} 名）<br>未能用上人數：約 <b>${fmtW(d.w)}</b><br>地區：${d.r}`)
+      .addTo(layerGroup);
+  });
+}
+function waterAdvice(v){
+  if(v>=99) return {lpd:0, text:"水龍頭水一般可以直接飲。帶一個可重用水樽就夠，唔使特登買樽裝水；不過如果去偏遠鄉村，穩陣起見都係問下當地人先。"};
+  if(v>=90) return {lpd:1, text:"大城市水龍頭水多數安全，但鄉郊同偏遠地方建議飲樽裝水或者煲滾先飲。每日預 1 公升樽裝水做後備就夠。"};
+  if(v>=50) return {lpd:2, text:"唔好直接飲水龍頭水——飲樽裝水，或者將水煲滾放涼先飲；刷牙都最好用樽裝水。食生冷嘢（例如沙律、冰塊）都要留神。"};
+  return {lpd:2.5, text:"一定要飲樽裝水或者煲滾水，連刷牙都用樽裝水；冰塊、街邊刨冰同未煮熟嘅生冷食物都唔好掂。呢個級別嘅地方，飲水安全係行程頭等大事。"};
+}
+function renderScenario(){
+  const sel=document.getElementById("dest");
+  if(!sel) return;
+  const cur=sel.value;
+  const opts=data.slice().sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  sel.innerHTML=opts.map(d=>`<option value="${d.c}">${d.zh}（${d.en}）— 安全飲用水比率 ${fmtV(d.v)}%</option>`).join("");
+  if(cur && data.some(d=>d.c===cur)) sel.value=cur; else sel.value="VNM";
+  updateScenario();
+}
+function updateScenario(){
+  const sel=document.getElementById("dest");
+  const d=data.find(x=>x.c===sel.value); if(!d) return;
+  const withoutPct=(100-d.v);
+  const hkEq=(d.w/HK_POP_M).toFixed(1);
+  const adv=waterAdvice(d.v);
+  document.getElementById("destInfo").innerHTML=
+    `<p><b>${d.zh}</b>（${d.en}）— 2022 年安全飲用水比率 <b>${fmtV(d.v)}%</b>，全球第 ${rankOf(d)} 名，${d.r}地區；全國未能用上安全水嘅人約 <b>${fmtW(d.w)}</b>，等於約 <b>${hkEq} 個香港</b>人口。換句話講，喺呢個國家隨機抽 100 個人，約有 <b>${withoutPct.toFixed(1)} 個人</b>未能用上安全水。</p><p>💧 <b>飲水建議：</b>${adv.text}</p>`;
+  const days=Math.min(90,Math.max(1,parseInt(document.getElementById("days").value)||1));
+  const n=Math.min(100,Math.max(1,parseInt(document.getElementById("people").value)||1));
+  const litres=days*n*adv.lpd;
+  const bottles=Math.ceil(litres/1.5);
+  document.getElementById("calcOut").innerHTML = adv.lpd===0
+    ? `<p><b>${n} 個人去 ${days} 日，建議樽裝水：0 公升。</b>呢個國家水龍頭水一般可以直接飲，帶水樽裝水喉水就得；如果會去偏遠鄉村，先至需要額外預樽裝水。</p><p class="legend">計法：旅行日數 × 同行人數 × 每人每日建議樽裝水量（呢個級別為 0 公升）。呢個係按全國平均比率分級嘅建議，個別城市、酒店實際水質可能有出入。</p>`
+    : `<p><b>${n} 個人去 ${days} 日，建議預 ${litres.toLocaleString("en-US")} 公升樽裝水（約 ${bottles.toLocaleString("en-US")} 支 1.5 公升裝）。</b>即係每人每日約 ${adv.lpd} 公升，${days} 日每人合共 ${days*adv.lpd} 公升。</p><p class="legend">計法：旅行日數 × 同行人數 × 每人每日建議樽裝水量（呢個級別為 ${adv.lpd} 公升）。呢個係按全國平均比率分級嘅建議，個別城市、酒店實際水質可能有出入；天氣熱或者行山多，要再預多啲。</p>`;
+}
+async function loadLive(){
+  const st=document.getElementById("status");
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),25000);
+    const rp=await fetch("https://api.worldbank.org/v2/country/all/indicator/SH.H2O.SMDW.ZS?date=2022&format=json&per_page=400",{signal:ctrl.signal});
+    clearTimeout(t);
+    if(!rp.ok) throw new Error("HTTP "+rp.status);
+    const jp=await rp.json();
+    const byCode={}; SNAPSHOT.forEach(s=>{ byCode[s.c]=Object.assign({},s); });
+    let n=0;
+    (jp[1]||[]).forEach(r=>{ if(byCode[r.countryiso3code]&&r.value!=null){ byCode[r.countryiso3code].v=Math.round(r.value*100)/100; if(byCode[r.countryiso3code].p){ byCode[r.countryiso3code].w=Math.round(byCode[r.countryiso3code].p*(100-byCode[r.countryiso3code].v)/100/1e6*10000)/10000; } n++; } });
+    if(n<140) throw new Error("數據不完整（得 "+n+" 國）");
+    data=Object.values(byCode);
+    liveMode=true;
+    const low=data.slice().sort((a,b)=>a.v-b.v)[0];
+    st.className="status";
+    st.innerHTML=`✅ 已讀到最新數據（${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT 讀取，${n} 個國家／地區）。而家安全飲用水比率最低係 <b>${low.zh}</b>（${fmtV(low.v)}%）。`;
+    render();
+  }catch(e){
+    st.className="status snap";
+    st.innerHTML=`⚠️ 即時讀取唔到（${e.message}），而家顯示 ${SNAPSHOT_LABEL} 嘅已核實快照。撳「重新讀取最新數據」可以再試。`;
+    data=SNAPSHOT.slice(); liveMode=false; render();
+  }
+}
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); render();
+}));
+document.getElementById("dest").addEventListener("change",updateScenario);
+document.getElementById("days").addEventListener("input",updateScenario);
+document.getElementById("people").addEventListener("input",updateScenario);
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el=b.nextElementSibling;
+  while(el && !(el.classList && el.classList.contains("ans"))) el=el.nextElementSibling;
+  if(el) el.textContent=b.dataset.a;
+}));
+render(); loadLive();
+</script>
+</body>
+</html>
