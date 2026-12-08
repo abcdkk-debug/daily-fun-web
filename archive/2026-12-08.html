@@ -218,9 +218,10 @@ function fmtW(w){
   return Math.round(w*1000000).toLocaleString("en-US")+" 人";
 }
 function bucketOf(v){
-  if(v>=100) return {key:"v100",name:"100%",color:"#1d7a4f",bg:"#d1fae5"};
-  if(v>=90) return {key:"v90",name:"90–99.9%",color:"#65a30d",bg:"#ecfccb"};
-  if(v>=50) return {key:"v50",name:"50–89.9%",color:"#d97706",bg:"#fef3c7"};
+  const x=Math.round(v*10)/10; // 用顯示嘅一位小數分級，避免 99.96 顯示做 100.0% 但被計入 90–99.9%
+  if(x>=100) return {key:"v100",name:"100%",color:"#1d7a4f",bg:"#d1fae5"};
+  if(x>=90) return {key:"v90",name:"90–99.9%",color:"#65a30d",bg:"#ecfccb"};
+  if(x>=50) return {key:"v50",name:"50–89.9%",color:"#d97706",bg:"#fef3c7"};
   return {key:"lt50",name:"少過 50%",color:"#d64541",bg:"#fee2e2"};
 }
 function rankOf(d){
