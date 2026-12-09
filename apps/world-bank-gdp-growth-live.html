@@ -59,9 +59,11 @@
   .calc{background:#f0fdf4;border:2px solid var(--green);border-radius:12px;padding:14px 16px;line-height:1.8;margin-top:12px}
   .calc b{font-size:19px}
 </style>
+<style>h2[id^="sec-"]{scroll-margin-top:64px}</style>
 </head>
 <body>
 <div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="../archive/index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<nav data-section-nav aria-label="本頁章節" style="position:sticky;top:0;z-index:1200;background:#23272e;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)"><span style="color:#f5b301;font-weight:700;white-space:nowrap;padding:0 4px">🧭 跳去：</span><a href="#sec-map" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🗺️ 地圖</a><a href="#sec-dist" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📊 分佈</a><a href="#sec-top" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🏆 最快頭十</a><a href="#sec-bottom" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📉 最慢頭十</a><a href="#sec-regions" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🌍 地區平均</a><a href="#sec-trend" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📈 十年走勢</a><a href="#sec-hk" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🇭🇰 香港</a><a href="#sec-scenario" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🧮 複利計數機</a><a href="#sec-list" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🔍 完整排名</a><a href="#sec-quiz" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🧠 小測驗</a><a href="#sec-source" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">ℹ️ 數據來源</a></nav>
 <header>
   <h1>📈 邊個國家經濟增長最快？</h1>
   <p>2024 年，全球經濟增長 <b>2.9%</b>。200 個有數據嘅國家入面，<b>圭亞那勁升 43.8%</b> 全球最快——靠海上石油開採，連續五年跑贏全世界；印度 7.1%、中國 5.0%、美國 2.8%。香港增長 <b>2.6%</b>，200 國排第 126；但仲有 <b>21 個國家經濟縮水</b>，最勁係巴勒斯坦 −22.9%。</p>
@@ -78,35 +80,35 @@
   </div>
 
   <div class="panel">
-    <h2>🗺️ 全球經濟增長地圖</h2>
+    <h2 id="sec-map">🗺️ 全球經濟增長地圖</h2>
     <p>撳地圖上任何一個圓點，睇嗰個國家／地區 2024 年經濟增長幾多、全球排第幾、2023 年幾多、同埋 2015–2024 年十年平均增長。圓點愈大代表增長（或跌幅）愈勁，顏色代表增長級別。留意南美洲北岸嗰粒特大綠點——就係圭亞那，43.8% 快到離晒譜。</p>
     <div id="map"></div>
     <p class="legend"><span style="background:#166534"></span>≥ 10%　<span style="background:#1d7a4f"></span>5–10%　<span style="background:#2563eb"></span>2–5%　<span style="background:#d97706"></span>0–2%　<span style="background:#d64541"></span>負增長　·　圓點大細 = 增長／跌幅絕對值</p>
   </div>
 
   <div class="panel">
-    <h2>📊 2024 年增長率分佈</h2>
+    <h2 id="sec-dist">📊 2024 年增長率分佈</h2>
     <p>200 個國家／地區入面，3 個增長超過 10%，46 個介乎 5–10%，92 個介乎 2–5%，38 個得 0–2%，21 個負增長。最多國家（92 個）都係穩陣嘅 2–5% 區間——極端數字背後通常有特殊原因，例如圭亞那開油田、澳門疫後反彈、戰亂地區經濟萎縮。</p>
     <div class="dist" id="dist"></div>
     <p>💡 冷知識：GDP 增長率計嘅係「實質」增長，即係扣咗通脹之後嘅經濟規模變化，唔係單純銀碼大咗幾多。所以一個國家就算物價升得好勁，GDP 增長率都可以係負數——例如 2024 年阿根廷通脹驚人，但實質經濟反而縮咗 1.3%。</p>
   </div>
 
   <div class="panel">
-    <h2>🏆 增長最快頭十名</h2>
+    <h2 id="sec-top">🏆 增長最快頭十名</h2>
     <p>頭十名入面，七個都係發展中經濟體；圭亞那 43.8% 拋離第二名成 30 個百分點——自 2019 年底開始出產海上石油之後，佢由 2020 年起連續五年增長超過 20%（2022 年 63.3% 係有紀錄以來最誇張嘅一年）。澳門排第八，7.9% 背後係疫後旅遊同博彩業復甦，不過對比 2023 年反彈 75.3%，增速已經回落返正常水平。</p>
     <div id="top10"></div>
     <p>💡 冷知識：吉爾吉斯斯坦 11.5% 排第三，格魯吉亞 9.7% 排第四——兩個都係中亞／高加索小國，基數細，一有大型基建或者貿易轉口增長，百分比就好易衝得好高。增長率高唔等於經濟規模大：圭亞那 GDP 得幾百億美元，唔夠美國一個零頭。</p>
   </div>
 
   <div class="panel">
-    <h2>📉 增長最慢（負增長）頭十名</h2>
+    <h2 id="sec-bottom">📉 增長最慢（負增長）頭十名</h2>
     <p>21 個負增長國家入面，最差係巴勒斯坦 −22.9%，由 2023 年 −1.0% 急跌 21.9 個百分點；蘇丹 −14.0% 雖然比 2023 年嘅 −29.4% 好咗，但仍然係全球第二差。發達國家入面，德國 −0.5% 連續兩年萎縮，日本 −0.2% 都係負增長，愛沙尼亞 −0.1% 輕微下跌。</p>
     <div id="bottom10"></div>
     <p>💡 冷知識：負增長唔一定代表「窮咗」——好多時係戰亂、天災或者單一產業出事（例如新喀里多尼亞 −13.5% 同鎳礦業停擺有關）。但連續幾年負增長就真係會蠶食國民收入同就業，蘇丹同黎巴嫩就係例子：黎巴嫩十年平均增長 −4.3%，經濟規模十年嚟縮咗一大截。</p>
   </div>
 
   <div class="panel">
-    <h2>🌍 各地區平均大比拼</h2>
+    <h2 id="sec-regions">🌍 各地區平均大比拼</h2>
     <p>以各地區國家平均計，南亞 5.2% 最高、撒哈拉以南非洲 3.9%、拉丁美洲及加勒比 3.7%、歐洲及中亞 3.0%、亞太 2.8%、北美 2.2%，中東及北非得 1.0% 包尾。不過國家平均唔等於地區整體：按經濟規模加權計，南亞整體 6.8%（印度帶動）、東亞及太平洋 3.7%，歐盟整體得 1.1%。</p>
     <div id="regions"></div>
     <p class="legend">上面係各地區國家嘅「簡單平均」（每個國家一樣重）；下面括號係按經濟規模加權嘅地區整體增長率，兩者口徑唔同，唔好直接比較。</p>
@@ -114,7 +116,7 @@
   </div>
 
   <div class="panel">
-    <h2>📈 2015 → 2024：十年走勢，疫情嗰年跌幾深？</h2>
+    <h2 id="sec-trend">📈 2015 → 2024：十年走勢，疫情嗰年跌幾深？</h2>
     <p>全球經濟 2020 年因為疫情跌咗 2.9%，2021 年反彈 6.5%，之後回落到 2.9% 左右企穩。中國十年嚟從未負增長，2020 年都有 2.3%；印度 2020 年跌 5.8% 之後連續四年增長超過 7%；香港 2020 年跌 6.5%、2022 年再跌 3.7%，係圖入面波動最大嘅一個。</p>
     <div id="trendChart"></div>
     <p class="legend">圖表：世界銀行 NY.GDP.MKTP.KD.ZG，2015–2024 年。圭亞那因為數值太大（2022 年 63.3%）唔畫入圖，佢嘅十年走勢係：2015 年 0.7% → 2019 年 5.4% → 2020 年 43.5% → 2021 年 20.1% → 2022 年 63.3% → 2023 年 33.8% → 2024 年 43.8%。</p>
@@ -122,13 +124,13 @@
   </div>
 
   <div class="panel">
-    <h2>🇭🇰 香港呢？</h2>
+    <h2 id="sec-hk">🇭🇰 香港呢？</h2>
     <p>香港 2024 年增長 <b>2.6%</b>，200 個國家排第 <b>126</b> 位，慢過全球 2.9%，但快過美國 2.8%？唔係——美國 2.8% 其實快過香港少少（美國排第 123）。香港十年平均增長得 <b>1.2%</b>，主要係 2019 年 −1.7%、2020 年 −6.5%、2022 年 −3.7% 三年拖低；如果只計 2023–2024 兩年，平均係 2.9%，同全球同步。鄰近地區：新加坡 5.3%（第 36 位）、中國 5.0%（第 45 位）、澳門 7.9%（第 8 位）、日本 −0.2%、南韓 2.0%。</p>
     <p>不過要提一提：增長率係「速度」，唔係「規模」——香港人均 GDP 仍然係世界前列，2.6% 增長背後嘅絕對增值，隨時大過一個增長 8% 嘅細經濟體。睇增長率嗰陣，要同時睇埋基數同埋十年平均，先唔會俾單一年份嘅數字呃到。</p>
   </div>
 
   <div class="panel" id="scenario">
-    <h2>🧮 用得著：複利計數機 — 保持呢個增長率，經濟幾耐翻一番？</h2>
+    <h2 id="sec-scenario">🧮 用得著：複利計數機 — 保持呢個增長率，經濟幾耐翻一番？</h2>
     <p>增長率唔止係排行榜——揀一個國家、輸入年數，即刻計出如果佢保持 2024 年嘅增長率（或者十年平均增長率），經濟規模 N 年後會變大幾多倍、幾多年先翻一番。可以用嚟感受「複利」有幾勁：印度 7.1% 增長，十年後經濟大約 2 倍；圭亞那 43.8% 嘅話，十年後大約 38 倍。</p>
     <p class="legend">⚠️ 先講明限制：以下只係「如果增長率維持不變」嘅純數學推算，現實增長率年年變，唔係預測——圭亞那靠石油，油田產量一到頂增速就會回落；負增長國家更加唔會「翻一番」，只會愈縮愈細。計數機用嘅係同一份世界銀行 2015–2024 年數據（2024 年增長率同十年平均增長率）。</p>
     <div class="controls">
@@ -144,7 +146,7 @@
   </div>
 
   <div class="panel">
-    <h2>🔍 完整排名（200 個國家／地區）</h2>
+    <h2 id="sec-list">🔍 完整排名（200 個國家／地區）</h2>
     <div class="controls">
       <input type="search" id="q" placeholder="搜尋國家名…（例如：香港、中國、Guyana）">
       <select id="sort">
@@ -175,7 +177,7 @@
   </div>
 
   <div class="panel quiz">
-    <h2>🧠 小測驗：估下先揭盅</h2>
+    <h2 id="sec-quiz">🧠 小測驗：估下先揭盅</h2>
     <p><b>1. 2024 年全球經濟增長幾多？</b></p>
     <button data-a="啱！2024 年全球經濟增長 2.9%，同 2023 年嘅 2.9% 差唔多，200 個國家嘅中位數係 3.4%。">A. 2.9%</button>
     <button data-a="錯！5.4% 係 2023 年新加坡嘅增長率，唔係全球；全球 2024 年增長 2.9%。">B. 5.4%</button>
@@ -194,7 +196,7 @@
   </div>
 
   <div class="panel">
-    <h2>ℹ️ 數據來源同說明</h2>
+    <h2 id="sec-source">ℹ️ 數據來源同說明</h2>
     <p>數據：<a href="https://data.worldbank.org/" target="_blank" rel="noopener">世界銀行開放數據（World Bank Open Data）</a>，指標 <b>NY.GDP.MKTP.KD.ZG</b>（GDP growth, annual %，本地貨幣不變價計算嘅實質 GDP 按年增長率），年份 2024，涵蓋 200 個國家／地區；十年平均同標準差由 2015–2024 年數值計出；全球 2.9% 同地區整體數字係世界銀行按經濟規模加權嘅總體數字；數據最後更新 <b>2026-11-11</b>。快照查核時間：<b>2026-12-09 約 07:00 HKT</b>。頁面載入時會即時再讀一次世界銀行 API（免金鑰、支援 CORS），讀唔到就用上面註明時間嘅快照。</p>
     <p>⚠️ 提醒：GDP 增長率係實質增長（已扣通脹），唔同國家嘅統計方法同修訂時間有差異，個別極端數字（例如澳門 2023 年 75.3%、圭亞那 2022 年 63.3%）多數反映特殊事件（疫後反彈、油田投產），唔好直接當係長期趨勢。世界銀行呢個指標未有台灣數據。2023 → 2024 年升跌幅比較只計有齊兩年數據嘅 200 個國家／地區。拉脫維亞 2024 年增長 −0.04%，四捨五入顯示為 0.0%，所以按顯示嘅一位小數計負增長國家係 21 個；按原始未捨入數字計係 22 個。</p>
   </div>
