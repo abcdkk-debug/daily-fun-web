@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👶 邊個國家生得最多？— 世界銀行各國生育率 2024 大比拼 | Daily Fun Web 第 027 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#23272e;--paper:#fdf2f8;--gold:#f5b301;--green:#1d7a4f;--blue:#1d4ed8;--red:#d64541;--orange:#ea580c;--purple:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  header{background:linear-gradient(135deg,#831843,#be185d 55%,#ec4899);color:#fff;padding:38px 20px 30px;text-align:center}
+  header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  header p{max-width:720px;margin:0 auto;line-height:1.7;font-weight:600}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+  .card .big{font-size:28px;font-weight:900}
+  .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+  .panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+  .panel h2{margin:0 0 10px;font-size:21px}
+  .panel p{line-height:1.7;margin:8px 0}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+  .controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff}
+  .controls input[type=number]{width:110px;padding:10px;border:2.5px solid var(--ink);border-radius:12px;font-size:16px;font-family:inherit}
+  .controls label{font-weight:700;display:flex;align-items:center;gap:8px}
+  .chip{border:2.5px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:#fff;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1.5px dashed #c9cede}
+  .row:last-child{border-bottom:none}
+  .rank{width:34px;text-align:center;font-weight:900;font-size:18px;flex:none}
+  .place{flex:1;min-width:0}
+  .place .nm{font-weight:800;font-size:17px}
+  .place .sub{font-size:13px;color:#5a6076}
+  .barwrap{flex:1.4;min-width:90px}
+  .bar{height:16px;border-radius:999px}
+  .num{width:130px;text-align:right;font-weight:900;font-size:18px;flex:none}
+  .num small{display:block;font-size:12px;color:#5a6076;font-weight:600}
+  .quiz button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+  .quiz button:hover{background:var(--gold)}
+  .quiz .ans{font-weight:800;margin-top:6px}
+  .status{font-size:14px;padding:10px 14px;border-radius:12px;background:#e8f6f3;border:2px solid var(--green);margin:12px 0;line-height:1.6}
+  .status.snap{background:#fff3cd;border-color:#d9a400}
+  .refresh{border:2.5px solid var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;background:var(--gold);cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+  .refresh:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .dist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .dist div{border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+  .dist b{font-size:22px}
+  .legend{font-size:13px;color:#5a6076;line-height:1.8;margin-top:8px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+  #map{height:420px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+  footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+  a{color:var(--blue)}
+  .hl{background:#fff3cd;padding:0 3px;border-radius:4px}
+  .trend{width:100%;height:auto;display:block}
+  .trend-lbl{font-size:12px;font-weight:700}
+  .warn{background:#fef3c7;border:2px solid #d9a400;border-radius:12px;padding:12px 14px;line-height:1.7;margin:12px 0}
+  .calc{background:#fdf2f8;border:2px solid #be185d;border-radius:12px;padding:14px 16px;line-height:1.8;margin-top:12px}
+  .calc b{font-size:19px}
+</style>
+<style>h2[id^="sec-"]{scroll-margin-top:64px}</style>
+</head>
+<body>
+<div data-past-nav style="background:#23272e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 想睇返之前發佈過嘅嘢？ <a href="index.html" style="color:#f5b301;font-weight:700">去「過往期數」總覽 →</a></div>
+<nav data-section-nav aria-label="本頁章節" style="position:sticky;top:0;z-index:1200;background:#23272e;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)"><span style="color:#f5b301;font-weight:700;white-space:nowrap;padding:0 4px">🧭 跳去：</span><a href="#sec-map" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🗺️ 地圖</a><a href="#sec-dist" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📊 分佈</a><a href="#sec-top" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🏆 生得最多頭十</a><a href="#sec-bottom" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📉 生得最少頭十</a><a href="#sec-regions" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🌍 地區平均</a><a href="#sec-trend" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">📈 十年走勢</a><a href="#sec-hk" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🇭🇰 香港</a><a href="#sec-scenario" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🧮 生仔計數機</a><a href="#sec-list" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🔍 完整排名</a><a href="#sec-quiz" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">🧠 小測驗</a><a href="#sec-source" style="color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap">ℹ️ 數據來源</a></nav>
+<header>
+  <h1>👶 邊個國家生得最多？</h1>
+  <p>2024 年，全球平均每個女人一生生 <b>2.19</b> 個小朋友，只係高過更替水平 2.1 少少。217 個有數據嘅國家入面，<b>乍得 6.03</b> 全球最高——平均每個女人生 6 個；香港得 <b>0.84</b>，全球排第 215 位，倒數第三。仲有 <b>119 個國家</b>生育率低過 2.1，即係如果長期維持呢個水平，人口一代會比一代少。</p>
+</header>
+<main>
+  <div class="status" id="status">⏳ 載入緊最新數據…</div>
+  <p style="text-align:center;margin:4px 0 0"><button class="refresh" id="btnRefresh">🔄 重新讀取最新數據</button></p>
+
+  <div class="cards">
+    <div class="card"><div class="big">2.19</div><div class="lbl">全球生育率（2024）<br>217 個國家中位數 1.90、平均 2.35<br>119 個國家低過更替水平 2.1</div></div>
+    <div class="card"><div class="big">6.03</div><div class="lbl">乍得全球最高<br>十年平均 6.37<br>2015 年 6.71 → 2024 年 6.03</div></div>
+    <div class="card"><div class="big">🇭🇰 0.84</div><div class="lbl">香港 2024 年生育率<br>217 國排第 215 位<br>2023 年 0.75 · 十年平均 0.96</div></div>
+    <div class="card"><div class="big">6 個</div><div class="lbl">生育率少過 1 嘅國家<br>最低澳門 0.58<br>南韓 0.75、香港 0.84</div></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-map">🗺️ 全球生育率地圖</h2>
+    <p>撳地圖上任何一個圓點，睇嗰個國家／地區 2024 年生育率幾多、全球排第幾、2023 年幾多、同埋 2015–2024 年十年平均。圓點愈大代表生育率愈高，顏色代表生育級別。留意非洲嗰堆大紅點——撒哈拉以南非洲平均 3.97，係全球生育率最高嘅地區。</p>
+    <div id="map"></div>
+    <p class="legend"><span style="background:#dc2626"></span>≥ 4　<span style="background:#ea580c"></span>2.1–4　<span style="background:#2563eb"></span>1.5–2.1　<span style="background:#7c3aed"></span>1–1.5　<span style="background:#4c1d95"></span>少過 1　·　圓點大細 = 生育率高低</p>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-dist">📊 2024 年生育率分佈</h2>
+    <p>217 個國家／地區入面，25 個生育率 ≥ 4，73 個介乎 2.1–4，53 個介乎 1.5–2.1，60 個介乎 1–1.5，6 個少過 1。過半數（119 個）已經低過更替水平 2.1——即係平均每個女人生唔夠 2.1 個小朋友，長遠嚟講人口會自然萎縮（未計移民）。</p>
+    <div class="dist" id="dist"></div>
+    <p>💡 冷知識：更替水平 2.1 唔係 2.0，因為要補返啲細路未大到可以生得嗰陣就夭折嘅數目，同埋男女出生比例唔係剛好一半一半；喺嬰兒死亡率較高嘅地方，實際更替水平其實高過 2.1。</p>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-top">🏆 生得最多頭十名</h2>
+    <p>頭十名全部都係非洲國家——乍得 6.03、索馬里 6.01、剛果民主共和國 5.98、中非共和國 5.95、尼日爾 5.94，頭五名全部超過 5.9。呢啲國家有個共通點：女性平均結婚年齡較早、避孕普及率較低，同埋兒童死亡率相對較高，令家庭傾向生多啲。不過值得留意嘅係，呢十個國家 2024 年全部都比 2015 年低——尼日爾由 7.22 跌到 5.94，十年跌咗 1.28；全球生育率下降係普遍趨勢，唔係淨係發達國家先有。</p>
+    <div id="top10"></div>
+    <p>💡 冷知識：全球生育率最高嘅國家，十年嚟全部都喺度跌緊；跌得最快嘅係尼日爾同馬里——馬里由 2015 年 6.38 跌到 2024 年 5.51，十年跌咗 0.87。</p>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-bottom">📉 生得最少頭十名</h2>
+    <p>倒數頭十名入面，澳門 0.58 全球最低，南韓 0.75、香港 0.84 緊隨其後——東亞包辦全球最低嘅三甲。中國 1.01 排第 210 位，十年間由 1.67 跌到 1.01；新加坡 0.97、烏克蘭 0.99 都少過 1。呢個榜反映一個現象：生育率最低嘅地方，往往係生活成本高、女性教育程度高、遲婚遲生嘅城市化社會。</p>
+    <div id="bottom10"></div>
+    <p>💡 冷知識：全球生育率最低嘅三甲全部都喺東亞，而且三個都係華人社會或者鄰近地區——澳門 0.58、香港 0.84，連埋南韓 0.75，反映東亞城市化社會面對緊同一種生育壓力。</p>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-regions">🌍 各地區平均大比拼</h2>
+    <p>以各地區國家平均計，撒哈拉以南非洲 3.97 最高、中東及北非 2.52、亞太 2.16、南亞 1.84、拉丁美洲及加勒比 1.77、歐洲及中亞 1.57，北美 1.43 包尾。留意南亞得 6 個國家有 2024 年數據，因為阿富汗同巴基斯坦喺世界銀行嘅地區劃分入面歸入「中東及北非」，唔係南亞。</p>
+    <div id="regions"></div>
+    <p class="legend">上面係各地區國家嘅「簡單平均」（每個國家一樣重）；下面括號係按人口加權嘅地區整體生育率，兩者口徑唔同，唔好直接比較。</p>
+    <div id="regAgg"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-trend">📈 2015 → 2024：十年走勢，全球生得愈嚟愈少？</h2>
+    <p>全球生育率由 2015 年 2.49 一路跌到 2024 年 2.19，十年跌咗 0.30，期間冇一年回升過。尼日爾雖然仍然係全球最高之一，但十年嚟由 7.22 跌到 5.94；中國由 1.67 跌到 1.01，跌幅最勁——2017 年 1.80 之後連續六年下跌，2023 年跌到 1.00，2024 年輕微回升到 1.01。印度 2020 年跌穿更替水平（2.05），之後一路跌到 1.96；香港 2022 年跌到谷底 0.70 之後連升兩年，2024 年回升到 0.84；南韓由 1.24 跌到 0.75，十年跌咗 0.49。</p>
+    <div id="trendChart"></div>
+    <p class="legend">圖表：世界銀行 SP.DYN.TFRT.IN，2015–2024 年。全球生育率十年嚟每年都跌，2015 年 2.49 → 2024 年 2.19；美國由 1.84 跌到 1.63，十年都低過更替水平。</p>
+    <div id="changes"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-hk">🇭🇰 香港呢？</h2>
+    <p>香港 2024 年生育率 <b>0.84</b>，217 個國家排第 <b>215</b> 位，全球倒數第三，只係高過南韓（0.75）同澳門（0.58）。不過有個好消息：香港生育率喺 2022 年跌到 <b>0.70</b> 谷底之後連升兩年——2023 年 0.75、2024 年 0.84，升咗 0.09，係全球升幅第二大嘅國家／地區。十年平均得 <b>0.96</b>，2015 年 1.20 跌到 2024 年 0.84，十年跌咗 0.36。鄰近地區：澳門 0.58（全球最低）、中國 1.01（第 210 位）、新加坡 0.97（第 213 位）、南韓 0.75（第 216 位）、日本 1.15（第 203 位）。</p>
+    <p>不過要提一提：生育率低唔等於「冇人」——香港人口仲有移民補充；但長期低過更替水平 2.1，人口老化同勞動人口萎縮會愈嚟愈明顯，呢個係全球大城市共同面對嘅問題，唔係香港獨有。</p>
+  </div>
+
+  <div class="panel" id="scenario">
+    <h2 id="sec-scenario">🧮 用得著：生仔計數機 — 100 位女性按呢個生育率會生幾多個？</h2>
+    <p>生育率唔止係排行榜——揀一個國家、輸入女性人數，即刻計出按 2024 年生育率，呢班女性一生預計會生幾多個小朋友；再同更替水平 2.1 比較，睇下呢個國家每一代人口會變大定縮細幾多。可以用嚟感受「更替水平」有幾關鍵：香港 0.84，即係 100 位女性預計只係生 84 個小朋友，唔夠 210 個更替水平嘅一半。</p>
+    <p class="legend">⚠️ 先講明限制：以下只係「生育率維持不變、每位女性都活到完成生育年齡」嘅簡化推算，唔計移民、死亡率、年齡結構同生育年齡推遲；生育率係「平均每位女性一生生育子女數目」，唔係每年出生率。計數機用嘅係同一份世界銀行 2015–2024 年生育率數據。</p>
+    <div class="controls">
+      <select id="dest" style="flex:1;min-width:220px" aria-label="揀國家"></select>
+    </div>
+    <div id="destInfo"></div>
+    <h3 style="margin:16px 0 4px;font-size:17px">🧮 計數機：呢班女性會生幾多個小朋友？</h3>
+    <p>輸入女性人數，按 2024 年生育率計出預計小朋友數目，同埋同更替水平 2.1 比較。</p>
+    <div class="controls">
+      <label>女性人數 <input type="number" id="women" min="1" max="100000" value="100"></label>
+    </div>
+    <div id="calcOut"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-list">🔍 完整排名（217 個國家／地區）</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="搜尋國家名…（例如：香港、中國、Chad）">
+      <select id="sort">
+        <option value="v-desc">按 2024 年生育率由高到低</option>
+        <option value="v-asc">按 2024 年生育率由低到高</option>
+        <option value="chg-desc">按 2023 → 2024 升幅最大</option>
+        <option value="avg-desc">按 2015–2024 十年平均最高</option>
+        <option value="name">按國家名</option>
+      </select>
+    </div>
+    <div class="controls" id="chips">
+      <button class="chip on" data-cat="all">全部</button>
+      <button class="chip" data-cat="f4">≥ 4</button>
+      <button class="chip" data-cat="f21">2.1–4</button>
+      <button class="chip" data-cat="f15">1.5–2.1</button>
+      <button class="chip" data-cat="f1">1–1.5</button>
+      <button class="chip" data-cat="f01">少過 1</button>
+      <button class="chip" data-cat="r-亞太">亞太</button>
+      <button class="chip" data-cat="r-南亞">南亞</button>
+      <button class="chip" data-cat="r-撒哈拉以南非洲">撒哈拉以南非洲</button>
+      <button class="chip" data-cat="r-歐洲及中亞">歐洲及中亞</button>
+      <button class="chip" data-cat="r-中東及北非">中東及北非</button>
+      <button class="chip" data-cat="r-拉丁美洲及加勒比">拉丁美洲及加勒比</button>
+      <button class="chip" data-cat="r-北美">北美</button>
+    </div>
+    <div id="list"></div>
+    <p class="legend" id="listNote"></p>
+  </div>
+
+  <div class="panel quiz">
+    <h2 id="sec-quiz">🧠 小測驗：估下先揭盅</h2>
+    <p><b>1. 2024 年全球平均每個女人一生生幾多個小朋友？</b></p>
+    <button data-a="啱！2024 年全球生育率 2.19，只係高過更替水平 2.1 少少；217 個國家嘅中位數係 1.90，過半數國家已經低過 2.1。">A. 2.19</button>
+    <button data-a="錯！1.50 係低過更替水平好多嘅數字，全球平均係 2.19；不過歐洲及中亞平均 1.57，接近呢個數。">B. 1.50</button>
+    <button data-a="錯！全球生育率 2024 年係 2.19，唔係 3.40；就算撒哈拉以南非洲平均都只係 3.97。">C. 3.40</button>
+    <p class="ans" id="ans1"></p>
+    <p><b>2. 邊個國家 2024 年生育率最高？</b></p>
+    <button data-a="啱！乍得 2024 年生育率 6.03 全球最高，索馬里 6.01 第二，剛果民主共和國 5.98 第三。">A. 乍得（6.03）</button>
+    <button data-a="錯！尼日爾 5.94 排第五；最高係乍得 6.03，第二係索馬里 6.01。">B. 尼日爾（5.94）</button>
+    <button data-a="錯！印度 1.96 排第 105 位，已經低過更替水平；最高係乍得 6.03。">C. 印度（1.96）</button>
+    <p class="ans" id="ans2"></p>
+    <p><b>3. 香港 2024 年生育率全球排第幾？</b></p>
+    <button data-a="啱！香港 0.84，217 國排第 215 位，倒數第三，只係高過南韓（0.75）同澳門（0.58）；不過 2024 年升咗 0.09，升幅全球第二。">A. 第 215 位（倒數第三）</button>
+    <button data-a="錯！香港生育率 0.84，217 國排第 215 位，唔係第 100 位；排第 100 位左右嘅國家生育率大約 2.0。">B. 第 100 位</button>
+    <button data-a="錯！香港生育率 0.84，217 國排第 215 位，唔係第 50 位；第 50 位左右嘅國家生育率大約 3.2。">C. 第 50 位</button>
+    <p class="ans" id="ans3"></p>
+  </div>
+
+  <div class="panel">
+    <h2 id="sec-source">ℹ️ 數據來源同說明</h2>
+    <p>數據：<a href="https://data.worldbank.org/" target="_blank" rel="noopener">世界銀行開放數據（World Bank Open Data）</a>，指標 <b>SP.DYN.TFRT.IN</b>（Fertility rate, total (births per woman)，平均每位女性一生生育子女數目），年份 2024，涵蓋 217 個國家／地區；十年平均同標準差由 2015–2024 年數值計出；全球 2.19 同地區整體數字係世界銀行按人口加權嘅總體數字；數據最後更新 <b>2026-11-11</b>。快照查核時間：<b>2026-12-10 約 07:00 HKT</b>。頁面載入時會即時再讀一次世界銀行 API（免金鑰、支援 CORS），讀唔到就用上面註明時間嘅快照。</p>
+    <p>⚠️ 提醒：生育率係「平均每位女性一生生育子女數目」，唔係每年出生人數；更替水平 2.1 係發達國家常用嘅參考值，嬰兒死亡率較高嘅地方實際更替水平會更高。世界銀行呢個指標未有台灣數據。阿富汗同巴基斯坦喺世界銀行地區劃分入面歸入「中東、北非、阿富汗及巴基斯坦」，唔係南亞。2023 → 2024 年升跌幅比較只計有齊兩年數據嘅 217 個國家／地區。</p>
+  </div>
+</main>
+<footer>
+  Daily Fun Web 第 027 期 · 2026-12-10 · 數據來源：World Bank Open Data（SP.DYN.TFRT.IN） · 由 K仔 每日製作
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SNAPSHOT = [{"c":"TD","zh":"乍得","en":"Chad","v":6.03,"v23":6.12,"avg":6.37,"sd":0.21,"lat":12.1048,"lon":15.0445,"r":"撒哈拉以南非洲"},{"c":"SO","zh":"索馬里","en":"Somalia, Fed. Rep.","v":6.01,"v23":6.13,"avg":6.5,"sd":0.3,"lat":2.07515,"lon":45.3254,"r":"撒哈拉以南非洲"},{"c":"CD","zh":"剛果民主共和國","en":"Congo, Dem. Rep.","v":5.98,"v23":6.05,"avg":6.22,"sd":0.14,"lat":-4.325,"lon":15.3222,"r":"撒哈拉以南非洲"},{"c":"CF","zh":"中非共和國","en":"Central African Republic","v":5.95,"v23":6.01,"avg":6.07,"sd":0.06,"lat":5.63056,"lon":21.6407,"r":"撒哈拉以南非洲"},{"c":"NE","zh":"尼日爾","en":"Niger","v":5.94,"v23":6.06,"avg":6.51,"sd":0.42,"lat":13.514,"lon":2.1073,"r":"撒哈拉以南非洲"},{"c":"ML","zh":"馬里","en":"Mali","v":5.51,"v23":5.61,"avg":5.94,"sd":0.29,"lat":13.5667,"lon":-7.50034,"r":"撒哈拉以南非洲"},{"c":"AO","zh":"安哥拉","en":"Angola","v":5.05,"v23":5.12,"avg":5.41,"sd":0.23,"lat":-8.81155,"lon":13.242,"r":"撒哈拉以南非洲"},{"c":"BI","zh":"布隆迪","en":"Burundi","v":4.79,"v23":4.88,"avg":5.23,"sd":0.29,"lat":-3.3784,"lon":29.3639,"r":"撒哈拉以南非洲"},{"c":"AF","zh":"阿富汗","en":"Afghanistan","v":4.76,"v23":4.84,"avg":5.19,"sd":0.29,"lat":34.5228,"lon":69.1761,"r":"中東及北非"},{"c":"MZ","zh":"莫桑比克","en":"Mozambique","v":4.69,"v23":4.76,"avg":4.98,"sd":0.17,"lat":-25.9664,"lon":32.5713,"r":"撒哈拉以南非洲"},{"c":"MR","zh":"毛里塔尼亞","en":"Mauritania","v":4.63,"v23":4.7,"avg":4.94,"sd":0.19,"lat":18.2367,"lon":-15.9824,"r":"撒哈拉以南非洲"},{"c":"TZ","zh":"坦桑尼亞","en":"Tanzania","v":4.54,"v23":4.61,"avg":4.82,"sd":0.17,"lat":-6.17486,"lon":35.7382,"r":"撒哈拉以南非洲"},{"c":"YE","zh":"也門","en":"Yemen, Rep.","v":4.5,"v23":4.59,"avg":4.59,"sd":0.03,"lat":15.352,"lon":44.2075,"r":"中東及北非"},{"c":"BJ","zh":"貝寧","en":"Benin","v":4.48,"v23":4.56,"avg":4.88,"sd":0.28,"lat":6.4779,"lon":2.6323,"r":"撒哈拉以南非洲"},{"c":"NG","zh":"尼日利亞","en":"Nigeria","v":4.38,"v23":4.48,"avg":4.87,"sd":0.36,"lat":9.05804,"lon":7.48906,"r":"撒哈拉以南非洲"},{"c":"CM","zh":"喀麥隆","en":"Cameroon","v":4.26,"v23":4.32,"avg":4.59,"sd":0.21,"lat":3.8721,"lon":11.5174,"r":"撒哈拉以南非洲"},{"c":"SD","zh":"蘇丹","en":"Sudan","v":4.26,"v23":4.32,"avg":4.58,"sd":0.21,"lat":15.5932,"lon":32.5363,"r":"撒哈拉以南非洲"},{"c":"CI","zh":"科特迪瓦","en":"Cote d'Ivoire","v":4.23,"v23":4.28,"avg":4.55,"sd":0.24,"lat":5.332,"lon":-4.0305,"r":"撒哈拉以南非洲"},{"c":"UG","zh":"烏干達","en":"Uganda","v":4.17,"v23":4.28,"avg":4.69,"sd":0.34,"lat":0.314269,"lon":32.5729,"r":"撒哈拉以南非洲"},{"c":"GN","zh":"幾內亞","en":"Guinea","v":4.13,"v23":4.22,"avg":4.55,"sd":0.28,"lat":9.51667,"lon":-13.7,"r":"撒哈拉以南非洲"},{"c":"GQ","zh":"赤道幾內亞","en":"Equatorial Guinea","v":4.12,"v23":4.08,"avg":4.4,"sd":0.23,"lat":3.7523,"lon":8.7741,"r":"撒哈拉以南非洲"},{"c":"TG","zh":"多哥","en":"Togo","v":4.12,"v23":4.19,"avg":4.41,"sd":0.18,"lat":6.1228,"lon":1.2255,"r":"撒哈拉以南非洲"},{"c":"BF","zh":"布基納法索","en":"Burkina Faso","v":4.11,"v23":4.19,"avg":4.7,"sd":0.47,"lat":12.3605,"lon":-1.53395,"r":"撒哈拉以南非洲"},{"c":"CG","zh":"剛果共和國","en":"Congo, Rep.","v":4.11,"v23":4.16,"avg":4.36,"sd":0.16,"lat":-4.2767,"lon":15.2662,"r":"撒哈拉以南非洲"},{"c":"ZM","zh":"贊比亞","en":"Zambia","v":4.04,"v23":4.1,"avg":4.38,"sd":0.23,"lat":-15.3982,"lon":28.2937,"r":"撒哈拉以南非洲"},{"c":"ET","zh":"埃塞俄比亞","en":"Ethiopia","v":3.91,"v23":3.99,"avg":4.26,"sd":0.2,"lat":9.02274,"lon":38.7468,"r":"撒哈拉以南非洲"},{"c":"GM","zh":"岡比亞","en":"Gambia, The","v":3.91,"v23":4.01,"avg":4.36,"sd":0.34,"lat":13.4495,"lon":-16.5885,"r":"撒哈拉以南非洲"},{"c":"MG","zh":"馬達加斯加","en":"Madagascar","v":3.91,"v23":3.97,"avg":4.15,"sd":0.14,"lat":-20.4667,"lon":45.7167,"r":"撒哈拉以南非洲"},{"c":"LR","zh":"利比里亞","en":"Liberia","v":3.86,"v23":3.95,"avg":4.21,"sd":0.21,"lat":6.30039,"lon":-10.7957,"r":"撒哈拉以南非洲"},{"c":"KM","zh":"科摩羅","en":"Comoros","v":3.82,"v23":3.88,"avg":4.11,"sd":0.19,"lat":-11.6986,"lon":43.2418,"r":"撒哈拉以南非洲"},{"c":"WS","zh":"薩摩亞","en":"Samoa","v":3.8,"v23":3.83,"avg":4.05,"sd":0.18,"lat":-13.8314,"lon":-171.752,"r":"亞太"},{"c":"SS","zh":"南蘇丹","en":"South Sudan","v":3.79,"v23":3.86,"avg":4.22,"sd":0.29,"lat":4.85,"lon":31.6,"r":"撒哈拉以南非洲"},{"c":"SN","zh":"塞內加爾","en":"Senegal","v":3.77,"v23":3.82,"avg":4.17,"sd":0.34,"lat":14.7247,"lon":-17.4734,"r":"撒哈拉以南非洲"},{"c":"GW","zh":"幾內亞比紹","en":"Guinea-Bissau","v":3.76,"v23":3.84,"avg":4.15,"sd":0.28,"lat":11.8037,"lon":-15.1804,"r":"撒哈拉以南非洲"},{"c":"SL","zh":"塞拉利昂","en":"Sierra Leone","v":3.7,"v23":3.79,"avg":4.13,"sd":0.28,"lat":8.4821,"lon":-13.2134,"r":"撒哈拉以南非洲"},{"c":"ER","zh":"厄立特里亞","en":"Eritrea","v":3.68,"v23":3.71,"avg":3.95,"sd":0.18,"lat":15.3315,"lon":38.9183,"r":"撒哈拉以南非洲"},{"c":"ZW","zh":"津巴布韋","en":"Zimbabwe","v":3.67,"v23":3.72,"avg":3.77,"sd":0.06,"lat":-17.8312,"lon":31.0672,"r":"撒哈拉以南非洲"},{"c":"RW","zh":"盧旺達","en":"Rwanda","v":3.65,"v23":3.7,"avg":3.92,"sd":0.16,"lat":-1.95325,"lon":30.0587,"r":"撒哈拉以南非洲"},{"c":"ST","zh":"聖多美和普林西比","en":"Sao Tome and Principe","v":3.6,"v23":3.64,"avg":3.9,"sd":0.24,"lat":0.20618,"lon":6.6071,"r":"撒哈拉以南非洲"},{"c":"GA","zh":"加蓬","en":"Gabon","v":3.59,"v23":3.65,"avg":3.81,"sd":0.12,"lat":0.38832,"lon":9.45162,"r":"撒哈拉以南非洲"},{"c":"MW","zh":"馬拉維","en":"Malawi","v":3.59,"v23":3.65,"avg":3.93,"sd":0.24,"lat":-13.9899,"lon":33.7703,"r":"撒哈拉以南非洲"},{"c":"VU","zh":"瓦努阿圖","en":"Vanuatu","v":3.57,"v23":3.6,"avg":3.76,"sd":0.13,"lat":-17.7404,"lon":168.321,"r":"亞太"},{"c":"PK","zh":"巴基斯坦","en":"Pakistan","v":3.55,"v23":3.61,"avg":3.78,"sd":0.13,"lat":30.5167,"lon":72.8,"r":"中東及北非"},{"c":"SB","zh":"所羅門群島","en":"Solomon Islands","v":3.51,"v23":3.56,"avg":3.84,"sd":0.26,"lat":-9.42676,"lon":159.949,"r":"亞太"},{"c":"UZ","zh":"烏茲別克斯坦","en":"Uzbekistan","v":3.49,"v23":3.5,"avg":3.0,"sd":0.37,"lat":41.3052,"lon":69.269,"r":"歐洲及中亞"},{"c":"GH","zh":"加納","en":"Ghana","v":3.34,"v23":3.4,"avg":3.6,"sd":0.2,"lat":5.57045,"lon":-0.20795,"r":"撒哈拉以南非洲"},{"c":"NR","zh":"瑙魯","en":"Naoero","v":3.29,"v23":3.33,"avg":3.61,"sd":0.28,"lat":-0.5477,"lon":166.920867,"r":"亞太"},{"c":"PS","zh":"巴勒斯坦","en":"West Bank and Gaza","v":3.25,"v23":3.31,"avg":3.58,"sd":0.23,"lat":null,"lon":null,"r":"中東及北非"},{"c":"IQ","zh":"伊拉克","en":"Iraq","v":3.22,"v23":3.25,"avg":3.51,"sd":0.26,"lat":33.3302,"lon":44.394,"r":"中東及北非"},{"c":"NA","zh":"納米比亞","en":"Namibia","v":3.21,"v23":3.21,"avg":3.39,"sd":0.14,"lat":-22.5648,"lon":17.0931,"r":"撒哈拉以南非洲"},{"c":"KE","zh":"肯尼亞","en":"Kenya","v":3.17,"v23":3.21,"avg":3.43,"sd":0.2,"lat":-1.27975,"lon":36.8126,"r":"撒哈拉以南非洲"},{"c":"TV","zh":"圖瓦盧","en":"Tuvalu","v":3.17,"v23":3.21,"avg":3.28,"sd":0.05,"lat":-8.6314877,"lon":179.089567,"r":"亞太"},{"c":"KI","zh":"基里巴斯","en":"Kiribati","v":3.12,"v23":3.15,"avg":3.27,"sd":0.1,"lat":1.32905,"lon":172.979,"r":"亞太"},{"c":"TO","zh":"湯加","en":"Tonga","v":3.1,"v23":3.13,"avg":3.28,"sd":0.14,"lat":-21.136,"lon":-175.216,"r":"亞太"},{"c":"PG","zh":"巴布亞新幾內亞","en":"Papua New Guinea","v":3.07,"v23":3.1,"avg":3.3,"sd":0.16,"lat":-9.47357,"lon":147.194,"r":"亞太"},{"c":"TJ","zh":"塔吉克斯坦","en":"Tajikistan","v":3.04,"v23":3.07,"avg":3.23,"sd":0.13,"lat":38.5878,"lon":68.7864,"r":"歐洲及中亞"},{"c":"KZ","zh":"哈薩克斯坦","en":"Kazakhstan","v":2.98,"v23":3.01,"avg":2.95,"sd":0.17,"lat":51.1879,"lon":71.4382,"r":"歐洲及中亞"},{"c":"IL","zh":"以色列","en":"Israel","v":2.87,"v23":2.85,"avg":2.99,"sd":0.1,"lat":31.7717,"lon":35.2035,"r":"中東及北非"},{"c":"MH","zh":"馬紹爾群島","en":"Marshall Islands","v":2.86,"v23":2.92,"avg":3.0,"sd":0.08,"lat":7.11046,"lon":171.135,"r":"亞太"},{"c":"GU","zh":"關島","en":"Guam","v":2.75,"v23":2.78,"avg":2.92,"sd":0.13,"lat":13.4443,"lon":144.794,"r":"亞太"},{"c":"EG","zh":"埃及","en":"Egypt, Arab Rep.","v":2.74,"v23":2.75,"avg":2.99,"sd":0.28,"lat":30.0982,"lon":31.2461,"r":"中東及北非"},{"c":"FM","zh":"密克羅尼西亞聯邦","en":"Micronesia, Fed. Sts.","v":2.74,"v23":2.75,"avg":2.88,"sd":0.1,"lat":6.91771,"lon":158.185,"r":"亞太"},{"c":"DZ","zh":"阿爾及利亞","en":"Algeria","v":2.72,"v23":2.77,"avg":2.94,"sd":0.13,"lat":36.7397,"lon":3.05097,"r":"中東及北非"},{"c":"SZ","zh":"斯威士蘭","en":"Eswatini","v":2.72,"v23":2.75,"avg":2.91,"sd":0.13,"lat":-26.5225,"lon":31.4659,"r":"撒哈拉以南非洲"},{"c":"BW","zh":"博茨瓦納","en":"Botswana","v":2.7,"v23":2.73,"avg":2.87,"sd":0.1,"lat":-24.6544,"lon":25.9201,"r":"撒哈拉以南非洲"},{"c":"SY","zh":"敘利亞","en":"Syrian Arab Republic","v":2.7,"v23":2.71,"avg":2.87,"sd":0.12,"lat":33.5146,"lon":36.3119,"r":"中東及北非"},{"c":"MF","zh":"法屬聖馬丁","en":"St. Martin (French part)","v":2.67,"v23":2.72,"avg":2.73,"sd":0.06,"lat":null,"lon":null,"r":"拉丁美洲及加勒比"},{"c":"LS","zh":"萊索托","en":"Lesotho","v":2.66,"v23":2.69,"avg":2.91,"sd":0.2,"lat":-29.5208,"lon":27.7167,"r":"撒哈拉以南非洲"},{"c":"TM","zh":"土庫曼斯坦","en":"Turkmenistan","v":2.66,"v23":2.69,"avg":2.83,"sd":0.12,"lat":37.9509,"lon":58.3794,"r":"歐洲及中亞"},{"c":"HT","zh":"海地","en":"Haiti","v":2.63,"v23":2.66,"avg":2.85,"sd":0.16,"lat":18.5392,"lon":-72.3288,"r":"拉丁美洲及加勒比"},{"c":"TL","zh":"東帝汶","en":"Timor-Leste","v":2.63,"v23":2.71,"avg":3.12,"sd":0.36,"lat":-8.56667,"lon":125.567,"r":"亞太"},{"c":"DJ","zh":"吉布提","en":"Djibouti","v":2.62,"v23":2.61,"avg":2.79,"sd":0.14,"lat":11.5806,"lon":43.1425,"r":"中東及北非"},{"c":"JO","zh":"約旦","en":"Jordan","v":2.6,"v23":2.64,"avg":2.84,"sd":0.18,"lat":31.9497,"lon":35.9263,"r":"中東及北非"},{"c":"KG","zh":"吉爾吉斯斯坦","en":"Kyrgyz Republic","v":2.6,"v23":2.7,"avg":3.0,"sd":0.23,"lat":42.8851,"lon":74.6057,"r":"歐洲及中亞"},{"c":"KH","zh":"柬埔寨","en":"Cambodia","v":2.55,"v23":2.58,"avg":2.67,"sd":0.06,"lat":11.5556,"lon":104.874,"r":"亞太"},{"c":"BO","zh":"玻利維亞","en":"Bolivia","v":2.52,"v23":2.55,"avg":2.68,"sd":0.12,"lat":-13.9908,"lon":-66.1936,"r":"拉丁美洲及加勒比"},{"c":"OM","zh":"阿曼","en":"Oman","v":2.51,"v23":2.53,"avg":2.71,"sd":0.18,"lat":23.6105,"lon":58.5874,"r":"中東及北非"},{"c":"MN","zh":"蒙古","en":"Mongolia","v":2.5,"v23":2.7,"avg":2.83,"sd":0.16,"lat":47.9129,"lon":106.937,"r":"亞太"},{"c":"HN","zh":"洪都拉斯","en":"Honduras","v":2.48,"v23":2.5,"avg":2.6,"sd":0.09,"lat":15.1333,"lon":-87.4667,"r":"拉丁美洲及加勒比"},{"c":"PY","zh":"巴拉圭","en":"Paraguay","v":2.42,"v23":2.42,"avg":2.52,"sd":0.08,"lat":-25.3005,"lon":-57.6362,"r":"拉丁美洲及加勒比"},{"c":"GY","zh":"圭亞那","en":"Guyana","v":2.4,"v23":2.41,"avg":2.52,"sd":0.09,"lat":6.80461,"lon":-58.1548,"r":"拉丁美洲及加勒比"},{"c":"LA","zh":"老撾","en":"Lao PDR","v":2.4,"v23":2.42,"avg":2.58,"sd":0.13,"lat":18.5826,"lon":102.177,"r":"亞太"},{"c":"MP","zh":"北馬里亞納群島","en":"Northern Mariana Islands","v":2.32,"v23":2.35,"avg":2.6,"sd":0.25,"lat":15.1935,"lon":145.765,"r":"亞太"},{"c":"SA","zh":"沙特阿拉伯","en":"Saudi Arabia","v":2.31,"v23":2.28,"avg":2.43,"sd":0.21,"lat":24.6748,"lon":46.6977,"r":"中東及北非"},{"c":"LY","zh":"利比亞","en":"Libya","v":2.3,"v23":2.36,"avg":2.52,"sd":0.13,"lat":32.8578,"lon":13.1072,"r":"中東及北非"},{"c":"GT","zh":"危地馬拉","en":"Guatemala","v":2.29,"v23":2.31,"avg":2.6,"sd":0.27,"lat":14.6248,"lon":-90.5328,"r":"拉丁美洲及加勒比"},{"c":"AS","zh":"美屬薩摩亞","en":"American Samoa","v":2.27,"v23":2.29,"avg":2.45,"sd":0.17,"lat":-14.2846,"lon":-170.691,"r":"亞太"},{"c":"FJ","zh":"斐濟","en":"Fiji","v":2.27,"v23":2.28,"avg":2.39,"sd":0.1,"lat":-18.1149,"lon":178.399,"r":"亞太"},{"c":"LB","zh":"黎巴嫩","en":"Lebanon","v":2.23,"v23":2.24,"avg":2.31,"sd":0.06,"lat":33.8872,"lon":35.5134,"r":"中東及北非"},{"c":"SR","zh":"蘇里南","en":"Suriname","v":2.23,"v23":2.25,"avg":2.36,"sd":0.11,"lat":5.8232,"lon":-55.1679,"r":"拉丁美洲及加勒比"},{"c":"DO","zh":"多米尼加共和國","en":"Dominican Republic","v":2.22,"v23":2.24,"avg":2.34,"sd":0.07,"lat":18.479,"lon":-69.8908,"r":"拉丁美洲及加勒比"},{"c":"MA","zh":"摩洛哥","en":"Morocco","v":2.21,"v23":2.23,"avg":2.32,"sd":0.07,"lat":33.9905,"lon":-6.8704,"r":"中東及北非"},{"c":"NI","zh":"尼加拉瓜","en":"Nicaragua","v":2.21,"v23":2.22,"avg":2.31,"sd":0.08,"lat":12.1475,"lon":-86.2734,"r":"拉丁美洲及加勒比"},{"c":"ZA","zh":"南非","en":"South Africa","v":2.21,"v23":2.22,"avg":2.26,"sd":0.04,"lat":-25.746,"lon":28.1871,"r":"撒哈拉以南非洲"},{"c":"BD","zh":"孟加拉","en":"Bangladesh","v":2.14,"v23":2.16,"avg":2.19,"sd":0.03,"lat":23.7055,"lon":90.4113,"r":"南亞"},{"c":"ID","zh":"印尼","en":"Indonesia","v":2.12,"v23":2.13,"avg":2.21,"sd":0.07,"lat":-6.19752,"lon":106.83,"r":"亞太"},{"c":"PA","zh":"巴拿馬","en":"Panama","v":2.11,"v23":2.12,"avg":2.29,"sd":0.16,"lat":8.99427,"lon":-79.5188,"r":"拉丁美洲及加勒比"},{"c":"MC","zh":"摩納哥","en":"Monaco","v":2.1,"v23":2.11,"avg":2.32,"sd":0.18,"lat":43.7325,"lon":7.41891,"r":"歐洲及中亞"},{"c":"MM","zh":"緬甸","en":"Myanmar","v":2.1,"v23":2.12,"avg":2.19,"sd":0.06,"lat":21.914,"lon":95.9562,"r":"亞太"},{"c":"VE","zh":"委內瑞拉","en":"Venezuela, RB","v":2.08,"v23":2.08,"avg":2.14,"sd":0.06,"lat":9.08165,"lon":-69.8371,"r":"拉丁美洲及加勒比"},{"c":"BZ","zh":"伯利茲","en":"Belize","v":2.02,"v23":2.01,"avg":2.15,"sd":0.2,"lat":17.2534,"lon":-88.7713,"r":"拉丁美洲及加勒比"},{"c":"PE","zh":"秘魯","en":"Peru","v":1.97,"v23":1.98,"avg":2.08,"sd":0.09,"lat":-12.0931,"lon":-77.0465,"r":"拉丁美洲及加勒比"},{"c":"VI","zh":"美屬維爾京群島","en":"Virgin Islands (U.S.)","v":1.97,"v23":1.98,"avg":2.04,"sd":0.05,"lat":18.3358,"lon":-64.8963,"r":"拉丁美洲及加勒比"},{"c":"IN","zh":"印度","en":"India","v":1.96,"v23":1.98,"avg":2.11,"sd":0.12,"lat":28.6353,"lon":77.225,"r":"南亞"},{"c":"NP","zh":"尼泊爾","en":"Nepal","v":1.96,"v23":1.98,"avg":2.09,"sd":0.1,"lat":27.6939,"lon":85.3157,"r":"南亞"},{"c":"NC","zh":"新喀里多尼亞","en":"New Caledonia","v":1.96,"v23":1.98,"avg":2.03,"sd":0.04,"lat":-22.2677,"lon":166.464,"r":"亞太"},{"c":"LK","zh":"斯里蘭卡","en":"Sri Lanka","v":1.95,"v23":1.97,"avg":2.02,"sd":0.04,"lat":6.92148,"lon":79.8528,"r":"南亞"},{"c":"FO","zh":"法羅群島","en":"Faroe Islands","v":1.91,"v23":1.87,"avg":2.29,"sd":0.24,"lat":61.8926,"lon":-6.91181,"r":"歐洲及中亞"},{"c":"VN","zh":"越南","en":"Viet Nam","v":1.9,"v23":1.91,"avg":1.95,"sd":0.06,"lat":21.0069,"lon":105.825,"r":"亞太"},{"c":"GI","zh":"直布羅陀","en":"Gibraltar","v":1.89,"v23":1.89,"avg":1.93,"sd":0.05,"lat":null,"lon":null,"r":"歐洲及中亞"},{"c":"MX","zh":"墨西哥","en":"Mexico","v":1.89,"v23":1.91,"avg":2.0,"sd":0.07,"lat":19.427,"lon":-99.1276,"r":"拉丁美洲及加勒比"},{"c":"PH","zh":"菲律賓","en":"Philippines","v":1.89,"v23":1.92,"avg":2.24,"sd":0.33,"lat":14.5515,"lon":121.035,"r":"亞太"},{"c":"PW","zh":"帕勞","en":"Palau","v":1.88,"v23":1.91,"avg":1.97,"sd":0.05,"lat":7.34194,"lon":134.479,"r":"亞太"},{"c":"SC","zh":"塞舌爾","en":"Seychelles","v":1.85,"v23":2.18,"avg":2.24,"sd":0.15,"lat":-4.6309,"lon":55.4466,"r":"撒哈拉以南非洲"},{"c":"TN","zh":"突尼斯","en":"Tunisia","v":1.82,"v23":1.83,"avg":2.03,"sd":0.19,"lat":36.7899,"lon":10.21,"r":"中東及北非"},{"c":"BH","zh":"巴林","en":"Bahrain","v":1.81,"v23":1.82,"avg":1.91,"sd":0.1,"lat":26.1921,"lon":50.5354,"r":"中東及北非"},{"c":"EC","zh":"厄瓜多爾","en":"Ecuador","v":1.81,"v23":1.82,"avg":2.0,"sd":0.14,"lat":-0.229498,"lon":-78.5243,"r":"拉丁美洲及加勒比"},{"c":"GE","zh":"格魯吉亞","en":"Georgia","v":1.8,"v23":1.81,"avg":2.01,"sd":0.15,"lat":41.71,"lon":44.793,"r":"歐洲及中亞"},{"c":"ME","zh":"黑山","en":"Montenegro","v":1.8,"v23":1.74,"avg":1.77,"sd":0.03,"lat":42.4602,"lon":19.2595,"r":"歐洲及中亞"},{"c":"KP","zh":"北韓","en":"Korea, Dem. People's Rep.","v":1.78,"v23":1.78,"avg":1.82,"sd":0.03,"lat":39.0319,"lon":125.754,"r":"亞太"},{"c":"SV","zh":"薩爾瓦多","en":"El Salvador","v":1.77,"v23":1.78,"avg":1.86,"sd":0.09,"lat":13.7034,"lon":-89.2073,"r":"拉丁美洲及加勒比"},{"c":"VC","zh":"聖文森特和格林納丁斯","en":"St. Vincent and the Grenadines","v":1.76,"v23":1.78,"avg":1.89,"sd":0.12,"lat":13.2035,"lon":-61.2653,"r":"拉丁美洲及加勒比"},{"c":"BN","zh":"汶萊","en":"Brunei Darussalam","v":1.73,"v23":1.75,"avg":1.82,"sd":0.07,"lat":4.94199,"lon":114.946,"r":"亞太"},{"c":"MD","zh":"摩爾多瓦","en":"Moldova","v":1.73,"v23":1.73,"avg":1.78,"sd":0.06,"lat":47.0167,"lon":28.8497,"r":"歐洲及中亞"},{"c":"BG","zh":"保加利亞","en":"Bulgaria","v":1.72,"v23":1.81,"avg":1.74,"sd":0.05,"lat":42.7105,"lon":23.3238,"r":"歐洲及中亞"},{"c":"QA","zh":"卡塔爾","en":"Qatar","v":1.72,"v23":1.73,"avg":1.76,"sd":0.1,"lat":25.2948,"lon":51.5082,"r":"中東及北非"},{"c":"BB","zh":"巴巴多斯","en":"Barbados","v":1.71,"v23":1.71,"avg":1.72,"sd":0.01,"lat":13.0935,"lon":-59.6105,"r":"拉丁美洲及加勒比"},{"c":"GL","zh":"格陵蘭","en":"Greenland","v":1.71,"v23":1.77,"avg":1.97,"sd":0.16,"lat":64.1836,"lon":-51.7214,"r":"歐洲及中亞"},{"c":"AM","zh":"亞美尼亞","en":"Armenia","v":1.7,"v23":1.9,"avg":1.67,"sd":0.09,"lat":40.1596,"lon":44.509,"r":"歐洲及中亞"},{"c":"IR","zh":"伊朗","en":"Iran, Islamic Rep.","v":1.68,"v23":1.7,"avg":1.83,"sd":0.15,"lat":35.6878,"lon":51.4447,"r":"中東及北非"},{"c":"RS","zh":"塞爾維亞","en":"Serbia","v":1.64,"v23":1.62,"avg":1.53,"sd":0.06,"lat":44.8024,"lon":20.4656,"r":"歐洲及中亞"},{"c":"CO","zh":"哥倫比亞","en":"Colombia","v":1.63,"v23":1.65,"avg":1.69,"sd":0.04,"lat":4.60987,"lon":-74.082,"r":"拉丁美洲及加勒比"},{"c":"US","zh":"美國","en":"United States","v":1.63,"v23":1.62,"avg":1.71,"sd":0.08,"lat":38.8895,"lon":-77.032,"r":"北美"},{"c":"AW","zh":"阿魯巴","en":"Aruba","v":1.61,"v23":1.6,"avg":1.71,"sd":0.1,"lat":12.5167,"lon":-70.0167,"r":"拉丁美洲及加勒比"},{"c":"BR","zh":"巴西","en":"Brazil","v":1.61,"v23":1.62,"avg":1.68,"sd":0.06,"lat":-15.7801,"lon":-47.9292,"r":"拉丁美洲及加勒比"},{"c":"FR","zh":"法國","en":"France","v":1.61,"v23":1.66,"avg":1.82,"sd":0.1,"lat":48.8566,"lon":2.35097,"r":"歐洲及中亞"},{"c":"AG","zh":"安提瓜和巴布達","en":"Antigua and Barbuda","v":1.58,"v23":1.58,"avg":1.52,"sd":0.07,"lat":17.1175,"lon":-61.8456,"r":"拉丁美洲及加勒比"},{"c":"NZ","zh":"新西蘭","en":"New Zealand","v":1.57,"v23":1.57,"avg":1.72,"sd":0.13,"lat":-41.2865,"lon":174.776,"r":"亞太"},{"c":"IS","zh":"冰島","en":"Iceland","v":1.56,"v23":1.55,"avg":1.69,"sd":0.09,"lat":64.1353,"lon":-21.8952,"r":"歐洲及中亞"},{"c":"KW","zh":"科威特","en":"Kuwait","v":1.56,"v23":1.52,"avg":1.93,"sd":0.25,"lat":29.3721,"lon":47.9824,"r":"中東及北非"},{"c":"MV","zh":"馬爾代夫","en":"Maldives","v":1.56,"v23":1.58,"avg":1.7,"sd":0.15,"lat":4.1742,"lon":73.5109,"r":"南亞"},{"c":"GB","zh":"英國","en":"United Kingdom","v":1.55,"v23":1.56,"avg":1.65,"sd":0.09,"lat":51.5002,"lon":-0.126236,"r":"歐洲及中亞"},{"c":"IM","zh":"馬恩島","en":"Isle of Man","v":1.54,"v23":1.55,"avg":1.62,"sd":0.07,"lat":54.1509,"lon":-4.47928,"r":"歐洲及中亞"},{"c":"XK","zh":"科索沃","en":"Kosovo","v":1.54,"v23":1.55,"avg":1.59,"sd":0.06,"lat":42.565,"lon":20.926,"r":"歐洲及中亞"},{"c":"MY","zh":"馬來西亞","en":"Malaysia","v":1.54,"v23":1.55,"avg":1.73,"sd":0.17,"lat":3.12433,"lon":101.684,"r":"亞太"},{"c":"TT","zh":"特立尼達和多巴哥","en":"Trinidad and Tobago","v":1.54,"v23":1.53,"avg":1.57,"sd":0.02,"lat":10.6596,"lon":-61.4789,"r":"拉丁美洲及加勒比"},{"c":"KY","zh":"開曼群島","en":"Cayman Islands","v":1.53,"v23":1.53,"avg":1.42,"sd":0.14,"lat":19.3022,"lon":-81.3857,"r":"拉丁美洲及加勒比"},{"c":"KN","zh":"聖基茨和尼維斯","en":"St. Kitts and Nevis","v":1.53,"v23":1.51,"avg":1.57,"sd":0.05,"lat":17.3,"lon":-62.7309,"r":"拉丁美洲及加勒比"},{"c":"SI","zh":"斯洛文尼亞","en":"Slovenia","v":1.52,"v23":1.51,"avg":1.58,"sd":0.04,"lat":46.0546,"lon":14.5044,"r":"歐洲及中亞"},{"c":"CV","zh":"佛得角","en":"Cabo Verde","v":1.51,"v23":1.52,"avg":1.71,"sd":0.18,"lat":14.9218,"lon":-23.5087,"r":"撒哈拉以南非洲"},{"c":"AR","zh":"阿根廷","en":"Argentina","v":1.5,"v23":1.5,"avg":1.84,"sd":0.33,"lat":-34.6118,"lon":-58.4173,"r":"拉丁美洲及加勒比"},{"c":"BA","zh":"波斯尼亞和黑塞哥維那","en":"Bosnia and Herzegovina","v":1.49,"v23":1.49,"avg":1.46,"sd":0.06,"lat":43.8607,"lon":18.4214,"r":"歐洲及中亞"},{"c":"PF","zh":"法屬波利尼西亞","en":"French Polynesia","v":1.49,"v23":1.5,"avg":1.61,"sd":0.12,"lat":-17.535,"lon":-149.57,"r":"亞太"},{"c":"AU","zh":"澳洲","en":"Australia","v":1.48,"v23":1.5,"avg":1.66,"sd":0.11,"lat":-35.282,"lon":149.129,"r":"亞太"},{"c":"DM","zh":"多米尼克","en":"Dominica","v":1.48,"v23":1.48,"avg":1.52,"sd":0.05,"lat":15.2976,"lon":-61.39,"r":"拉丁美洲及加勒比"},{"c":"TR","zh":"土耳其","en":"Turkiye","v":1.48,"v23":1.51,"avg":1.83,"sd":0.24,"lat":39.7153,"lon":32.3606,"r":"歐洲及中亞"},{"c":"DK","zh":"丹麥","en":"Denmark","v":1.47,"v23":1.5,"avg":1.66,"sd":0.11,"lat":55.6763,"lon":12.5681,"r":"歐洲及中亞"},{"c":"GD","zh":"格林納達","en":"Grenada","v":1.47,"v23":1.49,"avg":1.54,"sd":0.07,"lat":12.0653,"lon":-61.7449,"r":"拉丁美洲及加勒比"},{"c":"IE","zh":"愛爾蘭","en":"Ireland","v":1.47,"v23":1.5,"avg":1.67,"sd":0.13,"lat":53.3441,"lon":-6.26749,"r":"歐洲及中亞"},{"c":"HR","zh":"克羅地亞","en":"Croatia","v":1.46,"v23":1.46,"avg":1.48,"sd":0.06,"lat":45.8069,"lon":15.9614,"r":"歐洲及中亞"},{"c":"SK","zh":"斯洛伐克","en":"Slovak Republic","v":1.46,"v23":1.49,"avg":1.53,"sd":0.07,"lat":48.1484,"lon":17.1073,"r":"歐洲及中亞"},{"c":"BT","zh":"不丹","en":"Bhutan","v":1.45,"v23":1.46,"avg":1.55,"sd":0.13,"lat":27.5768,"lon":89.6177,"r":"南亞"},{"c":"CU","zh":"古巴","en":"Cuba","v":1.45,"v23":1.44,"avg":1.52,"sd":0.09,"lat":23.1333,"lon":-82.3667,"r":"拉丁美洲及加勒比"},{"c":"NO","zh":"挪威","en":"Norway","v":1.45,"v23":1.4,"avg":1.54,"sd":0.11,"lat":59.9138,"lon":10.7387,"r":"歐洲及中亞"},{"c":"TC","zh":"特克斯和凱科斯群島","en":"Turks and Caicos Islands","v":1.45,"v23":1.46,"avg":1.59,"sd":0.1,"lat":21.4602778,"lon":-71.141389,"r":"拉丁美洲及加勒比"},{"c":"BE","zh":"比利時","en":"Belgium","v":1.44,"v23":1.47,"avg":1.58,"sd":0.08,"lat":50.8371,"lon":4.36761,"r":"歐洲及中亞"},{"c":"MU","zh":"毛里求斯","en":"Mauritius","v":1.44,"v23":1.4,"avg":1.41,"sd":0.04,"lat":-20.1605,"lon":57.4977,"r":"撒哈拉以南非洲"},{"c":"SX","zh":"荷屬聖馬丁","en":"Sint Maarten (Dutch part)","v":1.44,"v23":1.45,"avg":1.52,"sd":0.09,"lat":null,"lon":null,"r":"拉丁美洲及加勒比"},{"c":"AZ","zh":"阿塞拜疆","en":"Azerbaijan","v":1.43,"v23":1.55,"avg":1.7,"sd":0.16,"lat":40.3834,"lon":49.8932,"r":"歐洲及中亞"},{"c":"NL","zh":"荷蘭","en":"Netherlands","v":1.43,"v23":1.43,"avg":1.56,"sd":0.08,"lat":52.3738,"lon":4.89095,"r":"歐洲及中亞"},{"c":"SE","zh":"瑞典","en":"Sweden","v":1.43,"v23":1.45,"avg":1.67,"sd":0.15,"lat":59.3327,"lon":18.0645,"r":"歐洲及中亞"},{"c":"RU","zh":"俄羅斯","en":"Russian Federation","v":1.42,"v23":1.41,"avg":1.55,"sd":0.13,"lat":55.7558,"lon":37.6176,"r":"歐洲及中亞"},{"c":"BM","zh":"百慕達","en":"Bermuda","v":1.41,"v23":1.4,"avg":1.41,"sd":0.03,"lat":32.3293,"lon":-64.706,"r":"北美"},{"c":"HU","zh":"匈牙利","en":"Hungary","v":1.41,"v23":1.55,"avg":1.55,"sd":0.06,"lat":47.4984,"lon":19.0408,"r":"歐洲及中亞"},{"c":"PT","zh":"葡萄牙","en":"Portugal","v":1.41,"v23":1.45,"avg":1.4,"sd":0.04,"lat":38.7072,"lon":-9.13552,"r":"歐洲及中亞"},{"c":"CW","zh":"庫拉索","en":"Curacao","v":1.4,"v23":1.3,"avg":1.53,"sd":0.18,"lat":null,"lon":null,"r":"拉丁美洲及加勒比"},{"c":"MK","zh":"北馬其頓","en":"North Macedonia","v":1.4,"v23":1.5,"avg":1.46,"sd":0.09,"lat":42.0024,"lon":21.4361,"r":"歐洲及中亞"},{"c":"UY","zh":"烏拉圭","en":"Uruguay","v":1.4,"v23":1.41,"avg":1.63,"sd":0.23,"lat":-34.8941,"lon":-56.0675,"r":"拉丁美洲及加勒比"},{"c":"RO","zh":"羅馬尼亞","en":"Romania","v":1.39,"v23":1.54,"avg":1.69,"sd":0.13,"lat":44.4479,"lon":26.0979,"r":"歐洲及中亞"},{"c":"LC","zh":"聖盧西亞","en":"St. Lucia","v":1.39,"v23":1.38,"avg":1.42,"sd":0.03,"lat":14.0,"lon":-60.9832,"r":"拉丁美洲及加勒比"},{"c":"CY","zh":"塞浦路斯","en":"Cyprus","v":1.38,"v23":1.39,"avg":1.36,"sd":0.03,"lat":35.1676,"lon":33.3736,"r":"歐洲及中亞"},{"c":"BS","zh":"巴哈馬","en":"Bahamas, The","v":1.37,"v23":1.37,"avg":1.42,"sd":0.06,"lat":25.0661,"lon":-77.339,"r":"拉丁美洲及加勒比"},{"c":"JG","zh":"海峽群島","en":"Channel Islands","v":1.37,"v23":1.37,"avg":1.39,"sd":0.05,"lat":null,"lon":null,"r":"歐洲及中亞"},{"c":"LI","zh":"列支敦士登","en":"Liechtenstein","v":1.37,"v23":1.45,"avg":1.48,"sd":0.07,"lat":47.1411,"lon":9.52148,"r":"歐洲及中亞"},{"c":"CZ","zh":"捷克","en":"Czechia","v":1.36,"v23":1.46,"avg":1.63,"sd":0.13,"lat":50.0878,"lon":14.4205,"r":"歐洲及中亞"},{"c":"DE","zh":"德國","en":"Germany","v":1.36,"v23":1.39,"avg":1.51,"sd":0.08,"lat":52.5235,"lon":13.4115,"r":"歐洲及中亞"},{"c":"JM","zh":"牙買加","en":"Jamaica","v":1.35,"v23":1.36,"avg":1.4,"sd":0.05,"lat":17.9927,"lon":-76.792,"r":"拉丁美洲及加勒比"},{"c":"AL","zh":"阿爾巴尼亞","en":"Albania","v":1.34,"v23":1.35,"avg":1.43,"sd":0.09,"lat":41.3317,"lon":19.8172,"r":"歐洲及中亞"},{"c":"CR","zh":"哥斯達黎加","en":"Costa Rica","v":1.32,"v23":1.33,"avg":1.53,"sd":0.19,"lat":9.63701,"lon":-84.0089,"r":"拉丁美洲及加勒比"},{"c":"AT","zh":"奧地利","en":"Austria","v":1.31,"v23":1.32,"avg":1.44,"sd":0.07,"lat":48.2201,"lon":16.3798,"r":"歐洲及中亞"},{"c":"CH","zh":"瑞士","en":"Switzerland","v":1.29,"v23":1.33,"avg":1.46,"sd":0.09,"lat":46.948,"lon":7.44821,"r":"歐洲及中亞"},{"c":"CA","zh":"加拿大","en":"Canada","v":1.25,"v23":1.27,"avg":1.44,"sd":0.12,"lat":45.4215,"lon":-75.6919,"r":"北美"},{"c":"FI","zh":"芬蘭","en":"Finland","v":1.25,"v23":1.26,"avg":1.41,"sd":0.12,"lat":60.1608,"lon":24.9525,"r":"歐洲及中亞"},{"c":"LU","zh":"盧森堡","en":"Luxembourg","v":1.25,"v23":1.25,"avg":1.35,"sd":0.07,"lat":49.61,"lon":6.1296,"r":"歐洲及中亞"},{"c":"GR","zh":"希臘","en":"Greece","v":1.24,"v23":1.26,"avg":1.34,"sd":0.05,"lat":37.9792,"lon":23.7166,"r":"歐洲及中亞"},{"c":"LV","zh":"拉脫維亞","en":"Latvia","v":1.24,"v23":1.36,"avg":1.55,"sd":0.15,"lat":56.9465,"lon":24.1048,"r":"歐洲及中亞"},{"c":"BY","zh":"白俄羅斯","en":"Belarus","v":1.22,"v23":1.21,"avg":1.43,"sd":0.17,"lat":53.9678,"lon":27.5766,"r":"歐洲及中亞"},{"c":"AE","zh":"阿聯酋","en":"United Arab Emirates","v":1.21,"v23":1.2,"avg":1.27,"sd":0.09,"lat":24.4764,"lon":54.3705,"r":"中東及北非"},{"c":"TH","zh":"泰國","en":"Thailand","v":1.2,"v23":1.21,"avg":1.3,"sd":0.08,"lat":13.7308,"lon":100.521,"r":"亞太"},{"c":"EE","zh":"愛沙尼亞","en":"Estonia","v":1.18,"v23":1.31,"avg":1.52,"sd":0.16,"lat":59.4392,"lon":24.7586,"r":"歐洲及中亞"},{"c":"IT","zh":"意大利","en":"Italy","v":1.18,"v23":1.21,"avg":1.28,"sd":0.06,"lat":41.8955,"lon":12.4823,"r":"歐洲及中亞"},{"c":"SM","zh":"聖馬力諾","en":"San Marino","v":1.16,"v23":1.15,"avg":1.12,"sd":0.04,"lat":43.9322,"lon":12.4486,"r":"歐洲及中亞"},{"c":"JP","zh":"日本","en":"Japan","v":1.15,"v23":1.2,"avg":1.33,"sd":0.1,"lat":35.67,"lon":139.77,"r":"亞太"},{"c":"CL","zh":"智利","en":"Chile","v":1.14,"v23":1.17,"avg":1.4,"sd":0.21,"lat":-33.475,"lon":-70.6475,"r":"拉丁美洲及加勒比"},{"c":"PL","zh":"波蘭","en":"Poland","v":1.14,"v23":1.2,"avg":1.34,"sd":0.11,"lat":52.26,"lon":21.02,"r":"歐洲及中亞"},{"c":"LT","zh":"立陶宛","en":"Lithuania","v":1.11,"v23":1.18,"avg":1.41,"sd":0.17,"lat":54.6896,"lon":25.2799,"r":"歐洲及中亞"},{"c":"ES","zh":"西班牙","en":"Spain","v":1.1,"v23":1.12,"avg":1.22,"sd":0.08,"lat":40.4167,"lon":-3.70327,"r":"歐洲及中亞"},{"c":"AD","zh":"安道爾","en":"Andorra","v":1.09,"v23":1.08,"avg":1.1,"sd":0.06,"lat":42.5075,"lon":1.5218,"r":"歐洲及中亞"},{"c":"VG","zh":"英屬維爾京群島","en":"British Virgin Islands","v":1.05,"v23":1.05,"avg":1.0,"sd":0.08,"lat":18.431389,"lon":-64.623056,"r":"拉丁美洲及加勒比"},{"c":"CN","zh":"中國","en":"China","v":1.01,"v23":1.0,"avg":1.37,"sd":0.31,"lat":40.0495,"lon":116.286,"r":"亞太"},{"c":"MT","zh":"馬耳他","en":"Malta","v":1.01,"v23":1.06,"avg":1.18,"sd":0.12,"lat":35.9042,"lon":14.5189,"r":"中東及北非"},{"c":"UA","zh":"烏克蘭","en":"Ukraine","v":0.99,"v23":0.98,"avg":1.17,"sd":0.16,"lat":50.4536,"lon":30.5038,"r":"歐洲及中亞"},{"c":"SG","zh":"新加坡","en":"Singapore","v":0.97,"v23":0.97,"avg":1.11,"sd":0.09,"lat":1.28941,"lon":103.85,"r":"亞太"},{"c":"PR","zh":"波多黎各","en":"Puerto Rico (US)","v":0.92,"v23":0.92,"avg":1.03,"sd":0.15,"lat":18.23,"lon":-66.0,"r":"拉丁美洲及加勒比"},{"c":"HK","zh":"香港","en":"Hong Kong SAR, China","v":0.84,"v23":0.75,"avg":0.96,"sd":0.18,"lat":22.3964,"lon":114.109,"r":"亞太"},{"c":"KR","zh":"南韓","en":"Korea, Rep.","v":0.75,"v23":0.72,"avg":0.93,"sd":0.17,"lat":37.5323,"lon":126.957,"r":"亞太"},{"c":"MO","zh":"澳門","en":"Macao SAR, China","v":0.58,"v23":0.59,"avg":0.86,"sd":0.2,"lat":22.1667,"lon":113.55,"r":"亞太"}];
+const TOP10 = [{"c":"TD","zh":"乍得","en":"Chad","v":6.03,"v23":6.12,"avg":6.37,"sd":0.21,"lat":12.1048,"lon":15.0445,"r":"撒哈拉以南非洲"},{"c":"SO","zh":"索馬里","en":"Somalia, Fed. Rep.","v":6.01,"v23":6.13,"avg":6.5,"sd":0.3,"lat":2.07515,"lon":45.3254,"r":"撒哈拉以南非洲"},{"c":"CD","zh":"剛果民主共和國","en":"Congo, Dem. Rep.","v":5.98,"v23":6.05,"avg":6.22,"sd":0.14,"lat":-4.325,"lon":15.3222,"r":"撒哈拉以南非洲"},{"c":"CF","zh":"中非共和國","en":"Central African Republic","v":5.95,"v23":6.01,"avg":6.07,"sd":0.06,"lat":5.63056,"lon":21.6407,"r":"撒哈拉以南非洲"},{"c":"NE","zh":"尼日爾","en":"Niger","v":5.94,"v23":6.06,"avg":6.51,"sd":0.42,"lat":13.514,"lon":2.1073,"r":"撒哈拉以南非洲"},{"c":"ML","zh":"馬里","en":"Mali","v":5.51,"v23":5.61,"avg":5.94,"sd":0.29,"lat":13.5667,"lon":-7.50034,"r":"撒哈拉以南非洲"},{"c":"AO","zh":"安哥拉","en":"Angola","v":5.05,"v23":5.12,"avg":5.41,"sd":0.23,"lat":-8.81155,"lon":13.242,"r":"撒哈拉以南非洲"},{"c":"BI","zh":"布隆迪","en":"Burundi","v":4.79,"v23":4.88,"avg":5.23,"sd":0.29,"lat":-3.3784,"lon":29.3639,"r":"撒哈拉以南非洲"},{"c":"AF","zh":"阿富汗","en":"Afghanistan","v":4.76,"v23":4.84,"avg":5.19,"sd":0.29,"lat":34.5228,"lon":69.1761,"r":"中東及北非"},{"c":"MZ","zh":"莫桑比克","en":"Mozambique","v":4.69,"v23":4.76,"avg":4.98,"sd":0.17,"lat":-25.9664,"lon":32.5713,"r":"撒哈拉以南非洲"}];
+const BOTTOM10 = [{"c":"MO","zh":"澳門","en":"Macao SAR, China","v":0.58,"v23":0.59,"avg":0.86,"sd":0.2,"lat":22.1667,"lon":113.55,"r":"亞太"},{"c":"KR","zh":"南韓","en":"Korea, Rep.","v":0.75,"v23":0.72,"avg":0.93,"sd":0.17,"lat":37.5323,"lon":126.957,"r":"亞太"},{"c":"HK","zh":"香港","en":"Hong Kong SAR, China","v":0.84,"v23":0.75,"avg":0.96,"sd":0.18,"lat":22.3964,"lon":114.109,"r":"亞太"},{"c":"PR","zh":"波多黎各","en":"Puerto Rico (US)","v":0.92,"v23":0.92,"avg":1.03,"sd":0.15,"lat":18.23,"lon":-66.0,"r":"拉丁美洲及加勒比"},{"c":"SG","zh":"新加坡","en":"Singapore","v":0.97,"v23":0.97,"avg":1.11,"sd":0.09,"lat":1.28941,"lon":103.85,"r":"亞太"},{"c":"UA","zh":"烏克蘭","en":"Ukraine","v":0.99,"v23":0.98,"avg":1.17,"sd":0.16,"lat":50.4536,"lon":30.5038,"r":"歐洲及中亞"},{"c":"CN","zh":"中國","en":"China","v":1.01,"v23":1.0,"avg":1.37,"sd":0.31,"lat":40.0495,"lon":116.286,"r":"亞太"},{"c":"MT","zh":"馬耳他","en":"Malta","v":1.01,"v23":1.06,"avg":1.18,"sd":0.12,"lat":35.9042,"lon":14.5189,"r":"中東及北非"},{"c":"VG","zh":"英屬維爾京群島","en":"British Virgin Islands","v":1.05,"v23":1.05,"avg":1.0,"sd":0.08,"lat":18.431389,"lon":-64.623056,"r":"拉丁美洲及加勒比"},{"c":"AD","zh":"安道爾","en":"Andorra","v":1.09,"v23":1.08,"avg":1.1,"sd":0.06,"lat":42.5075,"lon":1.5218,"r":"歐洲及中亞"}];
+const REGAVG = [{"r":"撒哈拉以南非洲","n":48,"avg":3.97},{"r":"中東及北非","n":23,"avg":2.52},{"r":"亞太","n":37,"avg":2.16},{"r":"南亞","n":6,"avg":1.84},{"r":"拉丁美洲及加勒比","n":42,"avg":1.77},{"r":"歐洲及中亞","n":58,"avg":1.57},{"r":"北美","n":3,"avg":1.43}];
+const REGAGG = [{"r":"撒哈拉以南非洲","v":4.26},{"r":"中東及北非","v":2.98},{"r":"南亞","v":1.98},{"r":"拉丁美洲及加勒比","v":1.79},{"r":"北美","v":1.59},{"r":"歐洲及中亞","v":1.55},{"r":"東亞及太平洋","v":1.34},{"r":"歐盟","v":1.34}];
+const TREND = {"years":[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],"series":[{"zh":"全球","code":"1W","color":"#23272e","v":[2.49,2.49,2.46,2.39,2.35,2.28,2.25,2.22,2.2,2.19]},{"zh":"尼日爾","code":"NE","color":"#dc2626","v":[7.22,7.04,6.87,6.71,6.54,6.37,6.2,6.14,6.06,5.94]},{"zh":"中國","code":"CN","color":"#2563eb","v":[1.67,1.77,1.8,1.54,1.5,1.24,1.12,1.03,1.0,1.01]},{"zh":"美國","code":"US","color":"#7c3aed","v":[1.84,1.82,1.77,1.73,1.71,1.64,1.66,1.66,1.62,1.63]},{"zh":"印度","code":"IN","color":"#1d7a4f","v":[2.29,2.28,2.19,2.18,2.12,2.05,2.01,1.99,1.98,1.96]},{"zh":"香港","code":"HK","color":"#d97706","v":[1.2,1.21,1.13,1.08,1.06,0.88,0.77,0.7,0.75,0.84]},{"zh":"南韓","code":"KR","color":"#db2777","v":[1.24,1.17,1.05,0.98,0.92,0.84,0.81,0.78,0.72,0.75]}]};
+const CHANGES = {"gain":[{"c":"CW","zh":"庫拉索","en":"Curacao","a":1.3,"b":1.4,"d":0.1},{"c":"HK","zh":"香港","en":"Hong Kong SAR, China","a":0.75,"b":0.84,"d":0.09},{"c":"ME","zh":"黑山","en":"Montenegro","a":1.74,"b":1.8,"d":0.06},{"c":"NO","zh":"挪威","en":"Norway","a":1.4,"b":1.45,"d":0.05},{"c":"GQ","zh":"赤道幾內亞","en":"Equatorial Guinea","a":4.08,"b":4.12,"d":0.04},{"c":"FO","zh":"法羅群島","en":"Faroe Islands","a":1.87,"b":1.91,"d":0.04}],"lose":[{"c":"SC","zh":"塞舌爾","en":"Seychelles","a":2.18,"b":1.85,"d":-0.33},{"c":"AM","zh":"亞美尼亞","en":"Armenia","a":1.9,"b":1.7,"d":-0.2},{"c":"MN","zh":"蒙古","en":"Mongolia","a":2.7,"b":2.5,"d":-0.2},{"c":"RO","zh":"羅馬尼亞","en":"Romania","a":1.54,"b":1.39,"d":-0.15},{"c":"HU","zh":"匈牙利","en":"Hungary","a":1.55,"b":1.41,"d":-0.14},{"c":"EE","zh":"愛沙尼亞","en":"Estonia","a":1.31,"b":1.18,"d":-0.13}]};
+const SNAPSHOT_LABEL = "快照 2026-12-10 約 07:00 HKT";
+const WORLD_FERT = 2.19;
+const REPLACEMENT = 2.1;
+let data = SNAPSHOT.slice();
+let liveMode = false;
+let map = null, layerGroup = null;
+
+function r2(v){
+  if(v==null) return null;
+  return Math.round((v+Number.EPSILON)*100)/100;
+}
+function fmtF(v){
+  if(v==null) return "—";
+  return r2(v).toFixed(2);
+}
+function bucketOf(v){
+  if(v>=4) return {key:"f4",name:"≥ 4",color:"#dc2626",bg:"#fee2e2"};
+  if(v>=2.1) return {key:"f21",name:"2.1–4",color:"#ea580c",bg:"#ffedd5"};
+  if(v>=1.5) return {key:"f15",name:"1.5–2.1",color:"#2563eb",bg:"#dbeafe"};
+  if(v>=1) return {key:"f1",name:"1–1.5",color:"#7c3aed",bg:"#ede9fe"};
+  return {key:"f01",name:"少過 1",color:"#4c1d95",bg:"#ddd6fe"};
+}
+function rankOf(d){
+  const s=data.slice().sort((a,b)=>b.v-a.v);
+  return s.findIndex(x=>x.c===d.c)+1;
+}
+function subLine(d){
+  return d.en+" · "+d.r+" · 2024 年生育率全球第 "+rankOf(d)+" 名";
+}
+function barW(v){
+  return Math.max(Math.round(Math.abs(v)/6.5*100),2);
+}
+function render(){
+  const q=(document.getElementById("q").value||"").trim().toLowerCase();
+  const sort=document.getElementById("sort").value;
+  const cat=document.querySelector("#chips .chip.on").dataset.cat;
+  let rows=data.filter(d=>{
+    if(q && !d.zh.toLowerCase().includes(q) && !d.en.toLowerCase().includes(q) && !d.c.toLowerCase().includes(q)) return false;
+    if(cat==="all") return true;
+    if(cat.indexOf("r-")===0) return d.r===cat.slice(2);
+    return bucketOf(d.v).key===cat;
+  });
+  if(sort==="v-desc") rows.sort((a,b)=>b.v-a.v);
+  if(sort==="v-asc") rows.sort((a,b)=>a.v-b.v);
+  if(sort==="chg-desc") rows.sort((a,b)=>((b.v-b.v23)||-999)-((a.v-a.v23)||-999));
+  if(sort==="avg-desc") rows.sort((a,b)=>(b.avg??-999)-(a.avg??-999));
+  if(sort==="name") rows.sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  document.getElementById("list").innerHTML = rows.length ? rows.map(d=>{
+    const b=bucketOf(d.v);
+    const chg=(d.v23!=null)?((d.v-d.v23)>=0?"+":"")+(d.v-d.v23).toFixed(2):"—";
+    return `<div class="row"><div class="rank">${rankOf(d)}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${subLine(d)} · 2023 年 ${fmtF(d.v23)}（${chg}）· 十年平均 ${fmtF(d.avg)}</div></div>
+    <div class="barwrap"><div class="bar" style="width:${barW(d.v)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtF(d.v)}<small>2024 年生育率</small></div></div>`;
+  }).join("") : "<p>搵唔到符合條件嘅國家，試下改搜尋字或者篩選。</p>";
+  document.getElementById("listNote").textContent = liveMode
+    ? "而家顯示即時讀取嘅 "+data.length+" 個國家／地區（2024 年數據）。排名為 2024 年生育率由高到低嘅名次；十年平均由 2015–2024 年數值計出。"
+    : "快照顯示 "+data.length+" 個國家／地區（"+SNAPSHOT_LABEL+"）。排名為 2024 年生育率由高到低嘅名次。撳「重新讀取」可再即時讀一次。十年平均由 2015–2024 年數值計出。";
+  const counts={};
+  data.forEach(d=>{ const k=bucketOf(d.v).key; counts[k]=(counts[k]||0)+1; });
+  const order=["f4","f21","f15","f1","f01"];
+  const names={f4:"≥ 4",f21:"2.1–4",f15:"1.5–2.1",f1:"1–1.5",f01:"少過 1"};
+  document.getElementById("dist").innerHTML = order.map(k=>{
+    const b=bucketOf(k==="f4"?5:k==="f21"?3:k==="f15"?1.8:k==="f1"?1.2:0.5);
+    return `<div style="background:${b.bg}"><b style="color:${b.color}">${counts[k]||0}</b><br>${names[k]}<br><span style="font-size:13px;color:#5a6076">個國家／地區</span></div>`;
+  }).join("");
+  const topRows = (items, note) => items.map((d,i)=>{
+    const b=bucketOf(d.v);
+    return `<div class="row"><div class="rank">${i+1}</div>
+    <div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">${d.r} · 2023 年 ${fmtF(d.v23)} · 十年平均 ${fmtF(d.avg)} · 全球第 ${rankOf(d)} 名</div></div>
+    <div class="barwrap"><div class="bar" style="width:${barW(d.v)}%;background:${b.color}"></div></div>
+    <div class="num">${fmtF(d.v)}<small>${note}</small></div></div>`;
+  }).join("");
+  document.getElementById("top10").innerHTML = topRows(TOP10, "2024 年生育率");
+  document.getElementById("bottom10").innerHTML = topRows(BOTTOM10, "2024 年生育率");
+  document.getElementById("regions").innerHTML = REGAVG.map(x=>{
+    return `<div class="row"><div class="place"><div class="nm">${x.r}</div><div class="sub">${x.n} 個國家／地區平均</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(Math.abs(x.avg)/4.5*100),2)}%;background:#db2777"></div></div>
+    <div class="num">${x.avg.toFixed(2)}<small>國家平均</small></div></div>`;
+  }).join("");
+  document.getElementById("regAgg").innerHTML = "<h3 style='margin:14px 0 4px;font-size:17px'>👥 按人口加權嘅地區整體生育率</h3>" + REGAGG.map(x=>{
+    return `<div class="row"><div class="place"><div class="nm">${x.r}</div><div class="sub">世界銀行地區總體數字（按人口加權）</div></div>
+    <div class="barwrap"><div class="bar" style="width:${Math.max(Math.round(Math.abs(x.v)/4.5*100),2)}%;background:#0284c7"></div></div>
+    <div class="num">${x.v.toFixed(2)}<small>地區整體</small></div></div>`;
+  }).join("");
+  const chRows = (title, items, up) => "<h3 style='margin:14px 0 4px;font-size:17px'>"+title+"</h3>" + items.map(d=>{
+    return `<div class="row"><div class="place"><div class="nm">${d.zh} <span style="font-weight:400;color:#5a6076;font-size:13px">${d.en}</span></div><div class="sub">2023 年 ${d.a.toFixed(2)} → 2024 年 ${d.b.toFixed(2)}</div></div><div class="num" style="color:${up?"#1d7a4f":"#d64541"}">${d.d>0?"+":""}${d.d.toFixed(2)}<small>升／跌</small></div></div>`;
+  }).join("");
+  document.getElementById("changes").innerHTML = chRows("📈 2023 → 2024 升幅最大", CHANGES.gain, true)
+    + chRows("📉 2023 → 2024 跌幅最大", CHANGES.lose, false)
+    + "<p class='legend'>有齊 2023 年同 2024 年數據嘅 217 個國家入面，172 個下跌、37 個上升、8 個不變；升幅最大係庫拉索（+0.10），香港 +0.09 全球第二；跌幅最大係塞舌爾（−0.33）。</p>";
+  renderTrend();
+  renderMap();
+  renderScenario();
+}
+function renderTrend(){
+  const W=860,H=340,PL=56,PR=110,PT=26,PB=36;
+  const yrs=TREND.years, minV=0, maxV=8;
+  const X=i=>PL+(W-PL-PR)*i/(yrs.length-1);
+  const Y=v=>PT+(H-PT-PB)*(1-(v-minV)/(maxV-minV));
+  let s=`<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="2015 至 2024 年生育率走勢圖">`;
+  [0,2,4,6,8].forEach(v=>{
+    s+=`<line x1="${PL}" y1="${Y(v)}" x2="${W-PR}" y2="${Y(v)}" stroke="#e5e0d0" stroke-width="1"/><text x="${PL-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5a6076">${v}</text>`;
+  });
+  yrs.forEach((y,i)=>{ s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#23272e">${y}</text>`; });
+  TREND.series.forEach(se=>{
+    const pts=se.v.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${se.color}" stroke-width="3" stroke-linejoin="round"/>`;
+    se.v.forEach((v,i)=>{ s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${se.color}" stroke="#fff" stroke-width="1.5"/>`; });
+    const last=se.v[se.v.length-1];
+    s+=`<text class="trend-lbl" x="${X(yrs.length-1)+8}" y="${Y(last)+4}" fill="${se.color}">${se.zh} ${last}</text>`;
+  });
+  s+="</svg>";
+  document.getElementById("trendChart").innerHTML=s;
+}
+function renderMap(){
+  if(typeof L==="undefined"){ document.getElementById("map").innerHTML="<p style='padding:16px'>地圖載入唔到（Leaflet 未能載入），下面排名列表照常用得。</p>"; return; }
+  if(!map){
+    map=L.map("map").setView([20,0],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  }
+  if(layerGroup) layerGroup.clearLayers(); else layerGroup=L.layerGroup().addTo(map);
+  data.forEach(d=>{
+    if(d.lat==null||d.lon==null) return;
+    const r=Math.min(4+Math.sqrt(Math.abs(d.v))*4.5,26);
+    const b=bucketOf(d.v);
+    L.circleMarker([d.lat,d.lon],{radius:r,color:"#23272e",weight:1.5,fillColor:b.color,fillOpacity:0.8})
+      .bindPopup(`<b>${d.zh}</b>（${d.en}）<br>2024 年生育率：<b>${fmtF(d.v)}</b>（全球第 ${rankOf(d)} 名）<br>2023 年：${fmtF(d.v23)} · 十年平均：${fmtF(d.avg)}<br>地區：${d.r}`)
+      .addTo(layerGroup);
+  });
+}
+function fertAdvice(d){
+  if(d.v==null) return "呢個國家未有 2024 年數據。";
+  if(d.v>=4) return "生育率高過 4，平均每個女人生 4 個以上小朋友——呢啲國家人口增長仍然好快，下一代會明顯多過上一代。";
+  if(d.v>=2.1) return "生育率高過更替水平 2.1，人口長遠嚟講仍然會自然增長（未計移民）。";
+  if(d.v>=1.5) return "生育率低過更替水平 2.1，但未算好低——每一代人口會慢慢縮細。";
+  if(d.v>=1) return "生育率得 1–1.5，遠低過更替水平——如果長期維持，每一代人口會明顯縮水。";
+  return "生育率少過 1，全球最低嘅一群——100 位女性一生預計生唔夠 100 個小朋友，人口更替遠遠唔夠。";
+}
+function renderScenario(){
+  const sel=document.getElementById("dest");
+  if(!sel) return;
+  const cur=sel.value;
+  const opts=data.slice().sort((a,b)=>a.zh.localeCompare(b.zh,"zh-Hant"));
+  sel.innerHTML=opts.map(d=>`<option value="${d.c}">${d.zh}（${d.en}）— 2024 年生育率 ${fmtF(d.v)}</option>`).join("");
+  if(cur && data.some(d=>d.c===cur)) sel.value=cur; else sel.value="HK";
+  updateScenario();
+}
+function updateScenario(){
+  const code=document.getElementById("dest").value;
+  const d=data.find(x=>x.c===code);
+  const n=Math.max(1,Math.min(100000,parseInt(document.getElementById("women").value)||100));
+  if(!d) return;
+  const chg=(d.v23!=null)?((d.v-d.v23)>=0?"升咗 ":"跌咗 ")+Math.abs(d.v-d.v23).toFixed(2):"—";
+  document.getElementById("destInfo").innerHTML =
+    `<div class="calc"><b>${d.zh}</b>（${d.en}）· ${d.r} · 2024 年生育率全球第 ${rankOf(d)} 名<br>
+    2024 年生育率：<b>${fmtF(d.v)}</b>（2023 年 ${fmtF(d.v23)}，${chg}）<br>
+    2015–2024 十年平均生育率：<b>${fmtF(d.avg)}</b> · 十年波動（標準差）：<b>${d.sd!=null?d.sd.toFixed(2):"—"}</b><br>
+    ${fertAdvice(d)}</div>`;
+  const kids=n*d.v, need=n*REPLACEMENT, diff=kids-need;
+  const ratio=d.v/REPLACEMENT;
+  const pct=Math.abs(ratio-1)*100;
+  const womenFor100=Math.ceil(100/d.v);
+  document.getElementById("calcOut").innerHTML =
+    `<div class="calc">
+    <div>${n} 位女性 × 生育率 ${fmtF(d.v)} ＝ 預計生 <b>${kids.toLocaleString("en-US",{maximumFractionDigits:1})} 個</b>小朋友。</div>
+    <div>更替水平要生 <b>${need.toLocaleString("en-US")} 個</b>（${n} × 2.1）先維持人口唔變：呢個國家${diff>=0?"多生":"少生"} <b>${Math.abs(diff).toLocaleString("en-US",{maximumFractionDigits:1})} 個</b>（${diff>=0?"多":"少"} ${Math.abs(diff/need*100).toFixed(1)}%）。</div>
+    <div>如果生育率長期維持，每一代人口會變成上一代嘅 <b>${(ratio*100).toFixed(0)}%</b>——即係每一代${ratio>=1?"增加":"縮水"} <b>${pct.toFixed(0)}%</b>。</div>
+    <div>要生到 100 個小朋友，${d.zh}需要約 <b>${womenFor100} 位</b>女性（100 ÷ ${fmtF(d.v)}）；全球平均 2.19 計只需要約 46 位。</div>
+    <div style="font-size:13px;color:#5a6076;margin-top:6px">簡化推算：假設生育率維持不變、每位女性都活到完成生育年齡，唔計移民、死亡率同年齡結構。現實人口變化仲受移民同埋已經出生嘅人口年齡分佈影響。</div>
+    </div>`;
+}
+async function loadLive(){
+  const st=document.getElementById("status");
+  try{
+    const ctrl=new AbortController();
+    const t=setTimeout(()=>ctrl.abort(),15000);
+    const rp=await fetch("https://api.worldbank.org/v2/country/all/indicator/SP.DYN.TFRT.IN?date=2023:2024&format=json&per_page=600",{signal:ctrl.signal});
+    clearTimeout(t);
+    if(!rp.ok) throw new Error("HTTP "+rp.status);
+    const j=await rp.json();
+    const rows=j[1]||[];
+    const byCode={};
+    rows.forEach(r=>{
+      if(r.value==null) return;
+      (byCode[r.country.id]=byCode[r.country.id]||{})[parseInt(r.date)]=r.value;
+    });
+    let n=0;
+    data=SNAPSHOT.map(d=>{
+      const live=byCode[d.c];
+      if(!live||live[2024]==null) return d;
+      n++;
+      return Object.assign({},d,{v:Math.round(live[2024]*100)/100, v23:(live[2023]!=null?Math.round(live[2023]*100)/100:d.v23)});
+    });
+    liveMode=true;
+    st.className="status";
+    st.innerHTML="✅ 已即時讀取世界銀行 API 最新數據（"+n+" 個國家／地區，2024 年生育率）。下面數字同地圖都係用即時數據；撳「重新讀取」可再讀一次。";
+  }catch(e){
+    liveMode=false;
+    data=SNAPSHOT.slice();
+    st.className="status snap";
+    st.innerHTML="⚠️ 即時讀取唔到（"+(e&&e.message?e.message:"網絡問題")+"），而家顯示"+SNAPSHOT_LABEL+"嘅已核實快照。撳「重新讀取」可再試一次。";
+  }
+  render();
+}
+document.getElementById("btnRefresh").addEventListener("click",loadLive);
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#chips .chip").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); render();
+}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{
+  let el=b.nextElementSibling;
+  while(el && !el.classList.contains("ans")) el=el.nextElementSibling;
+  if(el) el.textContent=b.dataset.a;
+}));
+document.getElementById("dest").addEventListener("change",updateScenario);
+document.getElementById("women").addEventListener("input",updateScenario);
+loadLive();
+</script>
+</body>
+</html>
