@@ -8,6 +8,8 @@
 
 | # | 應用 | 用到的數據 |
 |---|---|---|
+| 029 | 2026-12-14 | 邊間急症室等得最短？— 醫管局急症室輪候時間即時版（快照 06:45 HKT：18 間醫院，第 I 類全部 0 分鐘、第 II 類全部少於 15 分鐘；第 III 類 p50 中位數 24 分鐘，最快伊利沙伯／屯門 14 分鐘、最慢基督教聯合 38 分鐘；第 IV、V 類 p50 中位數 2 小時，最短長洲 0.5 小時、北大嶼山 1 小時、明愛 1.5 小時，最長瑪嘉烈 3 小時，p95 最長北區／東區尤德 5 小時） |
+| 029 | [醫管局急症室輪候時間即時版](apps/ha-ae-waiting-live.html)（同時係 2026-12-14 當日的 `index.html`） | 醫院管理局「急症室等候時間」（經 DATA.GOV.HK）：全港 18 間公立醫院急症室即時輪候時間，每 15 分鐘更新，即時讀取 + 快照，搜尋/篩選/排序 + 等候時間橫條圖 + 路程＋等候比較場景 + 小測驗 |
 | 001 | [香港天氣即時版](apps/hk-weather-live.html)（同時係 2026-11-14 當日的 `index.html`） | 香港天文台開放數據 API（經 DATA.GOV.HK）：本港天氣報告 rhrread + 九天天氣預報 fnd，開啟頁面時即時讀取 |
 | 002 | [USGS 地震即時版](apps/usgs-earthquakes-live.html)（同時係 2026-11-15 當日的 `index.html`） | USGS 地震 GeoJSON Feed「All Earthquakes, Past Day」：過去 24 小時 191 次地震，即時讀取 + M ≥ 4 快照，震級篩選/搜尋/排序 |
 | 003 | [運輸署停車場空位即時版](apps/carpark-vacancy-live.html)（同時係 2026-11-16 當日的 `index.html`） | 運輸署「停車場資訊及空置車位」即時數據（經 DATA.GOV.HK）：全港 589 個停車場空位，即時讀取 + 快照，搜尋/地區篩選/按空位排序 |
@@ -37,7 +39,7 @@
 | 024 | [世界銀行電力普及率即時版](apps/world-bank-electricity-live.html)（同時係 2026-12-07 當日的 `index.html`） | World Bank Open Data 指標 EG.ELC.ACCS.ZS（通電率，原始來源 SE4ALL 全球追蹤框架）同 SP.POP.TOTL（人口）：2023 年 215 個國家，即時讀取 + 快照，搜尋/級別／地區篩選/按通電率或未通電人數排序 + Leaflet 全球地圖 + 未通電人數頭十名 + 各地區平均 + 2000–2023 走勢圖 + 升跌幅榜 + 香港專題 + 小測驗 + 義工／考察計數機場景 |
 | 023 | [世界銀行流動電話訂閱即時版](apps/world-bank-mobile-live.html)（同時係 2026-12-06 當日的 `index.html`） | World Bank Open Data 指標 IT.CEL.SETS.P2（每 100 人流動電話訂閱數，原始來源 ITU）：2024 年 151 個國家／地區，即時讀取 + 快照，搜尋/級別／地區篩選/按訂閱數排序 + Leaflet 全球地圖 + 訂閱數分佈 + 各地區平均 + 2014–2024 走勢圖 + 升跌幅榜 + 香港專題 + 小測驗 |
 
-- `index.html` 就係**當日製作嗰一頁**（每日更新取代；今日 2026-12-11 係「通脹率即時版」）
+- `index.html` 就係**當日製作嗰一頁**（每日更新取代；今日 2026-12-14 係「醫管局急症室輪候時間即時版」）
 - 📚 過往期數總覽：[archive/index.html](archive/index.html) — 網站每一頁開頭都有連結去到呢個總覽頁
 - 歷史存檔：`archive/YYYY-MM-DD.html`；數據應用另存 `apps/`
 - 🌐 公開網站（GitHub Pages）：https://abcdkk-debug.github.io/daily-fun-web/ — 打開就係當日嗰頁，每日更新
