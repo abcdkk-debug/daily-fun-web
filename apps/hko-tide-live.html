@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 今日幾點水退得最盡？— 天文台潮汐即時版｜Daily Fun Web 第 031 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#14213d;--paper:#eef7fb;--sea:#0077b6;--deep:#023e8a;--foam:#90e0ef;--sand:#ffd166;--coral:#ef476f;--teal:#06d6a0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:var(--deep)}
+.pastnav{background:#14213d;color:#fff;padding:10px 16px;text-align:center;font-size:15px}
+.pastnav a{color:var(--sand);font-weight:700}
+header{background:linear-gradient(160deg,#03045e,#0077b6 55%,#00b4d8);color:#fff;padding:42px 20px 34px;text-align:center}
+header .issue{display:inline-block;background:var(--sand);color:#14213d;font-weight:800;border-radius:999px;padding:3px 14px}
+header h1{font-size:clamp(28px,6vw,48px);margin:14px 0 8px;line-height:1.25}
+header p{max-width:720px;margin:0 auto;line-height:1.75;opacity:.95}
+nav[data-section-nav]{position:sticky;top:0;z-index:1000;background:#14213d;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav[data-section-nav] a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14)}
+nav[data-section-nav] a:hover{background:var(--sea)}
+main{max-width:980px;margin:0 auto;padding:22px 16px 50px}
+section{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px;margin:22px 0}
+h2{margin:0 0 8px;font-size:25px;scroll-margin-top:64px}
+.sub{color:#42506b;line-height:1.7;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 4px}
+.stat{background:#e3f2fd;border:2px solid var(--ink);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--deep)} .stat span{font-size:13.5px;color:#42506b;line-height:1.5;display:block;margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.controls label{font-weight:700;font-size:14px}
+select,input[type=search]{padding:9px 12px;border:2px solid var(--ink);border-radius:10px;font-size:15px;background:#fff}
+button{padding:9px 16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--sand);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-size:14.5px}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.ghost{background:#fff}
+#map{height:420px;border:2.5px solid var(--ink);border-radius:14px;z-index:1}
+.note{font-size:13.5px;color:#5a6a86;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 8px;border-bottom:1.5px solid #d7e3ef;text-align:left;vertical-align:top}
+th{background:#e3f2fd;cursor:pointer;white-space:nowrap}
+.bar{height:12px;background:#e3f2fd;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--foam),var(--sea),var(--deep))}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:12.5px;border:1.5px solid var(--ink)}
+.hi{background:#caf0f8}.lo{background:#ffe5d9}
+.livegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.livecard{background:#f1faff;border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
+.livecard b{font-size:22px;color:var(--deep);display:block}
+#chartWrap{overflow-x:auto} svg text{font-family:inherit}
+.result{background:#fff8e1;border:2.5px dashed var(--ink);border-radius:14px;padding:16px;line-height:1.8;font-size:16px}
+input[type=range]{accent-color:var(--sea);width:170px}
+.quiz div{margin:14px 0}.quiz button{margin:4px 6px 4px 0;background:#fff}
+.quiz .fb{font-weight:700;margin-top:6px}
+footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:#5a6a86;font-size:14px;line-height:1.8}
+@media(max-width:640px){#map{height:340px}th,td{padding:7px 5px;font-size:13px}.hideS{display:none}}
+</style></head><body>
+<div class="pastnav" data-past-nav>📚 <a href="../archive/index.html">過往期數總覽</a>　·　Daily Fun Web 每日開放數據趣聞</div>
+<header>
+<span class="issue">第 031 期 · 2026-12-16（星期三）</span>
+<h1>🌊 今日幾點水退得最盡？</h1>
+<p>香港唔係得一個海：同一日，尖鼻咀同橫瀾島嘅水位可以差成半米，退潮時間又差成兩個鐘。呢頁用香港天文台經 DATA.GOV.HK 發布嘅潮汐開放數據——14 個地點嘅逐小時天文潮預測、漲退潮時間，同每 5 分鐘更新嘅即時水位——睇下今日邊度水退得最盡、幾點去海邊最啱。</p>
+</header>
+<nav data-section-nav>
+<a href="#sec-live">即時水位</a><a href="#sec-map">潮汐地圖</a><a href="#sec-chart">逐小時曲線</a><a href="#sec-list">14 站大比拼</a><a href="#sec-dec">12 月大潮</a><a href="#sec-scenario">用得著：海邊計劃器</a><a href="#sec-quiz">小測驗</a><a href="#sec-source">數據來源</a>
+</nav>
+<main>
+<section>
+<h2 id="sec-today">📌 今日（12 月 16 日）重點</h2>
+<p class="sub">快照：2026-12-16 約 07:00 HKT 讀取天文台預測數據。潮高係海圖基準面以上高度（米）；預測係天文潮，實際水位會受天氣影響。</p>
+<div class="stats">
+<div class="stat"><b>1.81 米</b><span>今日最大潮差<br>尖鼻咀：01:21 高潮 2.39 米 → 09:58 低潮 0.58 米</span></div>
+<div class="stat"><b>0.58 米</b><span>今日全港最低低潮<br>尖鼻咀 09:58</span></div>
+<div class="stat"><b>07:47</b><span>今日最早退到最低<br>大埔滘低潮 0.85 米</span></div>
+<div class="stat"><b>09:58</b><span>今日最遲退到最低<br>尖鼻咀，比大埔滘遲 2 小時 11 分</span></div>
+<div class="stat"><b>14 個</b><span>預測地點<br>逐小時潮高（01:00–24:00）</span></div>
+</div>
+<p class="note">💡 冷知識：香港係「混合潮」——一日通常有兩次高潮、兩次低潮，但兩次高潮高度唔同，今日下晝嗰次高潮（約 16:00–17:00，約 1.6–1.7 米）明顯矮過凌晨嗰次（約 2.0–2.4 米），跟住傍晚仲有一次好淺嘅低潮（約 19:00–21:00），水位只跌少少又升返。</p>
+</section>
+
+<section>
+<h2 id="sec-live">📡 而家水位幾高？（即時）</h2>
+<p class="sub" id="liveMeta">快照：2026-12-16 06:50 HKT，天文台「最新潮汐資料」（每 5 分鐘更新）。橫瀾島快照時冇讀數（----）。開頁時會即時再讀一次官方 CSV，成功就更新下面數字。</p>
+<div class="livegrid" id="liveGrid"></div>
+<p class="note" id="liveStatus">即時讀取中…</p>
+</section>
+
+<section>
+<h2 id="sec-map">🗺️ 14 個潮汐預測地點地圖</h2>
+<p class="sub">圓點大細代表今日潮差（逐小時最高減最低），顏色愈深潮差愈大。撳任何一點睇該站今日漲退潮時間。位置為約略位置，只作示意。</p>
+<div id="map"></div>
+<p class="note">西部（尖鼻咀、大澳、赤鱲角）潮差普遍大啲，東部（高流灣、大廟灣、橫瀾島）細啲——今日最大 1.80 米（尖鼻咀，逐小時計）對最小 1.14 米（高流灣）。</p>
+</section>
+
+<section>
+<h2 id="sec-chart">📈 逐小時潮高曲線</h2>
+<p class="sub">揀一個站（可加多一個比較），睇今日 01:00–24:00 預測水位點升點跌。虛線係而家時間（如果今日開頁）。</p>
+<div class="controls">
+<label>主站 <select id="stA"></select></label>
+<label>比較 <select id="stB"></select></label>
+<button id="liveBtn" type="button">🔄 讀取今日即時預測</button>
+</div>
+<p class="note" id="chartMeta">顯示快照：2026-12-16 預測。</p>
+<div id="chartWrap"></div>
+<div id="hltBox" class="result"></div>
+</section>
+
+<section>
+<h2 id="sec-list">🏆 14 站大比拼（今日）</h2>
+<p class="sub">可搜尋站名、按地區篩選，撳欄目標題排序。潮差以逐小時預測最高減最低計。</p>
+<div class="controls">
+<input type="search" id="q" placeholder="搜尋站名／英文／代碼…" aria-label="搜尋">
+<label>地區 <select id="region"><option value="">全部</option><option>西部</option><option>中部</option><option>東部</option></select></label>
+<label>排序 <select id="sortSel"><option value="range">潮差大→細</option><option value="lo">低潮低→高</option><option value="hi">高潮高→低</option><option value="name">站名</option></select></label>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>地點</th><th>地區</th><th>今日潮差</th><th></th><th>逐小時最高</th><th>逐小時最低</th><th class="hideS">漲退潮時間（預測）</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section>
+<h2 id="sec-dec">🎄 12 月大潮預告：聖誕前後水位最誇張</h2>
+<p class="sub">用同一份 2026 年 12 月逐小時預測掃全個月：最高水位出現喺 12 月 24 日晚（尖鼻咀 22:00 達 3.17 米），最低就喺 12 月 26 日朝早（樂安排 06:00 跌到 −0.09 米，尖鼻咀 08:00 −0.06 米、大澳 12 月 25 日 05:00 −0.05 米）——即係聖誕前後係大潮期，潮差可以去到約 3.2 米，差唔多係今日嘅 1.8 倍。想睇露灘、影「天空之鏡」式倒影，嗰幾日朝早低潮時段最值得留意（但要留意天氣同安全）。</p>
+<div id="decBox"></div>
+</section>
+
+<section>
+<h2 id="sec-scenario">🧭 用得著：海邊計劃器</h2>
+<p class="sub">用今日同一份逐小時預測幫你揀時間：想趕海／睇露灘就搵水位夠低嘅時段；想影水面倒影、玩水上活動就搵水位夠高嘅時段。揀活動、你得閒嘅時間範圍同目標水位，計劃器會喺 14 站入面搵最啱嘅站同時間。</p>
+<div class="controls">
+<label>活動 <select id="act"><option value="low">🏖️ 睇退潮／露灘（水位愈低愈好）</option><option value="high">📸 影倒影／玩水（水位愈高愈好）</option></select></label>
+<label>由 <select id="fromH"></select></label>
+<label>至 <select id="toH"></select></label>
+<label>目標水位 <input type="range" id="target" min="0.5" max="2.4" step="0.1" value="1.0"> <b id="targetVal">1.0 米</b></label>
+<button id="planBtn" type="button">幫我揀</button>
+</div>
+<div class="result" id="planOut">撳「幫我揀」，即刻用今日預測計俾你。</div>
+<p class="note">⚠️ 安全提示：呢個係天文潮預測，實際水位同海況受風浪、天氣影響；去海邊／礁石前查天文台天氣警告，唔好一個人去偏僻海岸，留意回程時間——漲潮可以好快封路。</p>
+</section>
+
+<section class="quiz">
+<h2 id="sec-quiz">❓ 三題小測驗</h2>
+<div><p><b>1. 今日邊度潮差最大？</b></p><div id="q1"></div><p class="fb" id="f1"></p></div>
+<div><p><b>2. 今日大埔滘同尖鼻咀，邊度先退到最低？</b></p><div id="q2"></div><p class="fb" id="f2"></p></div>
+<div><p><b>3. 12 月邊段日子係大潮期（水位最高同最低都出現）？</b></p><div id="q3"></div><p class="fb" id="f3"></p></div>
+</section>
+
+<section>
+<h2 id="sec-source">🔎 數據來源</h2>
+<p class="sub">平台：DATA.GOV.HK（資料一線通）；數據提供機構：香港天文台。數據集：「預測潮汐資料（每小時天文潮汐高度）」HHOT、「預測潮汐資料（天文漲潮和退潮的時間和高度）」HLT（14 個地點，2026 年 12 月，經天文台開放數據 API <code>data.weather.gov.hk/weatherAPI/opendata/opendata.php</code> 讀取）、「最新潮汐資料」CSV（7 個站，每 5 分鐘更新）。查核／快照日期：2026-12-16 約 07:00 HKT（即時水位快照 06:50 HKT）。潮高為海圖基準面以上高度；地圖位置為約略示意。頁面開載時會即時讀取最新潮汐 CSV 同所揀站嘅今日預測，讀唔到就用上面快照。</p>
+</section>
+</main>
+<footer>Daily Fun Web 第 031 期 · 由 K仔 用開放數據製作 · <a href="../archive/index.html">過往期數總覽</a></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SNAP={"stations": [{"code": "CCH", "name": "長洲", "en": "Cheung Chau", "region": "中部", "lat": 22.208, "lng": 114.027, "hourly": [2.12, 2.02, 1.88, 1.65, 1.38, 1.13, 0.92, 0.84, 0.86, 0.99, 1.15, 1.29, 1.41, 1.5, 1.58, 1.62, 1.62, 1.6, 1.56, 1.56, 1.63, 1.75, 1.88, 1.95], "hlt": [{"time": "00:05", "height": 2.14, "type": "高潮"}, {"time": "08:16", "height": 0.84, "type": "低潮"}, {"time": "16:17", "height": 1.62, "type": "高潮"}, {"time": "19:26", "height": 1.55, "type": "低潮"}], "hi": 2.12, "lo": 0.84, "range": 1.28, "decMax": {"v": 2.8, "day": 25, "hour": 22}, "decMin": {"v": 0.14, "day": 25, "hour": 5}}, {"code": "CLK", "name": "赤鱲角", "en": "Chek Lap Kok", "region": "西部", "lat": 22.308, "lng": 113.918, "hourly": [2.24, 2.18, 2.03, 1.81, 1.53, 1.24, 0.98, 0.8, 0.73, 0.79, 0.95, 1.15, 1.35, 1.5, 1.61, 1.66, 1.68, 1.66, 1.61, 1.57, 1.58, 1.64, 1.77, 1.91], "hlt": [{"time": "00:57", "height": 2.24, "type": "高潮"}, {"time": "09:04", "height": 0.73, "type": "低潮"}, {"time": "16:49", "height": 1.68, "type": "高潮"}, {"time": "20:26", "height": 1.57, "type": "低潮"}], "hi": 2.24, "lo": 0.73, "range": 1.51, "decMax": {"v": 2.96, "day": 25, "hour": 22}, "decMin": {"v": 0.07, "day": 25, "hour": 6}}, {"code": "CMW", "name": "芝麻灣", "en": "Chi Ma Wan", "region": "中部", "lat": 22.234, "lng": 114.0, "hourly": [2.02, 1.91, 1.75, 1.54, 1.28, 1.03, 0.85, 0.77, 0.8, 0.93, 1.1, 1.24, 1.35, 1.41, 1.46, 1.48, 1.48, 1.45, 1.43, 1.45, 1.53, 1.65, 1.79, 1.87], "hlt": [{"time": "08:10", "height": 0.77, "type": "低潮"}, {"time": "16:11", "height": 1.49, "type": "高潮"}, {"time": "19:12", "height": 1.43, "type": "低潮"}], "hi": 2.02, "lo": 0.77, "range": 1.25, "decMax": {"v": 2.68, "day": 25, "hour": 22}, "decMin": {"v": 0.1, "day": 25, "hour": 5}}, {"code": "KCT", "name": "葵涌", "en": "Kwai Chung", "region": "中部", "lat": 22.347, "lng": 114.12, "hourly": [2.15, 2.06, 1.91, 1.68, 1.4, 1.14, 0.93, 0.85, 0.88, 1.0, 1.16, 1.31, 1.44, 1.54, 1.63, 1.67, 1.65, 1.63, 1.58, 1.58, 1.64, 1.75, 1.88, 1.95], "hlt": [{"time": "00:31", "height": 2.17, "type": "高潮"}, {"time": "08:08", "height": 0.84, "type": "低潮"}, {"time": "16:00", "height": 1.67, "type": "高潮"}, {"time": "19:32", "height": 1.56, "type": "低潮"}], "hi": 2.15, "lo": 0.85, "range": 1.3, "decMax": {"v": 2.82, "day": 25, "hour": 22}, "decMin": {"v": 0.18, "day": 25, "hour": 5}}, {"code": "KLW", "name": "高流灣", "en": "Ko Lau Wan", "region": "東部", "lat": 22.43, "lng": 114.32, "hourly": [2.0, 1.98, 1.83, 1.59, 1.33, 1.1, 0.91, 0.86, 0.95, 1.09, 1.16, 1.19, 1.29, 1.46, 1.58, 1.61, 1.59, 1.56, 1.52, 1.55, 1.68, 1.85, 1.92, 1.88], "hlt": [{"time": "07:49", "height": 0.85, "type": "低潮"}, {"time": "16:00", "height": 1.61, "type": "高潮"}, {"time": "19:15", "height": 1.52, "type": "低潮"}, {"time": "23:03", "height": 1.92, "type": "高潮"}], "hi": 2.0, "lo": 0.86, "range": 1.14, "decMax": {"v": 2.68, "day": 25, "hour": 23}, "decMin": {"v": 0.21, "day": 25, "hour": 4}}, {"code": "LOP", "name": "樂安排", "en": "Lok On Pai", "region": "西部", "lat": 22.37, "lng": 113.98, "hourly": [2.07, 2.0, 1.85, 1.63, 1.34, 1.05, 0.8, 0.63, 0.59, 0.66, 0.82, 1.02, 1.21, 1.35, 1.45, 1.49, 1.49, 1.47, 1.43, 1.41, 1.44, 1.51, 1.64, 1.77], "hlt": [{"time": "00:51", "height": 2.07, "type": "高潮"}, {"time": "08:55", "height": 0.59, "type": "低潮"}, {"time": "16:25", "height": 1.5, "type": "高潮"}, {"time": "19:56", "height": 1.41, "type": "低潮"}], "hi": 2.07, "lo": 0.59, "range": 1.48, "decMax": {"v": 2.79, "day": 25, "hour": 22}, "decMin": {"v": -0.09, "day": 26, "hour": 6}}, {"code": "MWC", "name": "馬灣", "en": "Ma Wan", "region": "中部", "lat": 22.35, "lng": 114.06, "hourly": [2.15, 2.06, 1.92, 1.69, 1.4, 1.14, 0.92, 0.8, 0.8, 0.91, 1.08, 1.24, 1.39, 1.5, 1.6, 1.64, 1.63, 1.61, 1.56, 1.55, 1.6, 1.69, 1.83, 1.93], "hlt": [{"time": "00:35", "height": 2.16, "type": "高潮"}, {"time": "08:27", "height": 0.79, "type": "低潮"}, {"time": "16:00", "height": 1.64, "type": "高潮"}, {"time": "19:41", "height": 1.54, "type": "低潮"}], "hi": 2.15, "lo": 0.8, "range": 1.35, "decMax": {"v": 2.85, "day": 25, "hour": 22}, "decMin": {"v": 0.14, "day": 25, "hour": 5}}, {"code": "QUB", "name": "鰂魚涌", "en": "Quarry Bay", "region": "中部", "lat": 22.29, "lng": 114.21, "hourly": [2.11, 2.03, 1.88, 1.66, 1.39, 1.14, 0.95, 0.88, 0.91, 1.03, 1.16, 1.28, 1.4, 1.51, 1.61, 1.65, 1.64, 1.61, 1.58, 1.6, 1.68, 1.8, 1.91, 1.95], "hlt": [{"time": "08:09", "height": 0.88, "type": "低潮"}, {"time": "16:14", "height": 1.65, "type": "高潮"}, {"time": "19:16", "height": 1.58, "type": "低潮"}], "hi": 2.11, "lo": 0.88, "range": 1.23, "decMax": {"v": 2.78, "day": 25, "hour": 22}, "decMin": {"v": 0.24, "day": 25, "hour": 5}}, {"code": "SPW", "name": "石壁", "en": "Shek Pik", "region": "西部", "lat": 22.22, "lng": 113.894, "hourly": [2.17, 2.08, 1.93, 1.7, 1.42, 1.14, 0.91, 0.79, 0.8, 0.93, 1.1, 1.27, 1.4, 1.51, 1.59, 1.63, 1.64, 1.62, 1.58, 1.57, 1.61, 1.73, 1.87, 1.97], "hlt": [{"time": "00:17", "height": 2.19, "type": "高潮"}, {"time": "08:25", "height": 0.78, "type": "低潮"}, {"time": "16:41", "height": 1.64, "type": "高潮"}, {"time": "19:47", "height": 1.57, "type": "低潮"}], "hi": 2.17, "lo": 0.79, "range": 1.38, "decMax": {"v": 2.87, "day": 25, "hour": 22}, "decMin": {"v": 0.06, "day": 25, "hour": 5}}, {"code": "TAO", "name": "大澳", "en": "Tai O", "region": "西部", "lat": 22.25, "lng": 113.86, "hourly": [2.24, 2.16, 2.01, 1.78, 1.48, 1.16, 0.9, 0.74, 0.72, 0.83, 1.03, 1.23, 1.4, 1.52, 1.61, 1.66, 1.67, 1.66, 1.62, 1.58, 1.59, 1.68, 1.82, 1.96], "hlt": [{"time": "00:42", "height": 2.24, "type": "高潮"}, {"time": "08:37", "height": 0.71, "type": "低潮"}, {"time": "16:51", "height": 1.67, "type": "高潮"}, {"time": "20:21", "height": 1.58, "type": "低潮"}], "hi": 2.24, "lo": 0.72, "range": 1.52, "decMax": {"v": 2.96, "day": 25, "hour": 22}, "decMin": {"v": -0.05, "day": 25, "hour": 5}}, {"code": "TBT", "name": "尖鼻咀", "en": "Tsim Bei Tsui", "region": "西部", "lat": 22.47, "lng": 113.93, "hourly": [2.38, 2.35, 2.17, 1.92, 1.64, 1.35, 1.06, 0.83, 0.66, 0.58, 0.69, 0.95, 1.25, 1.49, 1.64, 1.72, 1.74, 1.72, 1.65, 1.57, 1.51, 1.51, 1.63, 1.85], "hlt": [{"time": "01:21", "height": 2.39, "type": "高潮"}, {"time": "09:58", "height": 0.58, "type": "低潮"}, {"time": "17:06", "height": 1.74, "type": "高潮"}, {"time": "21:30", "height": 1.5, "type": "低潮"}], "hi": 2.38, "lo": 0.58, "range": 1.8, "decMax": {"v": 3.17, "day": 24, "hour": 22}, "decMin": {"v": -0.06, "day": 26, "hour": 8}}, {"code": "TMW", "name": "大廟灣", "en": "Tai Miu Wan", "region": "東部", "lat": 22.27, "lng": 114.28, "hourly": [2.05, 1.98, 1.84, 1.61, 1.36, 1.12, 0.94, 0.88, 0.93, 1.04, 1.16, 1.26, 1.37, 1.48, 1.57, 1.62, 1.61, 1.58, 1.55, 1.58, 1.67, 1.8, 1.89, 1.92], "hlt": [{"time": "08:02", "height": 0.88, "type": "低潮"}, {"time": "16:20", "height": 1.62, "type": "高潮"}, {"time": "19:06", "height": 1.55, "type": "低潮"}], "hi": 2.05, "lo": 0.88, "range": 1.17, "decMax": {"v": 2.71, "day": 25, "hour": 22}, "decMin": {"v": 0.25, "day": 25, "hour": 4}}, {"code": "TPK", "name": "大埔滘", "en": "Tai Po Kau", "region": "東部", "lat": 22.44, "lng": 114.18, "hourly": [2.05, 2.04, 1.89, 1.63, 1.38, 1.12, 0.92, 0.86, 1.0, 1.15, 1.24, 1.24, 1.35, 1.54, 1.67, 1.7, 1.68, 1.63, 1.56, 1.56, 1.71, 1.89, 1.98, 1.93], "hlt": [{"time": "07:47", "height": 0.85, "type": "低潮"}, {"time": "15:42", "height": 1.7, "type": "高潮"}, {"time": "19:35", "height": 1.54, "type": "低潮"}, {"time": "23:08", "height": 1.98, "type": "高潮"}], "hi": 2.05, "lo": 0.86, "range": 1.19, "decMax": {"v": 2.82, "day": 25, "hour": 23}, "decMin": {"v": 0.18, "day": 25, "hour": 4}}, {"code": "WAG", "name": "橫瀾島", "en": "Waglan Island", "region": "東部", "lat": 22.18, "lng": 114.3, "hourly": [2.13, 2.06, 1.94, 1.72, 1.44, 1.19, 0.99, 0.92, 0.97, 1.1, 1.24, 1.35, 1.44, 1.55, 1.66, 1.71, 1.7, 1.68, 1.64, 1.66, 1.76, 1.88, 1.98, 2.02], "hlt": [{"time": "08:02", "height": 0.92, "type": "低潮"}, {"time": "16:17", "height": 1.71, "type": "高潮"}, {"time": "19:17", "height": 1.64, "type": "低潮"}, {"time": "23:59", "height": 2.02, "type": "高潮"}], "hi": 2.13, "lo": 0.92, "range": 1.21, "decMax": {"v": 2.79, "day": 25, "hour": 22}, "decMin": {"v": 0.37, "day": 25, "hour": 5}}], "live": [{"name": "鰂魚涌", "code": "QUB", "v": 1.22}, {"name": "石壁", "code": "SPW", "v": 1.08}, {"name": "尖鼻咀", "code": "TBT", "v": 1.28}, {"name": "大廟灣", "code": "TMW", "v": 1.18}, {"name": "大埔滘", "code": "TPK", "v": 1.25}, {"name": "大澳", "code": "TAO", "v": 1.11}, {"name": "橫瀾島", "code": "WAG", "v": null}]};
+const S=SNAP.stations, byCode={}; S.forEach(s=>byCode[s.code]=s);
+const fmt=(v,d=2)=>v==null?"—":v.toFixed(d);
+/* live */
+function renderLive(rows,meta){
+ document.getElementById('liveGrid').innerHTML=rows.map(r=>`<div class="livecard">${r.name}<b>${r.v==null?'冇讀數':fmt(r.v)+' 米'}</b><small>${r.code||''}</small></div>`).join('');
+ if(meta)document.getElementById('liveMeta').textContent=meta;
+}
+renderLive(SNAP.live);
+fetch('https://data.weather.gov.hk/weatherAPI/hko_data/tide/ALL_tc.csv',{cache:'no-store'})
+ .then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})
+ .then(t=>{
+   const lines=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).slice(1);
+   const rows=lines.map(l=>{const p=l.split(',');return{name:p[0],date:p[1],time:p[2],v:p[3]==='----'?null:parseFloat(p[3])}});
+   if(!rows.length)throw new Error('empty');
+   renderLive(rows,`即時讀取成功：${rows[0].date} ${rows[0].time} HKT，天文台「最新潮汐資料」（每 5 分鐘更新）。`);
+   document.getElementById('liveStatus').textContent='✅ 已更新為官方即時 CSV 數字。';
+ }).catch(e=>{document.getElementById('liveStatus').textContent='⚠️ 即時讀取唔到（'+e.message+'），顯示 2026-12-16 06:50 快照。';});
+/* map */
+try{
+ const map=L.map('map').setView([22.32,114.08],10);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
+ S.forEach(s=>{
+   const c=s.range>=1.5?'#023e8a':s.range>=1.3?'#0077b6':s.range>=1.2?'#00b4d8':'#48cae4';
+   L.circleMarker([s.lat,s.lng],{radius:7+s.range*7,color:'#14213d',weight:2,fillColor:c,fillOpacity:.85})
+    .addTo(map).bindPopup(`<b>${s.name}（${s.code}）</b><br>今日潮差 ${fmt(s.range)} 米（逐小時 ${fmt(s.lo)}–${fmt(s.hi)} 米）<br>`+
+      s.hlt.map(h=>`${h.type} ${h.time} · ${fmt(h.height)} 米`).join('<br>'));
+ });
+}catch(e){document.getElementById('map').innerHTML='<p style="padding:20px">地圖載入唔到，唔緊要——下面表格有齊 14 站數字。</p>';}
+/* chart */
+const selA=document.getElementById('stA'),selB=document.getElementById('stB');
+S.forEach(s=>{selA.add(new Option(`${s.name} ${s.code}`,s.code));selB.add(new Option(`${s.name} ${s.code}`,s.code));});
+selA.value='TBT';selB.value='QUB';
+let liveSeries=null; // {code,hourly,label}
+function drawChart(){
+ const a=byCode[selA.value],b=byCode[selB.value];
+ const aH=(liveSeries&&liveSeries.code===a.code)?liveSeries.hourly:a.hourly;
+ const W=920,H=340,P={l:48,r:16,t:18,b:38};
+ const all=[...aH,...b.hourly];let mn=Math.min(...all),mx=Math.max(...all);
+ mn=Math.floor((mn-0.15)*10)/10;mx=Math.ceil((mx+0.15)*10)/10;
+ const X=i=>P.l+i/(23)*(W-P.l-P.r), Y=v=>P.t+(mx-v)/(mx-mn)*(H-P.t-P.b);
+ const line=(arr,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3.5" points="${arr.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+
+   arr.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${col}"><title>${String(i+1).padStart(2,'0')}:00 · ${fmt(v)} 米</title></circle>`).join('');
+ let grid='';
+ for(let v=mn;v<=mx+0.001;v+=0.5){grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d7e3ef"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5a6a86">${v.toFixed(1)}</text>`;}
+ for(let i=0;i<24;i+=2){grid+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#5a6a86">${String(i+1).padStart(2,'0')}:00</text>`;}
+ const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}));
+ let nowLine='';
+ if(now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()===16){
+   const x=X(Math.min(23,Math.max(0,now.getHours()+now.getMinutes()/60-1)));
+   nowLine=`<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H-P.b}" stroke="#ef476f" stroke-width="2" stroke-dasharray="6 4"/><text x="${x+5}" y="${P.t+14}" font-size="12" fill="#ef476f" font-weight="bold">而家</text>`;
+ }
+ document.getElementById('chartWrap').innerHTML=
+ `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="逐小時潮高曲線">${grid}${nowLine}${line(b.hourly,'#f4a261')}${line(aH,'#0077b6')}
+ <text x="${P.l}" y="14" font-size="13" font-weight="bold" fill="#0077b6">— ${a.name}</text>
+ <text x="${P.l+110}" y="14" font-size="13" font-weight="bold" fill="#e07a2f">— ${b.name}</text></svg>`;
+ document.getElementById('hltBox').innerHTML=
+  `<b>${a.name}今日漲退潮（預測）：</b>`+a.hlt.map(h=>`<span class="pill ${h.type==='高潮'?'hi':'lo'}">${h.type} ${h.time} · ${fmt(h.height)} 米</span>`).join(' ')+
+  `<br><b>${b.name}：</b>`+b.hlt.map(h=>`<span class="pill ${h.type==='高潮'?'hi':'lo'}">${h.type} ${h.time} · ${fmt(h.height)} 米</span>`).join(' ');
+}
+selA.onchange=selB.onchange=drawChart;drawChart();
+document.getElementById('liveBtn').onclick=async()=>{
+ const meta=document.getElementById('chartMeta');meta.textContent='讀取中…';
+ const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}));
+ const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+ try{
+  const r=await fetch(`https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=HHOT&station=${selA.value}&year=${y}&month=${m}&rformat=json`);
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();const row=j.data.find(x=>parseInt(x[1])===d);
+  if(!row)throw new Error('今日冇數據');
+  liveSeries={code:selA.value,hourly:row.slice(2).map(Number)};
+  meta.textContent=`✅ 已即時讀取 ${byCode[selA.value].name} ${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} 預測（藍線）；橙線仍係 2026-12-16 快照比較站。`;
+  drawChart();
+ }catch(e){meta.textContent='⚠️ 即時預測讀唔到（'+e.message+'），繼續顯示 2026-12-16 快照。';}
+};
+/* table */
+function renderTable(){
+ const q=document.getElementById('q').value.trim().toLowerCase(),reg=document.getElementById('region').value,sort=document.getElementById('sortSel').value;
+ let rows=S.filter(s=>(!reg||s.region===reg)&&(!q||(s.name+s.en+s.code).toLowerCase().includes(q)));
+ rows.sort((x,y)=>sort==='name'?x.name.localeCompare(y.name,'zh-Hant'):sort==='lo'?x.lo-y.lo:sort==='hi'?y.hi-x.hi:y.range-x.range);
+ document.getElementById('tbody').innerHTML=rows.map(s=>`<tr><td><b>${s.name}</b><br><small>${s.en} · ${s.code}</small></td><td>${s.region}</td>
+ <td><b>${fmt(s.range)} 米</b></td><td><div class="bar"><i style="width:${s.range/1.8*100}%"></i></div></td>
+ <td>${fmt(s.hi)} 米</td><td>${fmt(s.lo)} 米</td>
+ <td class="hideS">${s.hlt.map(h=>`${h.type} ${h.time}（${fmt(h.height)}）`).join('<br>')}</td></tr>`).join('')
+ ||'<tr><td colspan="7">冇符合嘅站，試下改搜尋字。</td></tr>';
+}
+['q','region','sortSel'].forEach(id=>document.getElementById(id).addEventListener('input',renderTable));renderTable();
+/* dec extremes */
+const decTop=[...S].sort((a,b)=>b.decMax.v-a.decMax.v).slice(0,3);
+const decBot=[...S].sort((a,b)=>a.decMin.v-b.decMin.v).slice(0,3);
+document.getElementById('decBox').innerHTML=
+ `<p><b>12 月最高水位頭三：</b>`+decTop.map(s=>`${s.name} ${fmt(s.decMax.v)} 米（12 月 ${s.decMax.day} 日 ${String(s.decMax.hour).padStart(2,'0')}:00）`).join('；')+
+ `</p><p><b>12 月最低水位頭三：</b>`+decBot.map(s=>`${s.name} ${fmt(s.decMin.v)} 米（12 月 ${s.decMin.day} 日 ${String(s.decMin.hour).padStart(2,'0')}:00）`).join('；')+`</p>`;
+/* scenario */
+const fromH=document.getElementById('fromH'),toH=document.getElementById('toH');
+for(let h=1;h<=24;h++){fromH.add(new Option(String(h).padStart(2,'0')+':00',h));toH.add(new Option(String(h).padStart(2,'0')+':00',h));}
+fromH.value=7;toH.value=18;
+const target=document.getElementById('target');
+target.oninput=()=>document.getElementById('targetVal').textContent=Number(target.value).toFixed(1)+' 米';
+document.getElementById('planBtn').onclick=()=>{
+ const act=document.getElementById('act').value,f=+fromH.value,t=+toH.value,tg=+target.value;
+ const out=document.getElementById('planOut');
+ if(f>t){out.textContent='開始時間要早過結束時間，改一改再撳。';return;}
+ let best=null;
+ S.forEach(s=>{for(let h=f;h<=t;h++){const v=s.hourly[h-1];
+   const score=act==='low'?v:-v;
+   if(!best||score<best.score)best={s,h,v,score};}});
+ const meet=act==='low'?best.v<=tg:best.v>=tg;
+ // count stations meeting target in window
+ const meetSt=S.filter(s=>{for(let h=f;h<=t;h++){if(act==='low'?s.hourly[h-1]<=tg:s.hourly[h-1]>=tg)return true;}return false;});
+ out.innerHTML=`${act==='low'?'🏖️ 睇退潮':'📸 影倒影／玩水'}建議：<b>${String(best.h).padStart(2,'0')}:00 去${best.s.name}</b>，預測水位 <b>${fmt(best.v)} 米</b>，係你揀嘅 ${String(f).padStart(2,'0')}:00–${String(t).padStart(2,'0')}:00 時段入面 14 站${act==='low'?'最低':'最高'}嘅一點。`+
+  (meet?`✅ 達到你嘅目標水位（${act==='low'?'≤':'≥'} ${tg.toFixed(1)} 米）。`:`⚠️ 未達到你嘅目標水位（${act==='low'?'≤':'≥'} ${tg.toFixed(1)} 米），呢個已經係時段內最接近嘅選擇；可以放寬時間範圍再試。`)+
+  `<br>呢個時段入面有 <b>${meetSt.length} 個站</b>曾經達到目標${meetSt.length?'：'+meetSt.map(s=>s.name).join('、'):''}。`+
+  `<br><small>計法：逐小時天文潮預測（2026-12-16 快照），唔包天氣影響；出發前查天文台警告同最新水位。</small>`;
+};
+/* quiz */
+function quiz(id,fb,opts,ans,why){
+ const box=document.getElementById(id);
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;
+  b.onclick=()=>{document.getElementById(fb).textContent=(i===ans?'✅ 啱！':'❌ 唔啱。')+why;};
+  box.appendChild(b);});
+}
+quiz('q1','f1',['橫瀾島','尖鼻咀','鰂魚涌'],1,'尖鼻咀今日由 2.39 米跌到 0.58 米，潮差 1.81 米全港最大。');
+quiz('q2','f2',['大埔滘（07:47）','尖鼻咀（09:58）','同一時間'],0,'東部大埔滘早成 2 小時 11 分退到最低，西部尖鼻咀最遲。');
+quiz('q3','f3',['12 月 1–3 日','12 月 16 日','12 月 24–26 日'],2,'最高水位 12 月 24 日晚、最低 12 月 26 日朝早，聖誕前後係大潮期。');
+</script></body></html>
