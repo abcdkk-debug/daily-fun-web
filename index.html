@@ -1,274 +1,236 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK"><head><meta charset="UTF-8">
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🌊 今日幾點水退得最盡？— 天文台潮汐即時版｜Daily Fun Web 第 031 期</title>
+<title>🏙️ 邊個國家最城市化？— 世界銀行城市人口比率 2025 大比拼 | Daily Fun Web 第 032 期</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--ink:#14213d;--paper:#eef7fb;--sea:#0077b6;--deep:#023e8a;--foam:#90e0ef;--sand:#ffd166;--coral:#ef476f;--teal:#06d6a0}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+:root{--ink:#1d2440;--paper:#eef1fb;--navy:#232a5e;--gold:#ffc93c;--teal:#2ec4b6;--red:#d64541;--blue:#4361ee}
+*{box-sizing:border-box}
 body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
-a{color:var(--deep)}
-.pastnav{background:#14213d;color:#fff;padding:10px 16px;text-align:center;font-size:15px}
-.pastnav a{color:var(--sand);font-weight:700}
-header{background:linear-gradient(160deg,#03045e,#0077b6 55%,#00b4d8);color:#fff;padding:42px 20px 34px;text-align:center}
-header .issue{display:inline-block;background:var(--sand);color:#14213d;font-weight:800;border-radius:999px;padding:3px 14px}
-header h1{font-size:clamp(28px,6vw,48px);margin:14px 0 8px;line-height:1.25}
-header p{max-width:720px;margin:0 auto;line-height:1.75;opacity:.95}
-nav[data-section-nav]{position:sticky;top:0;z-index:1000;background:#14213d;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
-nav[data-section-nav] a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14)}
-nav[data-section-nav] a:hover{background:var(--sea)}
-main{max-width:980px;margin:0 auto;padding:22px 16px 50px}
-section{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:22px;margin:22px 0}
-h2{margin:0 0 8px;font-size:25px;scroll-margin-top:64px}
-.sub{color:#42506b;line-height:1.7;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 4px}
-.stat{background:#e3f2fd;border:2px solid var(--ink);border-radius:14px;padding:14px;text-align:center}
-.stat b{display:block;font-size:26px;color:var(--deep)} .stat span{font-size:13.5px;color:#42506b;line-height:1.5;display:block;margin-top:4px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
-.controls label{font-weight:700;font-size:14px}
-select,input[type=search]{padding:9px 12px;border:2px solid var(--ink);border-radius:10px;font-size:15px;background:#fff}
-button{padding:9px 16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--sand);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-size:14.5px}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-button.ghost{background:#fff}
+header{background:linear-gradient(135deg,#141a45,var(--navy) 55%,#4361ee);color:#fff;padding:38px 20px 30px;text-align:center}
+header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px}
+header p{max-width:800px;margin:0 auto;line-height:1.7;font-weight:600}
+main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+nav[data-section-nav]{position:sticky;top:0;z-index:1200;background:#1d2440;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+nav[data-section-nav] a{color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap;font-size:14px}
+nav[data-section-nav] a:hover{background:var(--gold);color:#1d2440}
+h2{scroll-margin-top:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+.card .big{font-size:27px;font-weight:900} .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+.panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+.panel h2{margin:0 0 10px;font-size:21px} .panel p{line-height:1.7;margin:8px 0}
 #map{height:420px;border:2.5px solid var(--ink);border-radius:14px;z-index:1}
-.note{font-size:13.5px;color:#5a6a86;line-height:1.7}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{padding:9px 8px;border-bottom:1.5px solid #d7e3ef;text-align:left;vertical-align:top}
-th{background:#e3f2fd;cursor:pointer;white-space:nowrap}
-.bar{height:12px;background:#e3f2fd;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;min-width:90px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--foam),var(--sea),var(--deep))}
-.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:12.5px;border:1.5px solid var(--ink)}
-.hi{background:#caf0f8}.lo{background:#ffe5d9}
-.livegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.livecard{background:#f1faff;border:2px solid var(--ink);border-radius:12px;padding:12px;text-align:center}
-.livecard b{font-size:22px;color:var(--deep);display:block}
-#chartWrap{overflow-x:auto} svg text{font-family:inherit}
-.result{background:#fff8e1;border:2.5px dashed var(--ink);border-radius:14px;padding:16px;line-height:1.8;font-size:16px}
-input[type=range]{accent-color:var(--sea);width:170px}
-.quiz div{margin:14px 0}.quiz button{margin:4px 6px 4px 0;background:#fff}
-.quiz .fb{font-weight:700;margin-top:6px}
-footer{max-width:980px;margin:0 auto;padding:0 16px 40px;color:#5a6a86;font-size:14px;line-height:1.8}
-@media(max-width:640px){#map{height:340px}th,td{padding:7px 5px;font-size:13px}.hideS{display:none}}
-</style></head><body>
-<div class="pastnav" data-past-nav>📚 <a href="archive/index.html">過往期數總覽</a>　·　Daily Fun Web 每日開放數據趣聞</div>
-<header>
-<span class="issue">第 031 期 · 2026-12-16（星期三）</span>
-<h1>🌊 今日幾點水退得最盡？</h1>
-<p>香港唔係得一個海：同一日，尖鼻咀同橫瀾島嘅水位可以差成半米，退潮時間又差成兩個鐘。呢頁用香港天文台經 DATA.GOV.HK 發布嘅潮汐開放數據——14 個地點嘅逐小時天文潮預測、漲退潮時間，同每 5 分鐘更新嘅即時水位——睇下今日邊度水退得最盡、幾點去海邊最啱。</p>
-</header>
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+.controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff;max-width:100%}
+.controls input[type=range]{flex:1;min-width:160px}
+button{padding:10px 18px;border:2.5px solid var(--ink);border-radius:999px;background:var(--gold);font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+.bar-row{display:grid;grid-template-columns:150px 1fr 84px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar-track{background:#e5e7eb;border:2px solid var(--ink);border-radius:999px;height:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue)} .bar-fill.mid{background:var(--teal)} .bar-fill.low{background:#e0c341}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1.5px solid #d7dde3;padding:9px 7px;text-align:left;vertical-align:top} th{background:#e6e9fb}
+.pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-weight:800;font-size:12px;background:#fff}
+.pill.hot{background:#e0e7ff} .pill.ok{background:#fff3cd}
+.warn{background:#fff3cd;border:2.5px solid var(--ink);border-radius:14px;padding:13px 16px;line-height:1.7;font-weight:600}
+.result{background:#e6e9fb;border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;line-height:1.8;margin-top:12px}
+.quiz-q{margin:16px 0} .quiz-q p{font-weight:800}
+.quiz-q button{margin:4px 6px 4px 0;background:#fff;box-shadow:2px 2px 0 var(--ink);font-weight:700}
+.feedback{font-weight:800;margin-top:6px}
+footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+a{color:var(--blue)}
+@media(max-width:640px){.bar-row{grid-template-columns:104px 1fr 70px} th:nth-child(5),td:nth-child(5){display:none}}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#1d2440;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 <a href="archive/index.html" style="color:#ffc93c;font-weight:700">過往期數總覽</a>　·　Daily Fun Web 第 032 期 · 2026-12-17</div>
 <nav data-section-nav>
-<a href="#sec-live">即時水位</a><a href="#sec-map">潮汐地圖</a><a href="#sec-chart">逐小時曲線</a><a href="#sec-list">14 站大比拼</a><a href="#sec-dec">12 月大潮</a><a href="#sec-scenario">用得著：海邊計劃器</a><a href="#sec-quiz">小測驗</a><a href="#sec-source">數據來源</a>
+<a href="#sec-map">🗺️ 地圖</a><a href="#sec-top">🏆 排行榜</a><a href="#sec-dist">📊 分佈</a><a href="#sec-trend">📈 65 年走勢</a><a href="#sec-scenario">🧭 用得著：城市化配對器</a><a href="#sec-list">🔎 完整排名</a><a href="#sec-quiz">❓ 小測驗</a><a href="#sec-source">📌 來源</a>
 </nav>
+<header>
+<h1>🏙️ 邊個國家最城市化？</h1>
+<p>世界銀行 2025 年城市人口比率大比拼：全球 57.8% 人住喺城市，香港同另外 11 個地方係 100%——即係全民都係「城市人」。但邊度得 14.6%？中國 25 年間由 36.4% 升到 66.3%，又係咩一回事？</p>
+</header>
 <main>
-<section>
-<h2 id="sec-today">📌 今日（12 月 16 日）重點</h2>
-<p class="sub">快照：2026-12-16 約 07:00 HKT 讀取天文台預測數據。潮高係海圖基準面以上高度（米）；預測係天文潮，實際水位會受天氣影響。</p>
-<div class="stats">
-<div class="stat"><b>1.81 米</b><span>今日最大潮差<br>尖鼻咀：01:21 高潮 2.39 米 → 09:58 低潮 0.58 米</span></div>
-<div class="stat"><b>0.58 米</b><span>今日全港最低低潮<br>尖鼻咀 09:58</span></div>
-<div class="stat"><b>07:47</b><span>今日最早退到最低<br>大埔滘低潮 0.85 米</span></div>
-<div class="stat"><b>09:58</b><span>今日最遲退到最低<br>尖鼻咀，比大埔滘遲 2 小時 11 分</span></div>
-<div class="stat"><b>14 個</b><span>預測地點<br>逐小時潮高（01:00–24:00）</span></div>
+<p id="live-status" class="warn">📸 快照查核時間：2026-12-17 約 07:00 HKT（世界銀行 World Bank Open Data 指標 SP.URB.TOTL.IN.ZS，2025 年 217 個國家／地區）。頁面會即時再讀一次官方 API 更新數字；讀唔到就用快照。</p>
+<div class="cards">
+<div class="card"><div class="big">57.8%</div><div class="lbl">全球城市人口比率 2025<br>1960 年得 34.2%</div></div>
+<div class="card"><div class="big">100%</div><div class="lbl">香港城市人口比率<br>同另外 11 個地方並列第一</div></div>
+<div class="card"><div class="big">64.2%</div><div class="lbl">217 國中位數<br>平均 63.1%</div></div>
+<div class="card"><div class="big">14.6%</div><div class="lbl">最低：列支敦士登<br>歐洲富國但多數人住鄉郊</div></div>
+<div class="card"><div class="big">9.33 億</div><div class="lbl">中國城市人口<br>全球最多，佔全球城市人口約兩成</div></div>
 </div>
-<p class="note">💡 冷知識：香港係「混合潮」——一日通常有兩次高潮、兩次低潮，但兩次高潮高度唔同，今日下晝嗰次高潮（約 16:00–17:00，約 1.6–1.7 米）明顯矮過凌晨嗰次（約 2.0–2.4 米），跟住傍晚仲有一次好淺嘅低潮（約 19:00–21:00），水位只跌少少又升返。</p>
+
+<section class="panel"><h2 id="sec-map">🗺️ 全球城市化地圖</h2>
+<p>圓點愈大、顏色愈深，城市人口比率愈高。撳任何一點睇該國 2025 年比率、排名同城市人口。</p>
+<div id="map"></div></section>
+
+<section class="panel"><h2 id="sec-top">🏆 城市化排行榜</h2>
+<p><b>100% 俱樂部（12 個並列第一）：</b>巴林、百慕達、開曼群島、直布羅陀、香港、科威特、澳門、摩納哥、瑙魯、新加坡、聖馬丁（荷屬）、聖馬丁（法屬）。多數係細地方或者城市國家——成個地方就係一座城，自然全民城市化。</p>
+<div id="top-bars"></div>
+<p>另一端最「鄉郊」：列支敦士登 14.6%、巴布亞新幾內亞 15.8%、薩摩亞 17.5%、馬拉維 17.6%、尼日爾 18.4%。留意「城市」定義由各國自己定，列支敦士登同斯里蘭卡（20.5%）嘅低數字好大程度係定義問題，唔好直接同其他國家硬比。</p>
 </section>
 
-<section>
-<h2 id="sec-live">📡 而家水位幾高？（即時）</h2>
-<p class="sub" id="liveMeta">快照：2026-12-16 06:50 HKT，天文台「最新潮汐資料」（每 5 分鐘更新）。橫瀾島快照時冇讀數（----）。開頁時會即時再讀一次官方 CSV，成功就更新下面數字。</p>
-<div class="livegrid" id="liveGrid"></div>
-<p class="note" id="liveStatus">即時讀取中…</p>
+<section class="panel"><h2 id="sec-dist">📊 217 國點分佈？</h2>
+<div id="dist-bars"></div>
+<p>31 個地方 ≥90% 高度城市化；63 個仍然少過一半人住城市。各地區平均：北美 87.7% 最高，其次中東及北非 75.8%、拉丁美洲及加勒比 69.8%、歐洲及中亞 68.4%、亞太 63.0%、撒哈拉以南非洲 46.2%、南亞 40.4% 最低。</p>
 </section>
 
-<section>
-<h2 id="sec-map">🗺️ 14 個潮汐預測地點地圖</h2>
-<p class="sub">圓點大細代表今日潮差（逐小時最高減最低），顏色愈深潮差愈大。撳任何一點睇該站今日漲退潮時間。位置為約略位置，只作示意。</p>
-<div id="map"></div>
-<p class="note">西部（尖鼻咀、大澳、赤鱲角）潮差普遍大啲，東部（高流灣、大廟灣、橫瀾島）細啲——今日最大 1.80 米（尖鼻咀，逐小時計）對最小 1.14 米（高流灣）。</p>
+<section class="panel"><h2 id="sec-trend">📈 65 年走勢：人類搬入城市嘅速度</h2>
+<div id="trend"></div>
+<p>全球由 1960 年 34.2% 升到 2025 年 57.8%。中國最戲劇性：1960 年 19.7%、2000 年 36.4%、2025 年 66.3%，25 年升近 30 個百分點。香港 1960 年已經 85.2%，2000 年起 100%。印度就慢好多，2025 年得 35.7%，係大國入面最「鄉郊」嘅一個——但城市人口都有 5.22 億，全球第二。</p>
+<p>2000 年至今升得最勁：尼泊爾 +35.9 個百分點（31.1% → 67.0%，好大程度係行政區重新劃分）、赤道幾內亞 +32.8、泰國 +31.3、土耳其 +30.5、中國 +29.9。跌嘅就好少，最多美屬薩摩亞 −8.1 個百分點。</p>
 </section>
 
-<section>
-<h2 id="sec-chart">📈 逐小時潮高曲線</h2>
-<p class="sub">揀一個站（可加多一個比較），睇今日 01:00–24:00 預測水位點升點跌。虛線係而家時間（如果今日開頁）。</p>
+<section class="panel"><h2 id="sec-scenario">🧭 用得著：城市化配對器</h2>
+<p>諗緊去邊度旅行或者住一排？揀你想要幾「城市化」——鍾意熱鬧大城市就拉去 90% 以上，想避世就拉低啲——再揀城市人口規模同地區，即刻用同一份 2025 年數據幫你配對最接近嘅地方。</p>
 <div class="controls">
-<label>主站 <select id="stA"></select></label>
-<label>比較 <select id="stB"></select></label>
-<button id="liveBtn" type="button">🔄 讀取今日即時預測</button>
+<label for="sc-target"><b>目標城市化比率</b></label>
+<input type="range" id="sc-target" min="10" max="100" value="85" step="1">
+<b id="sc-target-val">85%</b>
 </div>
-<p class="note" id="chartMeta">顯示快照：2026-12-16 預測。</p>
-<div id="chartWrap"></div>
-<div id="hltBox" class="result"></div>
-</section>
-
-<section>
-<h2 id="sec-list">🏆 14 站大比拼（今日）</h2>
-<p class="sub">可搜尋站名、按地區篩選，撳欄目標題排序。潮差以逐小時預測最高減最低計。</p>
 <div class="controls">
-<input type="search" id="q" placeholder="搜尋站名／英文／代碼…" aria-label="搜尋">
-<label>地區 <select id="region"><option value="">全部</option><option>西部</option><option>中部</option><option>東部</option></select></label>
-<label>排序 <select id="sortSel"><option value="range">潮差大→細</option><option value="lo">低潮低→高</option><option value="hi">高潮高→低</option><option value="name">站名</option></select></label>
+<select id="sc-size" aria-label="城市人口規模">
+<option value="0">城市人口：不限</option><option value="1000000">至少 100 萬城市人口</option>
+<option value="10000000">至少 1,000 萬</option><option value="50000000">至少 5,000 萬</option>
+</select>
+<select id="sc-region" aria-label="地區"><option value="">全部地區</option></select>
+<button id="sc-btn" type="button">幫我配對</button>
 </div>
-<div style="overflow-x:auto"><table><thead><tr><th>地點</th><th>地區</th><th>今日潮差</th><th></th><th>逐小時最高</th><th>逐小時最低</th><th class="hideS">漲退潮時間（預測）</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div id="sc-result" class="result">拉好上面嘅掣，再撳「幫我配對」。</div>
+<p style="font-size:14px;color:#5a6076">限制：呢個比率只講「幾多人住城市」，唔代表生活成本、治安或者好唔好玩；「城市」定義各國唔同，配對結果只係用嚟縮窄選擇範圍。</p>
 </section>
 
-<section>
-<h2 id="sec-dec">🎄 12 月大潮預告：聖誕前後水位最誇張</h2>
-<p class="sub">用同一份 2026 年 12 月逐小時預測掃全個月：最高水位出現喺 12 月 24 日晚（尖鼻咀 22:00 達 3.17 米），最低就喺 12 月 26 日朝早（樂安排 06:00 跌到 −0.09 米，尖鼻咀 08:00 −0.06 米、大澳 12 月 25 日 05:00 −0.05 米）——即係聖誕前後係大潮期，潮差可以去到約 3.2 米，差唔多係今日嘅 1.8 倍。想睇露灘、影「天空之鏡」式倒影，嗰幾日朝早低潮時段最值得留意（但要留意天氣同安全）。</p>
-<div id="decBox"></div>
-</section>
-
-<section>
-<h2 id="sec-scenario">🧭 用得著：海邊計劃器</h2>
-<p class="sub">用今日同一份逐小時預測幫你揀時間：想趕海／睇露灘就搵水位夠低嘅時段；想影水面倒影、玩水上活動就搵水位夠高嘅時段。揀活動、你得閒嘅時間範圍同目標水位，計劃器會喺 14 站入面搵最啱嘅站同時間。</p>
+<section class="panel"><h2 id="sec-list">🔎 完整排名：搜尋／篩選／排序</h2>
 <div class="controls">
-<label>活動 <select id="act"><option value="low">🏖️ 睇退潮／露灘（水位愈低愈好）</option><option value="high">📸 影倒影／玩水（水位愈高愈好）</option></select></label>
-<label>由 <select id="fromH"></select></label>
-<label>至 <select id="toH"></select></label>
-<label>目標水位 <input type="range" id="target" min="0.5" max="2.4" step="0.1" value="1.0"> <b id="targetVal">1.0 米</b></label>
-<button id="planBtn" type="button">幫我揀</button>
+<input type="search" id="q" placeholder="搜尋國家（中文或英文）…" aria-label="搜尋國家">
+<select id="f-region" aria-label="地區篩選"><option value="">全部地區</option></select>
+<select id="f-level" aria-label="級別篩選">
+<option value="">全部級別</option><option value="90">≥90% 高度城市化</option><option value="50">50–90%</option><option value="0">&lt;50% 多數住鄉郊</option>
+</select>
+<select id="f-sort" aria-label="排序">
+<option value="v">按城市化比率（高→低）</option><option value="v-asc">按城市化比率（低→高）</option>
+<option value="upop">按城市人口（多→少）</option><option value="gain">按 2000 年至今升幅</option>
+</select>
 </div>
-<div class="result" id="planOut">撳「幫我揀」，即刻用今日預測計俾你。</div>
-<p class="note">⚠️ 安全提示：呢個係天文潮預測，實際水位同海況受風浪、天氣影響；去海邊／礁石前查天文台天氣警告，唔好一個人去偏僻海岸，留意回程時間——漲潮可以好快封路。</p>
+<p id="list-count"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>排名</th><th>國家／地區</th><th>2025 城市化</th><th>城市人口</th><th>2000 年</th><th>地區</th></tr></thead><tbody id="tbody"></tbody></table></div>
 </section>
 
-<section class="quiz">
-<h2 id="sec-quiz">❓ 三題小測驗</h2>
-<div><p><b>1. 今日邊度潮差最大？</b></p><div id="q1"></div><p class="fb" id="f1"></p></div>
-<div><p><b>2. 今日大埔滘同尖鼻咀，邊度先退到最低？</b></p><div id="q2"></div><p class="fb" id="f2"></p></div>
-<div><p><b>3. 12 月邊段日子係大潮期（水位最高同最低都出現）？</b></p><div id="q3"></div><p class="fb" id="f3"></p></div>
+<section class="panel"><h2 id="sec-quiz">❓ 三題小測驗</h2>
+<div class="quiz-q"><p>1. 2025 年有幾多個地方係 100% 城市化？</p>
+<button type="button" data-q="1">3 個</button><button type="button" data-q="1" data-ok="1">12 個</button><button type="button" data-q="1">31 個</button>
+<div class="feedback" id="fb1"></div></div>
+<div class="quiz-q"><p>2. 中國 2025 年城市人口比率係幾多？</p>
+<button type="button" data-q="2">36.4%</button><button type="button" data-q="2" data-ok="1">66.3%</button><button type="button" data-q="2">92.3%</button>
+<div class="feedback" id="fb2"></div></div>
+<div class="quiz-q"><p>3. 邊個大國城市化比率最低？</p>
+<button type="button" data-q="3">中國</button><button type="button" data-q="3">美國</button><button type="button" data-q="3" data-ok="1">印度（35.7%）</button>
+<div class="feedback" id="fb3"></div></div>
 </section>
 
-<section>
-<h2 id="sec-source">🔎 數據來源</h2>
-<p class="sub">平台：DATA.GOV.HK（資料一線通）；數據提供機構：香港天文台。數據集：「預測潮汐資料（每小時天文潮汐高度）」HHOT、「預測潮汐資料（天文漲潮和退潮的時間和高度）」HLT（14 個地點，2026 年 12 月，經天文台開放數據 API <code>data.weather.gov.hk/weatherAPI/opendata/opendata.php</code> 讀取）、「最新潮汐資料」CSV（7 個站，每 5 分鐘更新）。查核／快照日期：2026-12-16 約 07:00 HKT（即時水位快照 06:50 HKT）。潮高為海圖基準面以上高度；地圖位置為約略示意。頁面開載時會即時讀取最新潮汐 CSV 同所揀站嘅今日預測，讀唔到就用上面快照。</p>
+<section class="panel"><h2 id="sec-source">📌 數據來源同口徑</h2>
+<p>來源：世界銀行 World Bank Open Data，指標 <b>SP.URB.TOTL.IN.ZS</b>（城市人口佔總人口比率，原始來源聯合國人口司《世界城市化展望》）同 <b>SP.URB.TOTL</b>（城市人口總數）。2025 年 217 個國家／地區有數據；台灣未有世銀數據。查核日期：2026-12-17。</p>
+<p>口徑提醒：「城市」由各國統計部門按自己定義劃分，跨國比較要小心——例如列支敦士登 14.6%、斯里蘭卡 20.5% 主要反映定義嚴格；尼泊爾近年急升亦同行政劃分改變有關。100% 嘅地方多數係城市國家或細領地。</p>
+<p>API：<a href="https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?format=json&amp;date=2025:2025">api.worldbank.org（SP.URB.TOTL.IN.ZS）</a>，免金鑰、支援 CORS，頁面開啟時即時讀取。</p>
 </section>
 </main>
-<footer>Daily Fun Web 第 031 期 · 由 K仔 用開放數據製作 · <a href="archive/index.html">過往期數總覽</a></footer>
+<footer>Daily Fun Web 第 032 期 · 2026-12-17 · 由 K仔 用世界銀行開放數據製作。數字只作趣味比較，唔係官方統計發布。</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const SNAP={"stations": [{"code": "CCH", "name": "長洲", "en": "Cheung Chau", "region": "中部", "lat": 22.208, "lng": 114.027, "hourly": [2.12, 2.02, 1.88, 1.65, 1.38, 1.13, 0.92, 0.84, 0.86, 0.99, 1.15, 1.29, 1.41, 1.5, 1.58, 1.62, 1.62, 1.6, 1.56, 1.56, 1.63, 1.75, 1.88, 1.95], "hlt": [{"time": "00:05", "height": 2.14, "type": "高潮"}, {"time": "08:16", "height": 0.84, "type": "低潮"}, {"time": "16:17", "height": 1.62, "type": "高潮"}, {"time": "19:26", "height": 1.55, "type": "低潮"}], "hi": 2.12, "lo": 0.84, "range": 1.28, "decMax": {"v": 2.8, "day": 25, "hour": 22}, "decMin": {"v": 0.14, "day": 25, "hour": 5}}, {"code": "CLK", "name": "赤鱲角", "en": "Chek Lap Kok", "region": "西部", "lat": 22.308, "lng": 113.918, "hourly": [2.24, 2.18, 2.03, 1.81, 1.53, 1.24, 0.98, 0.8, 0.73, 0.79, 0.95, 1.15, 1.35, 1.5, 1.61, 1.66, 1.68, 1.66, 1.61, 1.57, 1.58, 1.64, 1.77, 1.91], "hlt": [{"time": "00:57", "height": 2.24, "type": "高潮"}, {"time": "09:04", "height": 0.73, "type": "低潮"}, {"time": "16:49", "height": 1.68, "type": "高潮"}, {"time": "20:26", "height": 1.57, "type": "低潮"}], "hi": 2.24, "lo": 0.73, "range": 1.51, "decMax": {"v": 2.96, "day": 25, "hour": 22}, "decMin": {"v": 0.07, "day": 25, "hour": 6}}, {"code": "CMW", "name": "芝麻灣", "en": "Chi Ma Wan", "region": "中部", "lat": 22.234, "lng": 114.0, "hourly": [2.02, 1.91, 1.75, 1.54, 1.28, 1.03, 0.85, 0.77, 0.8, 0.93, 1.1, 1.24, 1.35, 1.41, 1.46, 1.48, 1.48, 1.45, 1.43, 1.45, 1.53, 1.65, 1.79, 1.87], "hlt": [{"time": "08:10", "height": 0.77, "type": "低潮"}, {"time": "16:11", "height": 1.49, "type": "高潮"}, {"time": "19:12", "height": 1.43, "type": "低潮"}], "hi": 2.02, "lo": 0.77, "range": 1.25, "decMax": {"v": 2.68, "day": 25, "hour": 22}, "decMin": {"v": 0.1, "day": 25, "hour": 5}}, {"code": "KCT", "name": "葵涌", "en": "Kwai Chung", "region": "中部", "lat": 22.347, "lng": 114.12, "hourly": [2.15, 2.06, 1.91, 1.68, 1.4, 1.14, 0.93, 0.85, 0.88, 1.0, 1.16, 1.31, 1.44, 1.54, 1.63, 1.67, 1.65, 1.63, 1.58, 1.58, 1.64, 1.75, 1.88, 1.95], "hlt": [{"time": "00:31", "height": 2.17, "type": "高潮"}, {"time": "08:08", "height": 0.84, "type": "低潮"}, {"time": "16:00", "height": 1.67, "type": "高潮"}, {"time": "19:32", "height": 1.56, "type": "低潮"}], "hi": 2.15, "lo": 0.85, "range": 1.3, "decMax": {"v": 2.82, "day": 25, "hour": 22}, "decMin": {"v": 0.18, "day": 25, "hour": 5}}, {"code": "KLW", "name": "高流灣", "en": "Ko Lau Wan", "region": "東部", "lat": 22.43, "lng": 114.32, "hourly": [2.0, 1.98, 1.83, 1.59, 1.33, 1.1, 0.91, 0.86, 0.95, 1.09, 1.16, 1.19, 1.29, 1.46, 1.58, 1.61, 1.59, 1.56, 1.52, 1.55, 1.68, 1.85, 1.92, 1.88], "hlt": [{"time": "07:49", "height": 0.85, "type": "低潮"}, {"time": "16:00", "height": 1.61, "type": "高潮"}, {"time": "19:15", "height": 1.52, "type": "低潮"}, {"time": "23:03", "height": 1.92, "type": "高潮"}], "hi": 2.0, "lo": 0.86, "range": 1.14, "decMax": {"v": 2.68, "day": 25, "hour": 23}, "decMin": {"v": 0.21, "day": 25, "hour": 4}}, {"code": "LOP", "name": "樂安排", "en": "Lok On Pai", "region": "西部", "lat": 22.37, "lng": 113.98, "hourly": [2.07, 2.0, 1.85, 1.63, 1.34, 1.05, 0.8, 0.63, 0.59, 0.66, 0.82, 1.02, 1.21, 1.35, 1.45, 1.49, 1.49, 1.47, 1.43, 1.41, 1.44, 1.51, 1.64, 1.77], "hlt": [{"time": "00:51", "height": 2.07, "type": "高潮"}, {"time": "08:55", "height": 0.59, "type": "低潮"}, {"time": "16:25", "height": 1.5, "type": "高潮"}, {"time": "19:56", "height": 1.41, "type": "低潮"}], "hi": 2.07, "lo": 0.59, "range": 1.48, "decMax": {"v": 2.79, "day": 25, "hour": 22}, "decMin": {"v": -0.09, "day": 26, "hour": 6}}, {"code": "MWC", "name": "馬灣", "en": "Ma Wan", "region": "中部", "lat": 22.35, "lng": 114.06, "hourly": [2.15, 2.06, 1.92, 1.69, 1.4, 1.14, 0.92, 0.8, 0.8, 0.91, 1.08, 1.24, 1.39, 1.5, 1.6, 1.64, 1.63, 1.61, 1.56, 1.55, 1.6, 1.69, 1.83, 1.93], "hlt": [{"time": "00:35", "height": 2.16, "type": "高潮"}, {"time": "08:27", "height": 0.79, "type": "低潮"}, {"time": "16:00", "height": 1.64, "type": "高潮"}, {"time": "19:41", "height": 1.54, "type": "低潮"}], "hi": 2.15, "lo": 0.8, "range": 1.35, "decMax": {"v": 2.85, "day": 25, "hour": 22}, "decMin": {"v": 0.14, "day": 25, "hour": 5}}, {"code": "QUB", "name": "鰂魚涌", "en": "Quarry Bay", "region": "中部", "lat": 22.29, "lng": 114.21, "hourly": [2.11, 2.03, 1.88, 1.66, 1.39, 1.14, 0.95, 0.88, 0.91, 1.03, 1.16, 1.28, 1.4, 1.51, 1.61, 1.65, 1.64, 1.61, 1.58, 1.6, 1.68, 1.8, 1.91, 1.95], "hlt": [{"time": "08:09", "height": 0.88, "type": "低潮"}, {"time": "16:14", "height": 1.65, "type": "高潮"}, {"time": "19:16", "height": 1.58, "type": "低潮"}], "hi": 2.11, "lo": 0.88, "range": 1.23, "decMax": {"v": 2.78, "day": 25, "hour": 22}, "decMin": {"v": 0.24, "day": 25, "hour": 5}}, {"code": "SPW", "name": "石壁", "en": "Shek Pik", "region": "西部", "lat": 22.22, "lng": 113.894, "hourly": [2.17, 2.08, 1.93, 1.7, 1.42, 1.14, 0.91, 0.79, 0.8, 0.93, 1.1, 1.27, 1.4, 1.51, 1.59, 1.63, 1.64, 1.62, 1.58, 1.57, 1.61, 1.73, 1.87, 1.97], "hlt": [{"time": "00:17", "height": 2.19, "type": "高潮"}, {"time": "08:25", "height": 0.78, "type": "低潮"}, {"time": "16:41", "height": 1.64, "type": "高潮"}, {"time": "19:47", "height": 1.57, "type": "低潮"}], "hi": 2.17, "lo": 0.79, "range": 1.38, "decMax": {"v": 2.87, "day": 25, "hour": 22}, "decMin": {"v": 0.06, "day": 25, "hour": 5}}, {"code": "TAO", "name": "大澳", "en": "Tai O", "region": "西部", "lat": 22.25, "lng": 113.86, "hourly": [2.24, 2.16, 2.01, 1.78, 1.48, 1.16, 0.9, 0.74, 0.72, 0.83, 1.03, 1.23, 1.4, 1.52, 1.61, 1.66, 1.67, 1.66, 1.62, 1.58, 1.59, 1.68, 1.82, 1.96], "hlt": [{"time": "00:42", "height": 2.24, "type": "高潮"}, {"time": "08:37", "height": 0.71, "type": "低潮"}, {"time": "16:51", "height": 1.67, "type": "高潮"}, {"time": "20:21", "height": 1.58, "type": "低潮"}], "hi": 2.24, "lo": 0.72, "range": 1.52, "decMax": {"v": 2.96, "day": 25, "hour": 22}, "decMin": {"v": -0.05, "day": 25, "hour": 5}}, {"code": "TBT", "name": "尖鼻咀", "en": "Tsim Bei Tsui", "region": "西部", "lat": 22.47, "lng": 113.93, "hourly": [2.38, 2.35, 2.17, 1.92, 1.64, 1.35, 1.06, 0.83, 0.66, 0.58, 0.69, 0.95, 1.25, 1.49, 1.64, 1.72, 1.74, 1.72, 1.65, 1.57, 1.51, 1.51, 1.63, 1.85], "hlt": [{"time": "01:21", "height": 2.39, "type": "高潮"}, {"time": "09:58", "height": 0.58, "type": "低潮"}, {"time": "17:06", "height": 1.74, "type": "高潮"}, {"time": "21:30", "height": 1.5, "type": "低潮"}], "hi": 2.38, "lo": 0.58, "range": 1.8, "decMax": {"v": 3.17, "day": 24, "hour": 22}, "decMin": {"v": -0.06, "day": 26, "hour": 8}}, {"code": "TMW", "name": "大廟灣", "en": "Tai Miu Wan", "region": "東部", "lat": 22.27, "lng": 114.28, "hourly": [2.05, 1.98, 1.84, 1.61, 1.36, 1.12, 0.94, 0.88, 0.93, 1.04, 1.16, 1.26, 1.37, 1.48, 1.57, 1.62, 1.61, 1.58, 1.55, 1.58, 1.67, 1.8, 1.89, 1.92], "hlt": [{"time": "08:02", "height": 0.88, "type": "低潮"}, {"time": "16:20", "height": 1.62, "type": "高潮"}, {"time": "19:06", "height": 1.55, "type": "低潮"}], "hi": 2.05, "lo": 0.88, "range": 1.17, "decMax": {"v": 2.71, "day": 25, "hour": 22}, "decMin": {"v": 0.25, "day": 25, "hour": 4}}, {"code": "TPK", "name": "大埔滘", "en": "Tai Po Kau", "region": "東部", "lat": 22.44, "lng": 114.18, "hourly": [2.05, 2.04, 1.89, 1.63, 1.38, 1.12, 0.92, 0.86, 1.0, 1.15, 1.24, 1.24, 1.35, 1.54, 1.67, 1.7, 1.68, 1.63, 1.56, 1.56, 1.71, 1.89, 1.98, 1.93], "hlt": [{"time": "07:47", "height": 0.85, "type": "低潮"}, {"time": "15:42", "height": 1.7, "type": "高潮"}, {"time": "19:35", "height": 1.54, "type": "低潮"}, {"time": "23:08", "height": 1.98, "type": "高潮"}], "hi": 2.05, "lo": 0.86, "range": 1.19, "decMax": {"v": 2.82, "day": 25, "hour": 23}, "decMin": {"v": 0.18, "day": 25, "hour": 4}}, {"code": "WAG", "name": "橫瀾島", "en": "Waglan Island", "region": "東部", "lat": 22.18, "lng": 114.3, "hourly": [2.13, 2.06, 1.94, 1.72, 1.44, 1.19, 0.99, 0.92, 0.97, 1.1, 1.24, 1.35, 1.44, 1.55, 1.66, 1.71, 1.7, 1.68, 1.64, 1.66, 1.76, 1.88, 1.98, 2.02], "hlt": [{"time": "08:02", "height": 0.92, "type": "低潮"}, {"time": "16:17", "height": 1.71, "type": "高潮"}, {"time": "19:17", "height": 1.64, "type": "低潮"}, {"time": "23:59", "height": 2.02, "type": "高潮"}], "hi": 2.13, "lo": 0.92, "range": 1.21, "decMax": {"v": 2.79, "day": 25, "hour": 22}, "decMin": {"v": 0.37, "day": 25, "hour": 5}}], "live": [{"name": "鰂魚涌", "code": "QUB", "v": 1.22}, {"name": "石壁", "code": "SPW", "v": 1.08}, {"name": "尖鼻咀", "code": "TBT", "v": 1.28}, {"name": "大廟灣", "code": "TMW", "v": 1.18}, {"name": "大埔滘", "code": "TPK", "v": 1.25}, {"name": "大澳", "code": "TAO", "v": 1.11}, {"name": "橫瀾島", "code": "WAG", "v": null}]};
-const S=SNAP.stations, byCode={}; S.forEach(s=>byCode[s.code]=s);
-const fmt=(v,d=2)=>v==null?"—":v.toFixed(d);
-/* live */
-function renderLive(rows,meta){
- document.getElementById('liveGrid').innerHTML=rows.map(r=>`<div class="livecard">${r.name}<b>${r.v==null?'冇讀數':fmt(r.v)+' 米'}</b><small>${r.code||''}</small></div>`).join('');
- if(meta)document.getElementById('liveMeta').textContent=meta;
+const SNAPSHOT=[{"c3":"BHR","zh":"巴林","en":"Bahrain","v":100,"v2015":100,"v2000":87.8,"upop":1603260,"lat":26.1921,"lon":50.5354,"r":"中東及北非","rank":1},{"c3":"BMU","zh":"百慕達","en":"Bermuda","v":100,"v2015":100,"v2000":100,"upop":64555,"lat":32.3293,"lon":-64.706,"r":"北美","rank":1},{"c3":"CYM","zh":"開曼群島","en":"Cayman Islands","v":100,"v2015":100,"v2000":100,"upop":75844,"lat":19.3022,"lon":-81.3857,"r":"拉丁美洲及加勒比","rank":1},{"c3":"GIB","zh":"直布羅陀","en":"Gibraltar","v":100,"v2015":100,"v2000":100,"upop":40126,"lat":null,"lon":null,"r":"歐洲及中亞","rank":1},{"c3":"HKG","zh":"香港","en":"Hong Kong SAR, China","v":100,"v2015":100,"v2000":100,"upop":7498900,"lat":22.3964,"lon":114.109,"r":"亞太","rank":1},{"c3":"KWT","zh":"科威特","en":"Kuwait","v":100,"v2015":100,"v2000":99,"upop":4865298,"lat":29.3721,"lon":47.9824,"r":"中東及北非","rank":1},{"c3":"MAC","zh":"澳門","en":"Macao SAR, China","v":100,"v2015":100,"v2000":100.0,"upop":685900,"lat":22.1667,"lon":113.55,"r":"亞太","rank":1},{"c3":"MCO","zh":"摩納哥","en":"Monaco","v":100,"v2015":100,"v2000":100,"upop":38341,"lat":43.7325,"lon":7.41891,"r":"歐洲及中亞","rank":1},{"c3":"NRU","zh":"瑙魯","en":"Naoero","v":100,"v2015":100,"v2000":100,"upop":12025,"lat":-0.5477,"lon":166.920867,"r":"亞太","rank":1},{"c3":"SGP","zh":"新加坡","en":"Singapore","v":100,"v2015":100,"v2000":100,"upop":6111175,"lat":1.28941,"lon":103.85,"r":"亞太","rank":1},{"c3":"SXM","zh":"聖馬丁（荷屬）","en":"Sint Maarten (Dutch part)","v":100,"v2015":100,"v2000":100,"upop":43923,"lat":null,"lon":null,"r":"拉丁美洲及加勒比","rank":1},{"c3":"MAF","zh":"聖馬丁（法屬）","en":"St. Martin (French part)","v":100,"v2015":100,"v2000":100,"upop":24941,"lat":null,"lon":null,"r":"拉丁美洲及加勒比","rank":1},{"c3":"QAT","zh":"卡塔爾","en":"Qatar","v":99.4,"v2015":98.9,"v2000":96.3,"upop":2854992,"lat":25.2948,"lon":51.5082,"r":"中東及北非","rank":13},{"c3":"SMR","zh":"San Marino","en":"San Marino","v":97.2,"v2015":97.1,"v2000":93.8,"upop":33150,"lat":43.9322,"lon":12.4486,"r":"歐洲及中亞","rank":14},{"c3":"NLD","zh":"荷蘭","en":"Netherlands","v":95.9,"v2015":90.3,"v2000":78.5,"upop":17352526,"lat":52.3738,"lon":4.89095,"r":"歐洲及中亞","rank":15},{"c3":"MLT","zh":"馬耳他","en":"Malta","v":95.7,"v2015":94.4,"v2000":93.3,"upop":556145,"lat":35.9042,"lon":14.5189,"r":"中東及北非","rank":16},{"c3":"URY","zh":"烏拉圭","en":"Uruguay","v":95.7,"v2015":95.1,"v2000":91.3,"upop":3237580,"lat":-34.8941,"lon":-56.0675,"r":"拉丁美洲及加勒比","rank":16},{"c3":"VIR","zh":"美屬維爾京群島","en":"Virgin Islands (U.S.)","v":95.4,"v2015":94.9,"v2000":92.6,"upop":99006,"lat":18.3358,"lon":-64.8963,"r":"拉丁美洲及加勒比","rank":18},{"c3":"LUX","zh":"盧森堡","en":"Luxembourg","v":94.9,"v2015":91.0,"v2000":84.4,"upop":651348,"lat":49.61,"lon":6.1296,"r":"歐洲及中亞","rank":19},{"c3":"TCA","zh":"特克斯和凱科斯群島","en":"Turks and Caicos Islands","v":94.4,"v2015":91.9,"v2000":84.6,"upop":44229,"lat":21.4602778,"lon":-71.141389,"r":"拉丁美洲及加勒比","rank":20},{"c3":"PRI","zh":"波多黎各","en":"Puerto Rico (US)","v":94.3,"v2015":93.8,"v2000":94.4,"upop":3004589,"lat":18.23,"lon":-66.0,"r":"拉丁美洲及加勒比","rank":21},{"c3":"GUM","zh":"關島","en":"Guam","v":94.2,"v2015":94.1,"v2000":93.1,"upop":159230,"lat":13.4443,"lon":144.794,"r":"亞太","rank":22},{"c3":"ISL","zh":"冰島","en":"Iceland","v":94.2,"v2015":93.7,"v2000":92.0,"upop":369225,"lat":64.1353,"lon":-21.8952,"r":"歐洲及中亞","rank":22},{"c3":"JOR","zh":"約旦","en":"Jordan","v":93.2,"v2015":89.9,"v2000":78.3,"upop":10738258,"lat":31.9497,"lon":35.9263,"r":"中東及北非","rank":24},{"c3":"ARG","zh":"阿根廷","en":"Argentina","v":92.4,"v2015":91.5,"v2000":89.2,"upop":42344629,"lat":-34.6118,"lon":-58.4173,"r":"拉丁美洲及加勒比","rank":25},{"c3":"JPN","zh":"日本","en":"Japan","v":92.3,"v2015":91.4,"v2000":78.6,"upop":113867674,"lat":35.67,"lon":139.77,"r":"亞太","rank":26},{"c3":"MNP","zh":"北馬里亞納群島","en":"Northern Mariana Islands","v":92.2,"v2015":91.3,"v2000":90.2,"upop":40135,"lat":15.1935,"lon":145.765,"r":"亞太","rank":27},{"c3":"GAB","zh":"加蓬","en":"Gabon","v":92.1,"v2015":88.1,"v2000":79.6,"upop":2387953,"lat":0.38832,"lon":9.45162,"r":"撒哈拉以南非洲","rank":28},{"c3":"ISR","zh":"以色列","en":"Israel","v":91.6,"v2015":91.7,"v2000":91.3,"upop":9270289,"lat":31.7717,"lon":35.2035,"r":"中東及北非","rank":29},{"c3":"CUW","zh":"庫拉索","en":"Curacao","v":91.5,"v2015":91.3,"v2000":90.9,"upop":143667,"lat":null,"lon":null,"r":"拉丁美洲及加勒比","rank":30},{"c3":"LBN","zh":"黎巴嫩","en":"Lebanon","v":91.0,"v2015":88.6,"v2000":86,"upop":5320647,"lat":33.8872,"lon":35.5134,"r":"中東及北非","rank":31},{"c3":"TUR","zh":"土耳其","en":"Turkiye","v":89.5,"v2015":87.2,"v2000":59.0,"upop":76856206,"lat":39.7153,"lon":32.3606,"r":"歐洲及中亞","rank":32},{"c3":"VEN","zh":"委內瑞拉","en":"Venezuela, RB","v":89.3,"v2015":89.0,"v2000":88.2,"upop":25471837,"lat":9.08165,"lon":-69.8371,"r":"拉丁美洲及加勒比","rank":33},{"c3":"CHL","zh":"智利","en":"Chile","v":89.2,"v2015":87.5,"v2000":86.3,"upop":17710538,"lat":-33.475,"lon":-70.6475,"r":"拉丁美洲及加勒比","rank":34},{"c3":"SWE","zh":"瑞典","en":"Sweden","v":89.1,"v2015":86.6,"v2000":84.0,"upop":9439243,"lat":59.3327,"lon":18.0645,"r":"歐洲及中亞","rank":35},{"c3":"AND","zh":"安道爾","en":"Andorra","v":88.9,"v2015":88.5,"v2000":92.3,"upop":73743,"lat":42.5075,"lon":1.5218,"r":"歐洲及中亞","rank":36},{"c3":"DNK","zh":"丹麥","en":"Denmark","v":88.8,"v2015":87.7,"v2000":85.1,"upop":5338897,"lat":55.6763,"lon":12.5681,"r":"歐洲及中亞","rank":37},{"c3":"GRL","zh":"格陵蘭","en":"Greenland","v":88.6,"v2015":86.0,"v2000":81.5,"upop":50337,"lat":64.1836,"lon":-51.7214,"r":"歐洲及中亞","rank":38},{"c3":"BRA","zh":"巴西","en":"Brazil","v":88.2,"v2015":85.7,"v2000":81.1,"upop":187652232,"lat":-15.7801,"lon":-47.9292,"r":"拉丁美洲及加勒比","rank":39},{"c3":"LBY","zh":"利比亞","en":"Libya","v":87.9,"v2015":87.8,"v2000":87.0,"upop":6556908,"lat":32.8578,"lon":13.1072,"r":"中東及北非","rank":40},{"c3":"AUS","zh":"澳洲","en":"Australia","v":87.7,"v2015":86.9,"v2000":85.1,"upop":24220190,"lat":-35.282,"lon":149.129,"r":"亞太","rank":41},{"c3":"BEL","zh":"比利時","en":"Belgium","v":87.7,"v2015":86.2,"v2000":82.0,"upop":10450051,"lat":50.8371,"lon":4.36761,"r":"歐洲及中亞","rank":41},{"c3":"PSE","zh":"巴勒斯坦","en":"West Bank and Gaza","v":87.4,"v2015":85.2,"v2000":72.1,"upop":4730503,"lat":null,"lon":null,"r":"中東及北非","rank":43},{"c3":"ARE","zh":"阿聯酋","en":"United Arab Emirates","v":86.0,"v2015":84.3,"v2000":79.3,"upop":9896906,"lat":24.4764,"lon":54.3705,"r":"中東及北非","rank":44},{"c3":"CHE","zh":"瑞士","en":"Switzerland","v":85.7,"v2015":75.6,"v2000":73.3,"upop":7790597,"lat":46.948,"lon":7.44821,"r":"歐洲及中亞","rank":45},{"c3":"PER","zh":"秘魯","en":"Peru","v":85.6,"v2015":80.7,"v2000":72.8,"upop":29596363,"lat":-12.0931,"lon":-77.0465,"r":"拉丁美洲及加勒比","rank":46},{"c3":"SAU","zh":"沙特阿拉伯","en":"Saudi Arabia","v":84.6,"v2015":83.0,"v2000":80.0,"upop":31284180,"lat":24.6748,"lon":46.6977,"r":"中東及北非","rank":47},{"c3":"NZL","zh":"新西蘭","en":"New Zealand","v":84.0,"v2015":85.2,"v2000":85.7,"upop":4472634,"lat":-41.2865,"lon":174.776,"r":"亞太","rank":48},{"c3":"NOR","zh":"挪威","en":"Norway","v":83.6,"v2015":81.2,"v2000":76.1,"upop":4689037,"lat":59.9138,"lon":10.7387,"r":"歐洲及中亞","rank":49},{"c3":"GBR","zh":"英國","en":"United Kingdom","v":83.3,"v2015":81.8,"v2000":79.8,"upop":57911574,"lat":51.5002,"lon":-0.126236,"r":"歐洲及中亞","rank":50},{"c3":"CAN","zh":"加拿大","en":"Canada","v":82.9,"v2015":81.2,"v2000":78.6,"upop":34519100,"lat":45.4215,"lon":-75.6919,"r":"北美","rank":51},{"c3":"DEU","zh":"德國","en":"Germany","v":82.1,"v2015":80.7,"v2000":80.1,"upop":68603592,"lat":52.5235,"lon":13.4115,"r":"歐洲及中亞","rank":52},{"c3":"BHS","zh":"巴哈馬","en":"Bahamas, The","v":81.3,"v2015":82.3,"v2000":81.0,"upop":327790,"lat":25.0661,"lon":-77.339,"r":"拉丁美洲及加勒比","rank":53},{"c3":"KOR","zh":"南韓","en":"Korea, Rep.","v":81.2,"v2015":81.6,"v2000":79.6,"upop":41954442,"lat":37.5323,"lon":126.957,"r":"亞太","rank":54},{"c3":"ASM","zh":"美屬薩摩亞","en":"American Samoa","v":80.5,"v2015":84.7,"v2000":88.6,"upop":37059,"lat":-14.2846,"lon":-170.691,"r":"亞太","rank":55},{"c3":"ESP","zh":"西班牙","en":"Spain","v":80.5,"v2015":79.2,"v2000":76.2,"upop":39741521,"lat":40.4167,"lon":-3.70327,"r":"歐洲及中亞","rank":55},{"c3":"USA","zh":"美國","en":"United States","v":80.2,"v2015":80.6,"v2000":79.1,"upop":274084705,"lat":38.8895,"lon":-77.032,"r":"北美","rank":57},{"c3":"MEX","zh":"墨西哥","en":"Mexico","v":80.0,"v2015":77.2,"v2000":74.9,"upop":105611477,"lat":19.427,"lon":-99.1276,"r":"拉丁美洲及加勒比","rank":58},{"c3":"CRI","zh":"哥斯達黎加","en":"Costa Rica","v":79.7,"v2015":75.0,"v2000":59.0,"upop":4108283,"lat":9.63701,"lon":-84.0089,"r":"拉丁美洲及加勒比","rank":59},{"c3":"BLR","zh":"白俄羅斯","en":"Belarus","v":79.5,"v2015":76.6,"v2000":69.9,"upop":7220246,"lat":53.9678,"lon":27.5766,"r":"歐洲及中亞","rank":60},{"c3":"OMN","zh":"阿曼","en":"Oman","v":79.5,"v2015":77.3,"v2000":71.5,"upop":4367078,"lat":23.6105,"lon":58.5874,"r":"中東及北非","rank":60},{"c3":"PLW","zh":"帕勞","en":"Palau","v":79.3,"v2015":80.4,"v2000":69.6,"upop":14004,"lat":7.34194,"lon":134.479,"r":"亞太","rank":62},{"c3":"GRC","zh":"希臘","en":"Greece","v":79.2,"v2015":77.5,"v2000":72.7,"upop":8215165,"lat":37.9792,"lon":23.7166,"r":"歐洲及中亞","rank":63},{"c3":"MHL","zh":"馬紹爾群島","en":"Marshall Islands","v":79.1,"v2015":75.5,"v2000":68.3,"upop":28701,"lat":7.11046,"lon":171.135,"r":"亞太","rank":64},{"c3":"COL","zh":"哥倫比亞","en":"Colombia","v":78.8,"v2015":77.2,"v2000":74.3,"upop":42090207,"lat":4.60987,"lon":-74.082,"r":"拉丁美洲及加勒比","rank":65},{"c3":"FRA","zh":"法國","en":"France","v":78.8,"v2015":77.8,"v2000":76.5,"upop":54401019,"lat":48.8566,"lon":2.35097,"r":"歐洲及中亞","rank":65},{"c3":"CPV","zh":"佛得角","en":"Cabo Verde","v":77.6,"v2015":66.9,"v2000":53.9,"upop":409364,"lat":14.9218,"lon":-23.5087,"r":"撒哈拉以南非洲","rank":67},{"c3":"IRN","zh":"伊朗","en":"Iran, Islamic Rep.","v":77.4,"v2015":73.4,"v2000":64.5,"upop":71509246,"lat":35.6878,"lon":51.4447,"r":"中東及北非","rank":68},{"c3":"MYS","zh":"馬來西亞","en":"Malaysia","v":77.4,"v2015":73.4,"v2000":62.0,"upop":27845005,"lat":3.12433,"lon":101.684,"r":"亞太","rank":68},{"c3":"CUB","zh":"古巴","en":"Cuba","v":77.2,"v2015":76.9,"v2000":75.6,"upop":8446482,"lat":23.1333,"lon":-82.3667,"r":"拉丁美洲及加勒比","rank":70},{"c3":"DZA","zh":"阿爾及利亞","en":"Algeria","v":75.8,"v2015":70.1,"v2000":59.9,"upop":35964854,"lat":36.7397,"lon":3.05097,"r":"中東及北非","rank":71},{"c3":"SLV","zh":"薩爾瓦多","en":"El Salvador","v":75.5,"v2015":69.7,"v2000":56.6,"upop":4807464,"lat":13.7034,"lon":-89.2073,"r":"拉丁美洲及加勒比","rank":72},{"c3":"RUS","zh":"俄羅斯","en":"Russian Federation","v":75.3,"v2015":74.3,"v2000":73.2,"upop":107994732,"lat":55.7558,"lon":37.6176,"r":"歐洲及中亞","rank":73},{"c3":"BRN","zh":"汶萊","en":"Brunei Darussalam","v":75.0,"v2015":74.9,"v2000":71.2,"upop":349799,"lat":4.94199,"lon":114.946,"r":"亞太","rank":74},{"c3":"FIN","zh":"芬蘭","en":"Finland","v":74.5,"v2015":71.3,"v2000":67.1,"upop":4206496,"lat":60.1608,"lon":24.9525,"r":"歐洲及中亞","rank":75},{"c3":"BGR","zh":"保加利亞","en":"Bulgaria","v":74.2,"v2015":73.1,"v2000":68.3,"upop":4769518,"lat":42.7105,"lon":23.3238,"r":"歐洲及中亞","rank":76},{"c3":"DMA","zh":"多米尼克","en":"Dominica","v":74.0,"v2015":69.9,"v2000":65.2,"upop":48735,"lat":15.2976,"lon":-61.39,"r":"拉丁美洲及加勒比","rank":77},{"c3":"DJI","zh":"吉布提","en":"Djibouti","v":73.0,"v2015":71.0,"v2000":73.3,"upop":864090,"lat":11.5806,"lon":43.1425,"r":"中東及北非","rank":78},{"c3":"CZE","zh":"捷克","en":"Czechia","v":72.9,"v2015":73.0,"v2000":74.0,"upop":7952656,"lat":50.0878,"lon":14.4205,"r":"歐洲及中亞","rank":79},{"c3":"DOM","zh":"多米尼加共和國","en":"Dominican Republic","v":72.5,"v2015":74.1,"v2000":61.3,"upop":8354392,"lat":18.479,"lon":-69.8908,"r":"拉丁美洲及加勒比","rank":80},{"c3":"SYR","zh":"敘利亞","en":"Syrian Arab Republic","v":72.1,"v2015":75.8,"v2000":51.9,"upop":18548441,"lat":33.5146,"lon":36.3119,"r":"中東及北非","rank":81},{"c3":"BOL","zh":"玻利維亞","en":"Bolivia","v":71.6,"v2015":68.4,"v2000":61.9,"upop":9003957,"lat":-13.9908,"lon":-66.1936,"r":"拉丁美洲及加勒比","rank":82},{"c3":"GNQ","zh":"赤道幾內亞","en":"Equatorial Guinea","v":71.6,"v2015":69.0,"v2000":38.8,"upop":1387453,"lat":3.7523,"lon":8.7741,"r":"撒哈拉以南非洲","rank":82},{"c3":"AGO","zh":"安哥拉","en":"Angola","v":71.5,"v2015":63.5,"v2000":50.5,"upop":27898633,"lat":-8.81155,"lon":13.242,"r":"撒哈拉以南非洲","rank":84},{"c3":"MNG","zh":"蒙古","en":"Mongolia","v":71.1,"v2015":68.0,"v2000":56.7,"upop":2541896,"lat":47.9129,"lon":106.937,"r":"亞太","rank":85},{"c3":"EST","zh":"愛沙尼亞","en":"Estonia","v":70.7,"v2015":68.5,"v2000":67.4,"upop":965601,"lat":59.4392,"lon":24.7586,"r":"歐洲及中亞","rank":86},{"c3":"HUN","zh":"匈牙利","en":"Hungary","v":70.7,"v2015":70.5,"v2000":64.3,"upop":6725772,"lat":47.4984,"lon":19.0408,"r":"歐洲及中亞","rank":86},{"c3":"TUN","zh":"突尼斯","en":"Tunisia","v":70.7,"v2015":67.9,"v2000":63.6,"upop":8730803,"lat":36.7899,"lon":10.21,"r":"中東及北非","rank":86},{"c3":"PRY","zh":"巴拉圭","en":"Paraguay","v":70.4,"v2015":61.3,"v2000":57.5,"upop":4936489,"lat":-25.3005,"lon":-57.6362,"r":"拉丁美洲及加勒比","rank":89},{"c3":"IRQ","zh":"伊拉克","en":"Iraq","v":69.9,"v2015":69.9,"v2000":67.6,"upop":32886176,"lat":33.3302,"lon":44.394,"r":"中東及北非","rank":90},{"c3":"AUT","zh":"奧地利","en":"Austria","v":69.7,"v2015":67.6,"v2000":66.8,"upop":6418391,"lat":48.2201,"lon":16.3798,"r":"歐洲及中亞","rank":91},{"c3":"ITA","zh":"意大利","en":"Italy","v":69.7,"v2015":69.6,"v2000":67.2,"upop":41072092,"lat":41.8955,"lon":12.4823,"r":"歐洲及中亞","rank":91},{"c3":"UKR","zh":"烏克蘭","en":"Ukraine","v":69.6,"v2015":69.2,"v2000":67.4,"upop":27128585,"lat":50.4536,"lon":30.5038,"r":"歐洲及中亞","rank":93},{"c3":"STP","zh":"聖多美和普林西比","en":"Sao Tome and Principe","v":69.2,"v2015":67.4,"v2000":53.0,"upop":166189,"lat":0.20618,"lon":6.6071,"r":"撒哈拉以南非洲","rank":94},{"c3":"LTU","zh":"立陶宛","en":"Lithuania","v":69.1,"v2015":67.2,"v2000":67.0,"upop":1995857,"lat":54.6896,"lon":25.2799,"r":"歐洲及中亞","rank":95},{"c3":"LVA","zh":"拉脫維亞","en":"Latvia","v":68.6,"v2015":67.9,"v2000":68.1,"upop":1271646,"lat":56.9465,"lon":24.1048,"r":"歐洲及中亞","rank":96},{"c3":"NCL","zh":"新喀里多尼亞","en":"New Caledonia","v":68.2,"v2015":66.8,"v2000":61.6,"upop":201334,"lat":-22.2677,"lon":166.464,"r":"亞太","rank":97},{"c3":"BWA","zh":"博茨瓦納","en":"Botswana","v":68.0,"v2015":65.4,"v2000":53.2,"upop":1741115,"lat":-24.6544,"lon":25.9201,"r":"撒哈拉以南非洲","rank":98},{"c3":"NPL","zh":"尼泊爾","en":"Nepal","v":67.0,"v2015":65.0,"v2000":31.1,"upop":19843969,"lat":27.6939,"lon":85.3157,"r":"南亞","rank":99},{"c3":"CYP","zh":"塞浦路斯","en":"Cyprus","v":66.7,"v2015":67.0,"v2000":68.8,"upop":914225,"lat":35.1676,"lon":33.3736,"r":"歐洲及中亞","rank":100},{"c3":"CHN","zh":"中國","en":"China","v":66.3,"v2015":57.3,"v2000":36.4,"upop":933170560,"lat":40.0495,"lon":116.286,"r":"亞太","rank":101},{"c3":"PAN","zh":"巴拿馬","en":"Panama","v":66.2,"v2015":65.5,"v2000":62.2,"upop":3023846,"lat":8.99427,"lon":-79.5188,"r":"拉丁美洲及加勒比","rank":102},{"c3":"ARM","zh":"亞美尼亞","en":"Armenia","v":65.9,"v2015":64.5,"v2000":65.0,"upop":2034955,"lat":40.1596,"lon":44.509,"r":"歐洲及中亞","rank":103},{"c3":"SUR","zh":"蘇里南","en":"Suriname","v":65.8,"v2015":66.2,"v2000":66.7,"upop":420949,"lat":5.8232,"lon":-55.1679,"r":"拉丁美洲及加勒比","rank":104},{"c3":"MNE","zh":"黑山","en":"Montenegro","v":65.6,"v2015":64.8,"v2000":59.1,"upop":408816,"lat":42.4602,"lon":19.2595,"r":"歐洲及中亞","rank":105},{"c3":"TUV","zh":"圖瓦盧","en":"Tuvalu","v":65.4,"v2015":58.9,"v2000":45.5,"upop":6212,"lat":-8.6314877,"lon":179.089567,"r":"亞太","rank":106},{"c3":"GMB","zh":"岡比亞","en":"Gambia, The","v":65.0,"v2015":59.2,"v2000":47.0,"upop":1834036,"lat":13.4495,"lon":-16.5885,"r":"撒哈拉以南非洲","rank":107},{"c3":"IRL","zh":"愛爾蘭","en":"Ireland","v":64.6,"v2015":62.6,"v2000":59.1,"upop":3536443,"lat":53.3441,"lon":-6.26749,"r":"歐洲及中亞","rank":108},{"c3":"PRK","zh":"北韓","en":"Korea, Dem. People's Rep.","v":64.2,"v2015":61.3,"v2000":59.4,"upop":17055891,"lat":39.0319,"lon":125.754,"r":"亞太","rank":109},{"c3":"COG","zh":"剛果共和國","en":"Congo, Rep.","v":64.1,"v2015":63.1,"v2000":58.9,"upop":4158058,"lat":-4.2767,"lon":15.2662,"r":"撒哈拉以南非洲","rank":110},{"c3":"NGA","zh":"尼日利亞","en":"Nigeria","v":63.8,"v2015":55.7,"v2000":43.3,"upop":151484336,"lat":9.05804,"lon":7.48906,"r":"撒哈拉以南非洲","rank":111},{"c3":"ZAF","zh":"南非","en":"South Africa","v":63.8,"v2015":63.2,"v2000":56.3,"upop":41318761,"lat":-25.746,"lon":28.1871,"r":"撒哈拉以南非洲","rank":111},{"c3":"ECU","zh":"厄瓜多爾","en":"Ecuador","v":63.4,"v2015":63.0,"v2000":60.7,"upop":11594298,"lat":-0.229498,"lon":-78.5243,"r":"拉丁美洲及加勒比","rank":113},{"c3":"KIR","zh":"基里巴斯","en":"Kiribati","v":63.4,"v2015":51.0,"v2000":43.3,"upop":86513,"lat":1.32905,"lon":172.979,"r":"亞太","rank":113},{"c3":"MAR","zh":"摩洛哥","en":"Morocco","v":63.1,"v2015":60.6,"v2000":53.6,"upop":24260523,"lat":33.9905,"lon":-6.8704,"r":"中東及北非","rank":115},{"c3":"MKD","zh":"北馬其頓","en":"North Macedonia","v":62.9,"v2015":59.1,"v2000":58.5,"upop":1144936,"lat":42.0024,"lon":21.4361,"r":"歐洲及中亞","rank":116},{"c3":"THA","zh":"泰國","en":"Thailand","v":62.8,"v2015":47.0,"v2000":31.5,"upop":44976800,"lat":13.7308,"lon":100.521,"r":"亞太","rank":117},{"c3":"SRB","zh":"塞爾維亞","en":"Serbia","v":62.6,"v2015":60.1,"v2000":55.6,"upop":4102726,"lat":44.8024,"lon":20.4656,"r":"歐洲及中亞","rank":118},{"c3":"KAZ","zh":"哈薩克斯坦","en":"Kazakhstan","v":62.4,"v2015":56.1,"v2000":56.0,"upop":13003492,"lat":51.1879,"lon":71.4382,"r":"歐洲及中亞","rank":119},{"c3":"PYF","zh":"法屬波利尼西亞","en":"French Polynesia","v":61.8,"v2015":61.7,"v2000":56.0,"upop":174446,"lat":-17.535,"lon":-149.57,"r":"亞太","rank":120},{"c3":"ABW","zh":"阿魯巴","en":"Aruba","v":61.7,"v2015":63.2,"v2000":65.4,"upop":67642,"lat":12.5167,"lon":-70.0167,"r":"拉丁美洲及加勒比","rank":121},{"c3":"MRT","zh":"毛里塔尼亞","en":"Mauritania","v":61.5,"v2015":51.7,"v2000":38.1,"upop":3268171,"lat":18.2367,"lon":-15.9824,"r":"撒哈拉以南非洲","rank":122},{"c3":"PRT","zh":"葡萄牙","en":"Portugal","v":61.5,"v2015":61.1,"v2000":54.4,"upop":7013927,"lat":38.7072,"lon":-9.13552,"r":"歐洲及中亞","rank":122},{"c3":"GEO","zh":"格魯吉亞","en":"Georgia","v":61.2,"v2015":57.4,"v2000":52.5,"upop":2407828,"lat":41.71,"lon":44.793,"r":"歐洲及中亞","rank":124},{"c3":"POL","zh":"波蘭","en":"Poland","v":60.1,"v2015":60.3,"v2000":61.7,"upop":21880152,"lat":52.26,"lon":21.02,"r":"歐洲及中亞","rank":125},{"c3":"BRB","zh":"巴巴多斯","en":"Barbados","v":59.7,"v2015":59.2,"v2000":62.5,"upop":168725,"lat":13.0935,"lon":-59.6105,"r":"拉丁美洲及加勒比","rank":126},{"c3":"FJI","zh":"斐濟","en":"Fiji","v":59.5,"v2015":54.6,"v2000":48.1,"upop":555641,"lat":-18.1149,"lon":178.399,"r":"亞太","rank":127},{"c3":"IDN","zh":"印尼","en":"Indonesia","v":59.4,"v2015":53.2,"v2000":42.0,"upop":169698146,"lat":-6.19752,"lon":106.83,"r":"亞太","rank":128},{"c3":"JAM","zh":"牙買加","en":"Jamaica","v":59.4,"v2015":55.2,"v2000":51.7,"upop":1685945,"lat":17.9927,"lon":-76.792,"r":"拉丁美洲及加勒比","rank":128},{"c3":"NIC","zh":"尼加拉瓜","en":"Nicaragua","v":59.4,"v2015":57.8,"v2000":55.2,"upop":4165511,"lat":12.1475,"lon":-86.2734,"r":"拉丁美洲及加勒比","rank":128},{"c3":"HND","zh":"洪都拉斯","en":"Honduras","v":59.3,"v2015":54.4,"v2000":45.3,"upop":6521154,"lat":15.1333,"lon":-87.4667,"r":"拉丁美洲及加勒比","rank":131},{"c3":"ALB","zh":"阿爾巴尼亞","en":"Albania","v":58.9,"v2015":55.2,"v2000":41.6,"upop":1383257,"lat":41.3317,"lon":19.8172,"r":"歐洲及中亞","rank":132},{"c3":"GHA","zh":"加納","en":"Ghana","v":58.9,"v2015":53.6,"v2000":43.9,"upop":20661512,"lat":5.57045,"lon":-0.20795,"r":"撒哈拉以南非洲","rank":132},{"c3":"AZE","zh":"阿塞拜疆","en":"Azerbaijan","v":58.6,"v2015":55.2,"v2000":51.1,"upop":6006562,"lat":40.3834,"lon":49.8932,"r":"歐洲及中亞","rank":134},{"c3":"HRV","zh":"克羅地亞","en":"Croatia","v":57.8,"v2015":55.6,"v2000":55.7,"upop":2240306,"lat":45.8069,"lon":15.9614,"r":"歐洲及中亞","rank":135},{"c3":"VGB","zh":"英屬維爾京群島","en":"British Virgin Islands","v":57.4,"v2015":49.5,"v2000":42.0,"upop":22804,"lat":18.431389,"lon":-64.623056,"r":"拉丁美洲及加勒比","rank":136},{"c3":"GTM","zh":"危地馬拉","en":"Guatemala","v":56.3,"v2015":53.4,"v2000":43.2,"upop":10520754,"lat":14.6248,"lon":-90.5328,"r":"拉丁美洲及加勒比","rank":137},{"c3":"LBR","zh":"利比里亞","en":"Liberia","v":56.1,"v2015":50.7,"v2000":43.8,"upop":3214173,"lat":6.30039,"lon":-10.7957,"r":"撒哈拉以南非洲","rank":138},{"c3":"SVN","zh":"斯洛文尼亞","en":"Slovenia","v":56.0,"v2015":53.7,"v2000":50.7,"upop":1194270,"lat":46.0546,"lon":14.5044,"r":"歐洲及中亞","rank":139},{"c3":"PHL","zh":"菲律賓","en":"Philippines","v":55.8,"v2015":51.2,"v2000":39.1,"upop":65135932,"lat":14.5515,"lon":121.035,"r":"亞太","rank":140},{"c3":"SEN","zh":"塞內加爾","en":"Senegal","v":55.8,"v2015":46.3,"v2000":40.7,"upop":10557837,"lat":14.7247,"lon":-17.4734,"r":"撒哈拉以南非洲","rank":140},{"c3":"CMR","zh":"喀麥隆","en":"Cameroon","v":55.7,"v2015":52.6,"v2000":46.2,"upop":16633589,"lat":3.8721,"lon":11.5174,"r":"撒哈拉以南非洲","rank":142},{"c3":"HTI","zh":"海地","en":"Haiti","v":55.6,"v2015":49.4,"v2000":36.8,"upop":6621561,"lat":18.5392,"lon":-72.3288,"r":"拉丁美洲及加勒比","rank":143},{"c3":"SOM","zh":"索馬里","en":"Somalia, Fed. Rep.","v":55.1,"v2015":43.9,"v2000":33.1,"upop":10837605,"lat":2.07515,"lon":45.3254,"r":"撒哈拉以南非洲","rank":144},{"c3":"CIV","zh":"科特迪瓦","en":"Cote d'Ivoire","v":54.5,"v2015":49.5,"v2000":43.1,"upop":17843805,"lat":5.332,"lon":-4.0305,"r":"撒哈拉以南非洲","rank":145},{"c3":"TTO","zh":"特立尼達和多巴哥","en":"Trinidad and Tobago","v":54.0,"v2015":53.9,"v2000":55.9,"upop":738177,"lat":10.6596,"lon":-61.4789,"r":"拉丁美洲及加勒比","rank":146},{"c3":"BEN","zh":"貝寧","en":"Benin","v":53.4,"v2015":45.9,"v2000":38.3,"upop":7905293,"lat":6.4779,"lon":2.6323,"r":"撒哈拉以南非洲","rank":147},{"c3":"SVK","zh":"斯洛伐克","en":"Slovak Republic","v":53.2,"v2015":53.9,"v2000":56.1,"upop":2880153,"lat":48.1484,"lon":17.1073,"r":"歐洲及中亞","rank":148},{"c3":"BIH","zh":"波斯尼亞和黑塞哥維那","en":"Bosnia and Herzegovina","v":52.7,"v2015":47.6,"v2000":42.6,"upop":1654565,"lat":43.8607,"lon":18.4214,"r":"歐洲及中亞","rank":149},{"c3":"ROU","zh":"羅馬尼亞","en":"Romania","v":52.2,"v2015":53.7,"v2000":52.9,"upop":9934885,"lat":44.4479,"lon":26.0979,"r":"歐洲及中亞","rank":150},{"c3":"IMN","zh":"曼島","en":"Isle of Man","v":52.1,"v2015":52.1,"v2000":51.8,"upop":43856,"lat":54.1509,"lon":-4.47928,"r":"歐洲及中亞","rank":151},{"c3":"UZB","zh":"烏茲別克斯坦","en":"Uzbekistan","v":51.0,"v2015":50.7,"v2000":47.7,"upop":18903677,"lat":41.3052,"lon":69.269,"r":"歐洲及中亞","rank":152},{"c3":"XKX","zh":"Kosovo","en":"Kosovo","v":50.9,"v2015":39.9,"v2000":37.5,"upop":806647,"lat":42.565,"lon":20.926,"r":"歐洲及中亞","rank":153},{"c3":"NAM","zh":"納米比亞","en":"Namibia","v":50.9,"v2015":45.5,"v2000":32.1,"upop":1573213,"lat":-22.5648,"lon":17.0931,"r":"撒哈拉以南非洲","rank":153},{"c3":"VCT","zh":"聖文森特和格林納丁斯","en":"St. Vincent and the Grenadines","v":48.0,"v2015":46.7,"v2000":44.9,"upop":47945,"lat":13.2035,"lon":-61.2653,"r":"拉丁美洲及加勒比","rank":155},{"c3":"TKM","zh":"土庫曼斯坦","en":"Turkmenistan","v":47.1,"v2015":47.0,"v2000":46.1,"upop":3588885,"lat":37.9509,"lon":58.3794,"r":"歐洲及中亞","rank":156},{"c3":"GNB","zh":"幾內亞比紹","en":"Guinea-Bissau","v":46.7,"v2015":42.2,"v2000":36.8,"upop":1049422,"lat":11.8037,"lon":-15.1804,"r":"撒哈拉以南非洲","rank":157},{"c3":"SLE","zh":"塞拉利昂","en":"Sierra Leone","v":45.9,"v2015":40.8,"v2000":35.5,"upop":4050647,"lat":8.4821,"lon":-13.2134,"r":"撒哈拉以南非洲","rank":158},{"c3":"ZMB","zh":"贊比亞","en":"Zambia","v":45.9,"v2015":42.0,"v2000":35.9,"upop":10062227,"lat":-15.3982,"lon":28.2937,"r":"撒哈拉以南非洲","rank":158},{"c3":"SYC","zh":"塞舌爾","en":"Seychelles","v":45.5,"v2015":43.1,"v2000":43.4,"upop":55821,"lat":-4.6309,"lon":55.4466,"r":"撒哈拉以南非洲","rank":160},{"c3":"COD","zh":"剛果民主共和國","en":"Congo, Dem. Rep.","v":45.1,"v2015":41.3,"v2000":34.9,"upop":50902749,"lat":-4.325,"lon":15.3222,"r":"撒哈拉以南非洲","rank":161},{"c3":"LSO","zh":"萊索托","en":"Lesotho","v":44.7,"v2015":34.1,"v2000":19.3,"upop":1055687,"lat":-29.5208,"lon":27.7167,"r":"撒哈拉以南非洲","rank":162},{"c3":"CAF","zh":"中非共和國","en":"Central African Republic","v":44.6,"v2015":40.0,"v2000":37.7,"upop":2456344,"lat":5.63056,"lon":21.6407,"r":"撒哈拉以南非洲","rank":163},{"c3":"TGO","zh":"多哥","en":"Togo","v":44.4,"v2015":39.7,"v2000":33.1,"upop":3814251,"lat":6.1228,"lon":1.2255,"r":"撒哈拉以南非洲","rank":164},{"c3":"MDA","zh":"摩爾多瓦","en":"Moldova","v":43.7,"v2015":39.7,"v2000":40.4,"upop":1039595,"lat":47.0167,"lon":28.8497,"r":"歐洲及中亞","rank":165},{"c3":"BTN","zh":"不丹","en":"Bhutan","v":43.4,"v2015":36.7,"v2000":27.6,"upop":346000,"lat":27.5768,"lon":89.6177,"r":"南亞","rank":166},{"c3":"EGY","zh":"埃及","en":"Egypt, Arab Rep.","v":42.9,"v2015":42.6,"v2000":42.7,"upop":50784126,"lat":30.0982,"lon":31.2461,"r":"中東及北非","rank":167},{"c3":"MDV","zh":"馬爾代夫","en":"Maldives","v":42.5,"v2015":38.6,"v2000":27.6,"upop":225145,"lat":4.1742,"lon":73.5109,"r":"南亞","rank":168},{"c3":"BLZ","zh":"伯利茲","en":"Belize","v":41.6,"v2015":43.9,"v2000":47.7,"upop":175776,"lat":17.2534,"lon":-88.7713,"r":"拉丁美洲及加勒比","rank":169},{"c3":"KHM","zh":"柬埔寨","en":"Cambodia","v":41.1,"v2015":30.1,"v2000":18.6,"upop":7336524,"lat":11.5556,"lon":104.874,"r":"亞太","rank":170},{"c3":"ZWE","zh":"津巴布韋","en":"Zimbabwe","v":40.5,"v2015":33.6,"v2000":32.4,"upop":6864246,"lat":-17.8312,"lon":31.0672,"r":"撒哈拉以南非洲","rank":171},{"c3":"LAO","zh":"老撾","en":"Lao PDR","v":40.3,"v2015":33.1,"v2000":22.2,"upop":3173860,"lat":18.5826,"lon":102.177,"r":"亞太","rank":172},{"c3":"FRO","zh":"法羅群島","en":"Faroe Islands","v":39.6,"v2015":38.1,"v2000":35.7,"upop":21749,"lat":61.8926,"lon":-6.91181,"r":"歐洲及中亞","rank":173},{"c3":"PAK","zh":"巴基斯坦","en":"Pakistan","v":39.5,"v2015":35.9,"v2000":33.0,"upop":100877063,"lat":30.5167,"lon":72.8,"r":"中東及北非","rank":174},{"c3":"MUS","zh":"毛里求斯","en":"Mauritius","v":39.0,"v2015":39.7,"v2000":42.1,"upop":485519,"lat":-20.1605,"lon":57.4977,"r":"撒哈拉以南非洲","rank":175},{"c3":"VNM","zh":"越南","en":"Viet Nam","v":38.8,"v2015":32.4,"v2000":24.4,"upop":39450623,"lat":21.0069,"lon":105.825,"r":"亞太","rank":176},{"c3":"GIN","zh":"幾內亞","en":"Guinea","v":38.5,"v2015":35.0,"v2000":30.9,"upop":5815891,"lat":9.51667,"lon":-13.7,"r":"撒哈拉以南非洲","rank":177},{"c3":"MOZ","zh":"莫桑比克","en":"Mozambique","v":37.2,"v2015":32.1,"v2000":29.2,"upop":13257752,"lat":-25.9664,"lon":32.5713,"r":"撒哈拉以南非洲","rank":178},{"c3":"YEM","zh":"也門","en":"Yemen, Rep.","v":37.0,"v2015":32.4,"v2000":26.6,"upop":15470399,"lat":15.352,"lon":44.2075,"r":"中東及北非","rank":179},{"c3":"TZA","zh":"坦桑尼亞","en":"Tanzania","v":36.9,"v2015":31.2,"v2000":22.2,"upop":26019651,"lat":-6.17486,"lon":35.7382,"r":"撒哈拉以南非洲","rank":180},{"c3":"GRD","zh":"格林納達","en":"Grenada","v":36.7,"v2015":35.9,"v2000":35.9,"upop":43016,"lat":12.0653,"lon":-61.7449,"r":"拉丁美洲及加勒比","rank":181},{"c3":"IND","zh":"印度","en":"India","v":35.7,"v2015":32.5,"v2000":27.6,"upop":522441248,"lat":28.6353,"lon":77.225,"r":"南亞","rank":182},{"c3":"SDN","zh":"蘇丹","en":"Sudan","v":34.9,"v2015":34.1,"v2000":32.3,"upop":18048142,"lat":15.5932,"lon":32.5363,"r":"撒哈拉以南非洲","rank":183},{"c3":"KGZ","zh":"吉爾吉斯斯坦","en":"Kyrgyz Republic","v":34.7,"v2015":35.1,"v2000":35.3,"upop":2551447,"lat":42.8851,"lon":74.6057,"r":"歐洲及中亞","rank":184},{"c3":"ERI","zh":"厄立特里亞","en":"Eritrea","v":34.5,"v2015":35.6,"v2000":34.1,"upop":1245875,"lat":15.3315,"lon":38.9183,"r":"撒哈拉以南非洲","rank":185},{"c3":"COM","zh":"科摩羅","en":"Comoros","v":33.9,"v2015":30.4,"v2000":28.0,"upop":299652,"lat":-11.6986,"lon":43.2418,"r":"撒哈拉以南非洲","rank":186},{"c3":"BGD","zh":"孟加拉","en":"Bangladesh","v":33.2,"v2015":29.5,"v2000":23.3,"upop":58397596,"lat":23.7055,"lon":90.4113,"r":"南亞","rank":187},{"c3":"MDG","zh":"馬達加斯加","en":"Madagascar","v":32.9,"v2015":29.2,"v2000":25.0,"upop":10772242,"lat":-20.4667,"lon":45.7167,"r":"撒哈拉以南非洲","rank":188},{"c3":"CHI","zh":"Channel Islands","en":"Channel Islands","v":32.6,"v2015":32.7,"v2000":30.5,"upop":54993,"lat":null,"lon":null,"r":"歐洲及中亞","rank":189},{"c3":"KEN","zh":"肯尼亞","en":"Kenya","v":32.2,"v2015":31.7,"v2000":19.5,"upop":18532435,"lat":-1.27975,"lon":36.8126,"r":"撒哈拉以南非洲","rank":190},{"c3":"MLI","zh":"馬里","en":"Mali","v":32.2,"v2015":25.8,"v2000":19.0,"upop":8117224,"lat":13.5667,"lon":-7.50034,"r":"撒哈拉以南非洲","rank":190},{"c3":"KNA","zh":"聖基茨和尼維斯","en":"St. Kitts and Nevis","v":31.9,"v2015":31.3,"v2000":32.8,"upop":14968,"lat":17.3,"lon":-62.7309,"r":"拉丁美洲及加勒比","rank":192},{"c3":"UGA","zh":"烏干達","en":"Uganda","v":31.9,"v2015":25.0,"v2000":11.6,"upop":16412312,"lat":0.314269,"lon":32.5729,"r":"撒哈拉以南非洲","rank":192},{"c3":"SLB","zh":"所羅門群島","en":"Solomon Islands","v":31.3,"v2015":23.7,"v2000":15.8,"upop":262574,"lat":-9.42676,"lon":159.949,"r":"亞太","rank":194},{"c3":"RWA","zh":"盧旺達","en":"Rwanda","v":30.9,"v2015":18.2,"v2000":15.8,"upop":4503876,"lat":-1.95325,"lon":30.0587,"r":"撒哈拉以南非洲","rank":195},{"c3":"MMR","zh":"緬甸","en":"Myanmar","v":30.6,"v2015":29.7,"v2000":27.5,"upop":16775353,"lat":21.914,"lon":95.9562,"r":"亞太","rank":196},{"c3":"LCA","zh":"聖盧西亞","en":"St. Lucia","v":29.1,"v2015":20.0,"v2000":27.9,"upop":52417,"lat":14.0,"lon":-60.9832,"r":"拉丁美洲及加勒比","rank":197},{"c3":"BFA","zh":"布基納法索","en":"Burkina Faso","v":28.9,"v2015":25.6,"v2000":18.0,"upop":6963003,"lat":12.3605,"lon":-1.53395,"r":"撒哈拉以南非洲","rank":198},{"c3":"TLS","zh":"東帝汶","en":"Timor-Leste","v":28.8,"v2015":29.5,"v2000":24.1,"upop":408340,"lat":-8.56667,"lon":125.567,"r":"亞太","rank":199},{"c3":"TCD","zh":"乍得","en":"Chad","v":27.6,"v2015":22.8,"v2000":21.7,"upop":5789856,"lat":12.1048,"lon":15.0445,"r":"撒哈拉以南非洲","rank":200},{"c3":"SWZ","zh":"斯威士蘭","en":"Eswatini","v":26.7,"v2015":23.3,"v2000":22.8,"upop":335667,"lat":-26.5225,"lon":31.4659,"r":"撒哈拉以南非洲","rank":201},{"c3":"GUY","zh":"圭亞那","en":"Guyana","v":26.5,"v2015":26.4,"v2000":28.8,"upop":221464,"lat":6.80461,"lon":-58.1548,"r":"拉丁美洲及加勒比","rank":202},{"c3":"TJK","zh":"塔吉克斯坦","en":"Tajikistan","v":26.2,"v2015":26.5,"v2000":26.5,"upop":2822323,"lat":38.5878,"lon":68.7864,"r":"歐洲及中亞","rank":203},{"c3":"AFG","zh":"阿富汗","en":"Afghanistan","v":25.9,"v2015":24.5,"v2000":18.6,"upop":11373235,"lat":34.5228,"lon":69.1761,"r":"中東及北非","rank":204},{"c3":"BDI","zh":"布隆迪","en":"Burundi","v":25.7,"v2015":14.7,"v2000":8.0,"upop":3696363,"lat":-3.3784,"lon":29.3639,"r":"撒哈拉以南非洲","rank":205},{"c3":"ATG","zh":"安提瓜和巴布達","en":"Antigua and Barbuda","v":24.3,"v2015":25,"v2000":32.2,"upop":22924,"lat":17.1175,"lon":-61.8456,"r":"拉丁美洲及加勒比","rank":206},{"c3":"ETH","zh":"埃塞俄比亞","en":"Ethiopia","v":24.1,"v2015":19.5,"v2000":14.9,"upop":32661899,"lat":9.02274,"lon":38.7468,"r":"撒哈拉以南非洲","rank":207},{"c3":"FSM","zh":"密克羅尼西亞聯邦","en":"Micronesia, Fed. Sts.","v":22.5,"v2015":22.3,"v2000":22.3,"upop":25557,"lat":6.91771,"lon":158.185,"r":"亞太","rank":208},{"c3":"VUT","zh":"瓦努阿圖","en":"Vanuatu","v":22.3,"v2015":24.9,"v2000":21.7,"upop":74816,"lat":-17.7404,"lon":168.321,"r":"亞太","rank":209},{"c3":"SSD","zh":"南蘇丹","en":"South Sudan","v":21.7,"v2015":18.8,"v2000":16.0,"upop":2643061,"lat":4.85,"lon":31.6,"r":"撒哈拉以南非洲","rank":210},{"c3":"TON","zh":"湯加","en":"Tonga","v":21.2,"v2015":23.2,"v2000":23.0,"upop":21948,"lat":-21.136,"lon":-175.216,"r":"亞太","rank":211},{"c3":"LKA","zh":"斯里蘭卡","en":"Sri Lanka","v":20.5,"v2015":18.8,"v2000":14.6,"upop":4449131,"lat":6.92148,"lon":79.8528,"r":"南亞","rank":212},{"c3":"NER","zh":"尼日爾","en":"Niger","v":18.4,"v2015":16.3,"v2000":16.1,"upop":5129642,"lat":13.514,"lon":2.1073,"r":"撒哈拉以南非洲","rank":213},{"c3":"MWI","zh":"馬拉維","en":"Malawi","v":17.6,"v2015":15.8,"v2000":14.7,"upop":3908923,"lat":-13.9899,"lon":33.7703,"r":"撒哈拉以南非洲","rank":214},{"c3":"WSM","zh":"薩摩亞","en":"Samoa","v":17.5,"v2015":19.2,"v2000":22.0,"upop":38393,"lat":-13.8314,"lon":-171.752,"r":"亞太","rank":215},{"c3":"PNG","zh":"巴布亞新幾內亞","en":"Papua New Guinea","v":15.8,"v2015":13.2,"v2000":13.2,"upop":1698345,"lat":-9.47357,"lon":147.194,"r":"亞太","rank":216},{"c3":"LIE","zh":"列支敦士登","en":"Liechtenstein","v":14.6,"v2015":14.5,"v2000":15.0,"upop":6007,"lat":47.1411,"lon":9.52148,"r":"歐洲及中亞","rank":217}];
+const TREND={"CHN":{"2025":66.3,"2024":65.9,"2023":65.5,"2022":65.2,"2021":64.7,"2020":63.5,"2019":62.7,"2018":61.5,"2017":60.2,"2016":58.8,"2015":57.3,"2014":55.8,"2013":54.5,"2012":53.1,"2011":51.8,"2010":49.2,"2009":48.3,"2008":47.0,"2007":45.9,"2006":44.3,"2005":43.0,"2004":41.8,"2003":40.5,"2002":39.1,"2001":37.7,"2000":36.4,"1999":34.8,"1998":33.4,"1997":31.9,"1996":30.5,"1995":29.0,"1994":28.5,"1993":28.0,"1992":27.5,"1991":26.9,"1990":26.2,"1989":26.2,"1988":25.8,"1987":25.3,"1986":24.5,"1985":23.7,"1984":23.0,"1983":21.6,"1982":20.6,"1981":20.2,"1980":19.4,"1979":19.0,"1978":17.9,"1977":17.6,"1976":17.4,"1975":17.3,"1974":17.2,"1973":17.2,"1972":17.1,"1971":17.3,"1970":17.4,"1969":17.5,"1968":17.6,"1967":17.7,"1966":17.9,"1965":18.0,"1964":18.3,"1963":16.8,"1962":17.3,"1961":19.3,"1960":19.7},"HKG":{"2025":100,"2024":100,"2023":100,"2022":100,"2021":100,"2020":100,"2019":100,"2018":100,"2017":100,"2016":100,"2015":100,"2014":100,"2013":100,"2012":100,"2011":100,"2010":100,"2009":100,"2008":100,"2007":100,"2006":100,"2005":100,"2004":100,"2003":100,"2002":100,"2001":100,"2000":100,"1999":100,"1998":100,"1997":100,"1996":100,"1995":100.0,"1994":100.0,"1993":99.9,"1992":99.8,"1991":99.7,"1990":99.3,"1989":98.0,"1988":96.2,"1987":94.5,"1986":93.3,"1985":92.8,"1984":92.5,"1983":92.3,"1982":92.1,"1981":91.8,"1980":91.5,"1979":91.1,"1978":90.7,"1977":90.3,"1976":89.9,"1975":89.5,"1974":89.1,"1973":88.7,"1972":88.3,"1971":88.0,"1970":87.7,"1969":87.3,"1968":87.0,"1967":86.6,"1966":86.3,"1965":85.9,"1964":85.7,"1963":85.4,"1962":85.3,"1961":85.2,"1960":85.2},"IND":{"2025":35.7,"2024":35.4,"2023":35.1,"2022":34.8,"2021":34.4,"2020":34.1,"2019":33.8,"2018":33.5,"2017":33.2,"2016":32.9,"2015":32.5,"2014":32.2,"2013":31.9,"2012":31.6,"2011":31.3,"2010":30.9,"2009":30.5,"2008":30.1,"2007":29.8,"2006":29.4,"2005":29.1,"2004":28.8,"2003":28.5,"2002":28.2,"2001":27.9,"2000":27.6,"1999":27.4,"1998":27.2,"1997":27.0,"1996":26.8,"1995":26.6,"1994":26.4,"1993":26.2,"1992":26.0,"1991":25.8,"1990":25.6,"1989":25.4,"1988":25.2,"1987":25.0,"1986":24.8,"1985":24.7,"1984":24.5,"1983":24.3,"1982":24.0,"1981":23.8,"1980":23.5,"1979":23.2,"1978":22.8,"1977":22.4,"1976":21.9,"1975":21.5,"1974":21.0,"1973":20.6,"1972":20.3,"1971":20.0,"1970":19.7,"1969":19.5,"1968":19.2,"1967":19.0,"1966":18.8,"1965":18.6,"1964":18.4,"1963":18.3,"1962":18.1,"1961":18.0,"1960":17.9},"JPN":{"2025":92.3,"2024":92.2,"2023":92.1,"2022":92.0,"2021":91.9,"2020":91.8,"2019":91.7,"2018":91.6,"2017":91.5,"2016":91.5,"2015":91.4,"2014":91.3,"2013":91.2,"2012":91.0,"2011":90.9,"2010":90.6,"2009":90.1,"2008":89.3,"2007":88.3,"2006":87.1,"2005":86.0,"2004":84.4,"2003":82.4,"2002":80.5,"2001":79.2,"2000":78.6,"1999":78.4,"1998":78.3,"1997":78.2,"1996":78.1,"1995":78.0,"1994":77.9,"1993":77.7,"1992":77.6,"1991":77.5,"1990":77.3,"1989":77.2,"1988":77.1,"1987":76.9,"1986":76.8,"1985":76.7,"1984":76.6,"1983":76.5,"1982":76.3,"1981":76.3,"1980":76.2,"1979":76.1,"1978":76.1,"1977":76.0,"1976":76.0,"1975":75.9,"1974":75.4,"1973":74.6,"1972":73.7,"1971":72.7,"1970":71.9,"1969":71.1,"1968":70.3,"1967":69.5,"1966":68.7,"1965":67.9,"1964":67.0,"1963":66.1,"1962":65.2,"1961":64.3,"1960":63.3},"NGA":{"2025":63.8,"2024":63.0,"2023":62.2,"2022":61.4,"2021":60.6,"2020":59.8,"2019":59.0,"2018":58.2,"2017":57.3,"2016":56.5,"2015":55.7,"2014":54.9,"2013":54.1,"2012":53.3,"2011":52.5,"2010":51.7,"2009":50.9,"2008":50.1,"2007":49.2,"2006":48.4,"2005":47.6,"2004":46.7,"2003":45.8,"2002":45.0,"2001":44.1,"2000":43.3,"1999":42.4,"1998":41.6,"1997":40.8,"1996":40.0,"1995":39.1,"1994":38.3,"1993":37.5,"1992":36.7,"1991":36.0,"1990":35.2,"1989":34.4,"1988":33.6,"1987":32.8,"1986":32.1,"1985":31.3,"1984":30.5,"1983":29.7,"1982":28.9,"1981":28.2,"1980":27.4,"1979":26.7,"1978":25.9,"1977":25.2,"1976":24.4,"1975":23.7,"1974":23.0,"1973":22.3,"1972":21.6,"1971":20.9,"1970":20.2,"1969":19.6,"1968":18.9,"1967":18.3,"1966":17.7,"1965":17.1,"1964":16.5,"1963":15.9,"1962":15.4,"1961":14.8,"1960":14.2},"USA":{"2025":80.2,"2024":80.1,"2023":80.1,"2022":80.0,"2021":80.0,"2020":80.0,"2019":80.1,"2018":80.3,"2017":80.4,"2016":80.5,"2015":80.6,"2014":80.6,"2013":80.7,"2012":80.7,"2011":80.7,"2010":80.7,"2009":80.7,"2008":80.6,"2007":80.5,"2006":80.4,"2005":80.2,"2004":80.0,"2003":79.8,"2002":79.5,"2001":79.3,"2000":79.1,"1999":78.8,"1998":78.5,"1997":78.1,"1996":77.7,"1995":77.2,"1994":76.7,"1993":76.3,"1992":75.9,"1991":75.5,"1990":75.3,"1989":75.1,"1988":74.8,"1987":74.7,"1986":74.5,"1985":74.3,"1984":74.2,"1983":74.0,"1982":73.9,"1981":73.8,"1980":73.8,"1979":73.7,"1978":73.7,"1977":73.7,"1976":73.6,"1975":73.6,"1974":73.6,"1973":73.6,"1972":73.6,"1971":73.5,"1970":73.5,"1969":73.4,"1968":73.2,"1967":73.0,"1966":72.7,"1965":72.3,"1964":71.9,"1963":71.4,"1962":70.9,"1961":70.4,"1960":70.0},"WLD":{"2025":57.8,"2024":57.6,"2023":57.3,"2022":57.1,"2021":56.8,"2020":56.4,"2019":56.1,"2018":55.8,"2017":55.3,"2016":54.9,"2015":54.4,"2014":53.9,"2013":53.4,"2012":52.9,"2011":52.5,"2010":51.8,"2009":51.4,"2008":50.9,"2007":50.4,"2006":49.9,"2005":49.4,"2004":48.9,"2003":48.4,"2002":47.8,"2001":47.3,"2000":46.8,"1999":46.3,"1998":45.8,"1997":45.3,"1996":44.8,"1995":44.3,"1994":44.0,"1993":43.7,"1992":43.4,"1991":43.2,"1990":42.8,"1989":42.7,"1988":42.4,"1987":42.1,"1986":41.8,"1985":41.4,"1984":41.1,"1983":40.6,"1982":40.2,"1981":39.9,"1980":39.5,"1979":39.1,"1978":38.6,"1977":38.3,"1976":38.0,"1975":37.7,"1974":37.4,"1973":37.2,"1972":36.9,"1971":36.7,"1970":36.4,"1969":36.3,"1968":36.0,"1967":35.8,"1966":35.6,"1965":35.4,"1964":35.1,"1963":34.6,"1962":34.4,"1961":34.5,"1960":34.2}};
+let DATA=JSON.parse(JSON.stringify(SNAPSHOT));
+const $=id=>document.getElementById(id);
+const fmt=v=>v==null?"—":v.toFixed(1)+"%";
+const fmtPop=n=>n==null?"—":n>=1e8?(n/1e8).toFixed(2)+" 億":n>=1e4?(n/1e4).toFixed(1)+" 萬":n.toLocaleString("zh-HK");
+function rerank(){DATA.sort((a,b)=>b.v-a.v);let prev=null,rank=0;DATA.forEach((d,i)=>{if(d.v!==prev){rank=i+1;prev=d.v;}d.rank=rank;});}
+function barRow(name,v,cls){return `<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar-fill ${cls||""}" style="width:${Math.min(100,v)}%"></div></div><b>${fmt(v)}</b></div>`;}
+function renderTop(){
+  const picks=["HKG","SGP","JPN","AUS","GBR","KOR","USA","CHN","NGA","IND"];
+  $("top-bars").innerHTML="<p><b>精選對照（2025）：</b></p>"+picks.map(c=>{const d=DATA.find(x=>x.c3===c);return d?barRow(d.zh+"（第 "+d.rank+" 位）",d.v,d.v>=90?"":d.v>=50?"mid":"low"):"";}).join("");
 }
-renderLive(SNAP.live);
-fetch('https://data.weather.gov.hk/weatherAPI/hko_data/tide/ALL_tc.csv',{cache:'no-store'})
- .then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})
- .then(t=>{
-   const lines=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).slice(1);
-   const rows=lines.map(l=>{const p=l.split(',');return{name:p[0],date:p[1],time:p[2],v:p[3]==='----'?null:parseFloat(p[3])}});
-   if(!rows.length)throw new Error('empty');
-   renderLive(rows,`即時讀取成功：${rows[0].date} ${rows[0].time} HKT，天文台「最新潮汐資料」（每 5 分鐘更新）。`);
-   document.getElementById('liveStatus').textContent='✅ 已更新為官方即時 CSV 數字。';
- }).catch(e=>{document.getElementById('liveStatus').textContent='⚠️ 即時讀取唔到（'+e.message+'），顯示 2026-12-16 06:50 快照。';});
-/* map */
-try{
- const map=L.map('map').setView([22.32,114.08],10);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
- S.forEach(s=>{
-   const c=s.range>=1.5?'#023e8a':s.range>=1.3?'#0077b6':s.range>=1.2?'#00b4d8':'#48cae4';
-   L.circleMarker([s.lat,s.lng],{radius:7+s.range*7,color:'#14213d',weight:2,fillColor:c,fillOpacity:.85})
-    .addTo(map).bindPopup(`<b>${s.name}（${s.code}）</b><br>今日潮差 ${fmt(s.range)} 米（逐小時 ${fmt(s.lo)}–${fmt(s.hi)} 米）<br>`+
-      s.hlt.map(h=>`${h.type} ${h.time} · ${fmt(h.height)} 米`).join('<br>'));
- });
-}catch(e){document.getElementById('map').innerHTML='<p style="padding:20px">地圖載入唔到，唔緊要——下面表格有齊 14 站數字。</p>';}
-/* chart */
-const selA=document.getElementById('stA'),selB=document.getElementById('stB');
-S.forEach(s=>{selA.add(new Option(`${s.name} ${s.code}`,s.code));selB.add(new Option(`${s.name} ${s.code}`,s.code));});
-selA.value='TBT';selB.value='QUB';
-let liveSeries=null; // {code,hourly,label}
-function drawChart(){
- const a=byCode[selA.value],b=byCode[selB.value];
- const aH=(liveSeries&&liveSeries.code===a.code)?liveSeries.hourly:a.hourly;
- const W=920,H=340,P={l:48,r:16,t:18,b:38};
- const all=[...aH,...b.hourly];let mn=Math.min(...all),mx=Math.max(...all);
- mn=Math.floor((mn-0.15)*10)/10;mx=Math.ceil((mx+0.15)*10)/10;
- const X=i=>P.l+i/(23)*(W-P.l-P.r), Y=v=>P.t+(mx-v)/(mx-mn)*(H-P.t-P.b);
- const line=(arr,col)=>`<polyline fill="none" stroke="${col}" stroke-width="3.5" points="${arr.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+
-   arr.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${col}"><title>${String(i+1).padStart(2,'0')}:00 · ${fmt(v)} 米</title></circle>`).join('');
- let grid='';
- for(let v=mn;v<=mx+0.001;v+=0.5){grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d7e3ef"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#5a6a86">${v.toFixed(1)}</text>`;}
- for(let i=0;i<24;i+=2){grid+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#5a6a86">${String(i+1).padStart(2,'0')}:00</text>`;}
- const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}));
- let nowLine='';
- if(now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()===16){
-   const x=X(Math.min(23,Math.max(0,now.getHours()+now.getMinutes()/60-1)));
-   nowLine=`<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H-P.b}" stroke="#ef476f" stroke-width="2" stroke-dasharray="6 4"/><text x="${x+5}" y="${P.t+14}" font-size="12" fill="#ef476f" font-weight="bold">而家</text>`;
- }
- document.getElementById('chartWrap').innerHTML=
- `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="逐小時潮高曲線">${grid}${nowLine}${line(b.hourly,'#f4a261')}${line(aH,'#0077b6')}
- <text x="${P.l}" y="14" font-size="13" font-weight="bold" fill="#0077b6">— ${a.name}</text>
- <text x="${P.l+110}" y="14" font-size="13" font-weight="bold" fill="#e07a2f">— ${b.name}</text></svg>`;
- document.getElementById('hltBox').innerHTML=
-  `<b>${a.name}今日漲退潮（預測）：</b>`+a.hlt.map(h=>`<span class="pill ${h.type==='高潮'?'hi':'lo'}">${h.type} ${h.time} · ${fmt(h.height)} 米</span>`).join(' ')+
-  `<br><b>${b.name}：</b>`+b.hlt.map(h=>`<span class="pill ${h.type==='高潮'?'hi':'lo'}">${h.type} ${h.time} · ${fmt(h.height)} 米</span>`).join(' ');
+function renderDist(){
+  const bins=[[">=90%",DATA.filter(d=>d.v>=90).length],[ "80–90%",DATA.filter(d=>d.v>=80&&d.v<90).length],["50–80%",DATA.filter(d=>d.v>=50&&d.v<80).length],["30–50%",DATA.filter(d=>d.v>=30&&d.v<50).length],["<30%",DATA.filter(d=>d.v<30).length]];
+  const max=Math.max(...bins.map(b=>b[1]));
+  $("dist-bars").innerHTML=bins.map(([n,c])=>`<div class="bar-row"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${c/max*100}%"></div></div><b>${c} 個</b></div>`).join("");
 }
-selA.onchange=selB.onchange=drawChart;drawChart();
-document.getElementById('liveBtn').onclick=async()=>{
- const meta=document.getElementById('chartMeta');meta.textContent='讀取中…';
- const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}));
- const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
- try{
-  const r=await fetch(`https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=HHOT&station=${selA.value}&year=${y}&month=${m}&rformat=json`);
-  if(!r.ok)throw new Error(r.status);
-  const j=await r.json();const row=j.data.find(x=>parseInt(x[1])===d);
-  if(!row)throw new Error('今日冇數據');
-  liveSeries={code:selA.value,hourly:row.slice(2).map(Number)};
-  meta.textContent=`✅ 已即時讀取 ${byCode[selA.value].name} ${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')} 預測（藍線）；橙線仍係 2026-12-16 快照比較站。`;
-  drawChart();
- }catch(e){meta.textContent='⚠️ 即時預測讀唔到（'+e.message+'），繼續顯示 2026-12-16 快照。';}
-};
-/* table */
-function renderTable(){
- const q=document.getElementById('q').value.trim().toLowerCase(),reg=document.getElementById('region').value,sort=document.getElementById('sortSel').value;
- let rows=S.filter(s=>(!reg||s.region===reg)&&(!q||(s.name+s.en+s.code).toLowerCase().includes(q)));
- rows.sort((x,y)=>sort==='name'?x.name.localeCompare(y.name,'zh-Hant'):sort==='lo'?x.lo-y.lo:sort==='hi'?y.hi-x.hi:y.range-x.range);
- document.getElementById('tbody').innerHTML=rows.map(s=>`<tr><td><b>${s.name}</b><br><small>${s.en} · ${s.code}</small></td><td>${s.region}</td>
- <td><b>${fmt(s.range)} 米</b></td><td><div class="bar"><i style="width:${s.range/1.8*100}%"></i></div></td>
- <td>${fmt(s.hi)} 米</td><td>${fmt(s.lo)} 米</td>
- <td class="hideS">${s.hlt.map(h=>`${h.type} ${h.time}（${fmt(h.height)}）`).join('<br>')}</td></tr>`).join('')
- ||'<tr><td colspan="7">冇符合嘅站，試下改搜尋字。</td></tr>';
+function renderTrend(){
+  const years=[1960,1970,1980,1990,2000,2010,2015,2020,2025];
+  const series=[["WLD","全球","#1d2440"],["HKG","香港","#d64541"],["CHN","中國","#4361ee"],["JPN","日本","#0e7c7b"],["USA","美國","#7b2fbe"],["IND","印度","#e07b00"],["NGA","尼日利亞","#1d7a4f"]];
+  const W=860,H=330,pl=44,pr=118,pt=16,pb=34;
+  const X=i=>pl+i*(W-pl-pr)/(years.length-1),Y=v=>H-pb-(v/100)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="1960至2025年城市人口比率走勢圖">`;
+  [0,25,50,75,100].forEach(g=>{s+=`<line x1="${pl}" y1="${Y(g)}" x2="${W-pr}" y2="${Y(g)}" stroke="#d7dde3"/><text x="${pl-6}" y="${Y(g)+4}" text-anchor="end" font-size="12" fill="#5a6076">${g}%</text>`;});
+  years.forEach((y,i)=>{s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#5a6076">${y}</text>`;});
+  series.forEach(([code,name,color])=>{
+    const vs=years.map(y=>TREND[code]?TREND[code][y]:null);
+    const pts=vs.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+    const last=vs[vs.length-1];
+    s+=`<text x="${W-pr+8}" y="${Y(last)+4}" font-size="13" font-weight="700" fill="${color}">${name} ${last.toFixed(1)}%</text>`;
+  });
+  $("trend").innerHTML=s+"</svg>";
 }
-['q','region','sortSel'].forEach(id=>document.getElementById(id).addEventListener('input',renderTable));renderTable();
-/* dec extremes */
-const decTop=[...S].sort((a,b)=>b.decMax.v-a.decMax.v).slice(0,3);
-const decBot=[...S].sort((a,b)=>a.decMin.v-b.decMin.v).slice(0,3);
-document.getElementById('decBox').innerHTML=
- `<p><b>12 月最高水位頭三：</b>`+decTop.map(s=>`${s.name} ${fmt(s.decMax.v)} 米（12 月 ${s.decMax.day} 日 ${String(s.decMax.hour).padStart(2,'0')}:00）`).join('；')+
- `</p><p><b>12 月最低水位頭三：</b>`+decBot.map(s=>`${s.name} ${fmt(s.decMin.v)} 米（12 月 ${s.decMin.day} 日 ${String(s.decMin.hour).padStart(2,'0')}:00）`).join('；')+`</p>`;
-/* scenario */
-const fromH=document.getElementById('fromH'),toH=document.getElementById('toH');
-for(let h=1;h<=24;h++){fromH.add(new Option(String(h).padStart(2,'0')+':00',h));toH.add(new Option(String(h).padStart(2,'0')+':00',h));}
-fromH.value=7;toH.value=18;
-const target=document.getElementById('target');
-target.oninput=()=>document.getElementById('targetVal').textContent=Number(target.value).toFixed(1)+' 米';
-document.getElementById('planBtn').onclick=()=>{
- const act=document.getElementById('act').value,f=+fromH.value,t=+toH.value,tg=+target.value;
- const out=document.getElementById('planOut');
- if(f>t){out.textContent='開始時間要早過結束時間，改一改再撳。';return;}
- let best=null;
- S.forEach(s=>{for(let h=f;h<=t;h++){const v=s.hourly[h-1];
-   const score=act==='low'?v:-v;
-   if(!best||score<best.score)best={s,h,v,score};}});
- const meet=act==='low'?best.v<=tg:best.v>=tg;
- // count stations meeting target in window
- const meetSt=S.filter(s=>{for(let h=f;h<=t;h++){if(act==='low'?s.hourly[h-1]<=tg:s.hourly[h-1]>=tg)return true;}return false;});
- out.innerHTML=`${act==='low'?'🏖️ 睇退潮':'📸 影倒影／玩水'}建議：<b>${String(best.h).padStart(2,'0')}:00 去${best.s.name}</b>，預測水位 <b>${fmt(best.v)} 米</b>，係你揀嘅 ${String(f).padStart(2,'0')}:00–${String(t).padStart(2,'0')}:00 時段入面 14 站${act==='low'?'最低':'最高'}嘅一點。`+
-  (meet?`✅ 達到你嘅目標水位（${act==='low'?'≤':'≥'} ${tg.toFixed(1)} 米）。`:`⚠️ 未達到你嘅目標水位（${act==='low'?'≤':'≥'} ${tg.toFixed(1)} 米），呢個已經係時段內最接近嘅選擇；可以放寬時間範圍再試。`)+
-  `<br>呢個時段入面有 <b>${meetSt.length} 個站</b>曾經達到目標${meetSt.length?'：'+meetSt.map(s=>s.name).join('、'):''}。`+
-  `<br><small>計法：逐小時天文潮預測（2026-12-16 快照），唔包天氣影響；出發前查天文台警告同最新水位。</small>`;
-};
-/* quiz */
-function quiz(id,fb,opts,ans,why){
- const box=document.getElementById(id);
- opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;
-  b.onclick=()=>{document.getElementById(fb).textContent=(i===ans?'✅ 啱！':'❌ 唔啱。')+why;};
-  box.appendChild(b);});
+let map,markers=[];
+function renderMap(){
+  if(typeof L==="undefined"){$("map").innerHTML="<p style='padding:16px'>地圖元件載入唔到，請睇下面完整排名表。</p>";return;}
+  if(!map){map=L.map("map").setView([22,10],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:10}).addTo(map);}
+  markers.forEach(m=>m.remove());markers=[];
+  DATA.forEach(d=>{
+    if(d.lat==null||d.lon==null)return;
+    const color=d.v>=90?"#232a5e":d.v>=70?"#4361ee":d.v>=50?"#2ec4b6":"#e0c341";
+    const m=L.circleMarker([d.lat,d.lon],{radius:3+d.v/14,color:"#1d2440",weight:1,fillColor:color,fillOpacity:.75})
+      .addTo(map).bindPopup(`<b>${d.zh}</b>（${d.en}）<br>城市化 2025：<b>${fmt(d.v)}</b>，排第 ${d.rank} 位<br>城市人口：${fmtPop(d.upop)}<br>${d.r}`);
+    markers.push(m);
+  });
 }
-quiz('q1','f1',['橫瀾島','尖鼻咀','鰂魚涌'],1,'尖鼻咀今日由 2.39 米跌到 0.58 米，潮差 1.81 米全港最大。');
-quiz('q2','f2',['大埔滘（07:47）','尖鼻咀（09:58）','同一時間'],0,'東部大埔滘早成 2 小時 11 分退到最低，西部尖鼻咀最遲。');
-quiz('q3','f3',['12 月 1–3 日','12 月 16 日','12 月 24–26 日'],2,'最高水位 12 月 24 日晚、最低 12 月 26 日朝早，聖誕前後係大潮期。');
-</script></body></html>
+function renderList(){
+  const q=$("q").value.trim().toLowerCase(),reg=$("f-region").value,lvl=$("f-level").value,sort=$("f-sort").value;
+  let list=DATA.filter(d=>(!q||d.zh.toLowerCase().includes(q)||d.en.toLowerCase().includes(q))&&(!reg||d.r===reg)&&(!lvl||(lvl==="90"?d.v>=90:lvl==="50"?(d.v>=50&&d.v<90):d.v<50)));
+  if(sort==="v-asc")list.sort((a,b)=>a.v-b.v);
+  else if(sort==="upop")list.sort((a,b)=>(b.upop||0)-(a.upop||0));
+  else if(sort==="gain")list.sort((a,b)=>((b.v-(b.v2000??b.v))-(a.v-(a.v2000??a.v))));
+  else list.sort((a,b)=>b.v-a.v);
+  $("list-count").textContent=`顯示 ${list.length} / ${DATA.length} 個國家／地區`;
+  $("tbody").innerHTML=list.map(d=>`<tr><td>${d.rank}</td><td><b>${d.zh}</b><br><span style="color:#5a6076">${d.en}</span></td><td><span class="pill ${d.v>=90?"hot":d.v<50?"ok":""}">${fmt(d.v)}</span></td><td>${fmtPop(d.upop)}</td><td>${fmt(d.v2000)}</td><td>${d.r}</td></tr>`).join("");
+}
+function scenario(){
+  const target=+$("sc-target").value,minPop=+$("sc-size").value,reg=$("sc-region").value;
+  const pool=DATA.filter(d=>(d.upop||0)>=minPop&&(!reg||d.r===reg));
+  if(!pool.length){$("sc-result").innerHTML="冇符合條件嘅地方，試吓放寬規模或地區。";return;}
+  const best=[...pool].sort((a,b)=>Math.abs(a.v-target)-Math.abs(b.v-target)).slice(0,5);
+  $("sc-result").innerHTML=`<b>目標 ${target}% 城市化，最接近嘅 ${best.length} 個地方：</b><br>`+
+    best.map((d,i)=>`${i+1}. <b>${d.zh}</b> — ${fmt(d.v)}（差 ${Math.abs(d.v-target).toFixed(1)} 個百分點），城市人口 ${fmtPop(d.upop)}，${d.r}，全球排第 ${d.rank} 位`).join("<br>")+
+    `<br><span style="color:#5a6076">對照：香港 100%、全球 57.8%。比率愈高，愈大機會全程都喺城市環境；愈低，愈多鄉郊生活體驗。</span>`;
+}
+function renderAll(){rerank();renderTop();renderDist();renderTrend();renderMap();renderList();}
+const regs=[...new Set(DATA.map(d=>d.r))].sort();
+["f-region","sc-region"].forEach(id=>{const el=$(id);const first=el.innerHTML;el.innerHTML=first+regs.map(r=>`<option value="${r}">${r}</option>`).join("");});
+["q","f-region","f-level","f-sort"].forEach(id=>$(id).addEventListener("input",renderList));
+$("sc-target").addEventListener("input",()=>{$("sc-target-val").textContent=$("sc-target").value+"%";});
+$("sc-btn").addEventListener("click",scenario);
+const msgs={1:"答案係 12 個——香港、澳門、新加坡、摩納哥、巴林、科威特等，全部並列第一。",
+2:"中國 2025 年係 66.3%（36.4% 係 2000 年嘅數字，92.3% 係日本）。",
+3:"印度得 35.7%，大國入面最低，但城市人口都有 5.22 億，全球第二多。"};
+document.querySelectorAll(".quiz-q button").forEach(btn=>btn.addEventListener("click",()=>{
+  const fb=$("fb"+btn.dataset.q);
+  fb.textContent=(btn.dataset.ok?"✅ 答啱！":"❌ 唔係喎。")+msgs[btn.dataset.q];
+  fb.style.color=btn.dataset.ok?"#1d7a4f":"#d64541";
+}));
+renderAll();scenario();
+fetch("https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?format=json&date=2025:2025&per_page=20000")
+.then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+.then(j=>{
+  const live={};(j[1]||[]).forEach(r=>{if(r.value!=null)live[r.countryiso3code]=+r.value.toFixed(1);});
+  let n=0;DATA.forEach(d=>{if(live[d.c3]!=null){d.v=live[d.c3];n++;}});
+  if(n>100){renderAll();scenario();
+    $("live-status").textContent=`✅ 已即時讀取世界銀行 API 更新 2025 年數據（${n} 個國家／地區，讀取時間 ${new Date().toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong"})} HKT）；快照查核時間 2026-12-17 約 07:00 HKT 做後備。`;}
+}).catch(()=>{});
+</script>
+</body>
+</html>
