@@ -56,7 +56,7 @@ a{color:var(--blue)}
 <p id="liveStatus" style="font-size:14px;opacity:.92">快照：2026-12-21 08:30 HKT 查核（世界銀行數據最後更新 2026-12-16）；開頁時會即時再讀一次官方 API。</p>
 </header>
 <main>
-<div class="cards" id="cards"><div class="card"><div class="big">191.5%</div><div class="lbl">最靠出口：盧森堡<br>出口係 GDP 1.9 倍</div></div><div class="card"><div class="big">181.6%</div><div class="lbl">香港排全球第 2<br>進口 177.8% · 差額 +3.8</div></div><div class="card"><div class="big">29.1%</div><div class="lbl">全球平均（2024）<br>174 國中位數 36.2%</div></div><div class="card"><div class="big">0.7%</div><div class="lbl">最唔靠出口：蘇丹<br>同第一名差 190.8 個百分點</div></div><div class="card"><div class="big">8 個</div><div class="lbl">出口 ≥100% GDP<br>全部係細型開放經濟體</div></div></div>
+<div class="cards" id="cards"><div class="card"><div class="big">191.5%</div><div class="lbl">最靠出口：盧森堡<br>出口係 GDP 1.9 倍</div></div><div class="card"><div class="big">181.6%</div><div class="lbl">香港排全球第 2<br>進口 177.8% · 差額 +3.8</div></div><div class="card"><div class="big">29.1%</div><div class="lbl">全球平均（2024）<br>174 國中位數 35.8%</div></div><div class="card"><div class="big">0.7%</div><div class="lbl">最唔靠出口：蘇丹<br>同第一名差 190.8 個百分點</div></div><div class="card"><div class="big">8 個</div><div class="lbl">出口 ≥100% GDP<br>全部係細型開放經濟體</div></div></div>
 
 <section class="panel"><h2 id="sec-map">🗺️ 全球出口地圖</h2>
 <p>圓點顏色代表出口佔 GDP 比率：紫 ≥100%（出口大過成個經濟）、綠 50–100%、青 30–50%、橙 20–30%、紅 &lt;20%。撳任何一點睇出口、進口、差額同排名。一眼睇晒：歐洲一片綠紫，非洲同南亞一片橙紅——越細、越靠貿易嘅地方，顏色越深。</p>
@@ -88,7 +88,7 @@ a{color:var(--blue)}
 </section>
 
 <section class="panel"><h2 id="sec-dist">📊 174 國點分佈？邊區最開放？</h2>
-<p>中位數 35.8%、平均 42.9%，俾少數超開放經濟體拉高。51 個地方出口佔 GDP 一半以上；同時 37 個連兩成都唔夠。</p>
+<p>中位數 <span id="distMed">35.8%</span>、平均 <span id="distMean">42.9%</span>，俾少數超開放經濟體拉高。51 個地方出口佔 GDP 一半以上；同時 37 個連兩成都唔夠。</p>
 <div class="bar-row"><span>≥100%（出口大過成個經濟）</span><div class="bar-track"><div class="bar-fill" style="width:14.8%"></div></div><b>8 個</b></div>
 <div class="bar-row"><span>50–100%</span><div class="bar-track"><div class="bar-fill" style="width:79.6%"></div></div><b>43 個</b></div>
 <div class="bar-row"><span>30–50%</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><b>54 個</b></div>
@@ -163,7 +163,10 @@ function tierColor(v){return v>=100?'#7b2fbe':v>=50?'#147d64':v>=30?'#2ec4b6':v>
 function tierCls(v){return v>=100?'top':v>=50?'':v>=30?'mid':v>=20?'low2':'low'}
 function renderCards(){
   const R=ranked(), vals=R.map(r=>r.e), sorted=[...vals].sort((a,b)=>a-b);
-  const med=sorted[Math.floor(sorted.length/2)];
+  const mid=sorted.length>>1, med=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const dm=$('distMed'), dn=$('distMean');
+  if(dm)dm.textContent=fmt(med)+'%'; if(dn)dn.textContent=fmt(mean)+'%';
   const hk=R.find(r=>r.c==='HKG'), bot=R[R.length-1];
   const n100=vals.filter(v=>v>=100).length;
   $('cards').innerHTML=
