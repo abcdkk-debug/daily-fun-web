@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚢 邊個國家最靠出口搵食？— 世界銀行各國出口佔 GDP 比率 2024 大比拼 | Daily Fun Web 第 034 期</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#1d2440;--paper:#eef4fb;--green:#147d64;--gold:#ffc93c;--teal:#2ec4b6;--red:#d64541;--blue:#4361ee;--purple:#7b2fbe;--orange:#e07b00}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:linear-gradient(135deg,#0a2a5e,#1363a8 55%,#e07b00);color:#fff;padding:38px 20px 30px;text-align:center}
+header h1{font-size:clamp(26px,6vw,44px);margin:0 0 8px}
+header p{max-width:840px;margin:0 auto;line-height:1.7;font-weight:600}
+main{max-width:920px;margin:0 auto;padding:24px 16px 50px}
+nav[data-section-nav]{position:sticky;top:0;z-index:1200;background:#1d2440;padding:8px 10px;display:flex;gap:6px;overflow-x:auto;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+nav[data-section-nav] a{color:#fff;text-decoration:none;padding:3px 10px;border-radius:999px;background:#3a4150;white-space:nowrap;font-size:14px}
+nav[data-section-nav] a:hover{background:var(--gold);color:#1d2440}
+h2{scroll-margin-top:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:center}
+.card .big{font-size:27px;font-weight:900} .card .lbl{font-size:14px;color:#5a6076;margin-top:2px;line-height:1.5}
+.panel{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:18px 0}
+.panel h2{margin:0 0 10px;font-size:21px} .panel p{line-height:1.7;margin:8px 0}
+#map{height:420px;border:2.5px solid var(--ink);border-radius:14px;z-index:1}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.controls input[type=search]{flex:1;min-width:180px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+.controls select{padding:10px 12px;border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-family:inherit;background:#fff;max-width:100%}
+.controls input[type=range]{flex:1;min-width:160px}
+.controls input[type=number]{width:130px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-family:inherit}
+button{padding:10px 18px;border:2.5px solid var(--ink);border-radius:999px;background:var(--gold);font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink)}
+.bar-row{display:grid;grid-template-columns:170px 1fr 84px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar-track{background:#e5e7eb;border:2px solid var(--ink);border-radius:999px;height:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green)} .bar-fill.top{background:var(--purple)} .bar-fill.mid{background:var(--teal)} .bar-fill.low2{background:var(--orange)} .bar-fill.low{background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1.5px solid #d7dde3;padding:9px 7px;text-align:left;vertical-align:top} th{background:#e3edfb}
+.pill{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-weight:800;font-size:12px;background:#fff}
+.warn{background:#fff3cd;border:2.5px solid var(--ink);border-radius:14px;padding:13px 16px;line-height:1.7;font-weight:600}
+.result{background:#e3edfb;border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;line-height:1.8;margin-top:12px}
+.quiz-q{margin:16px 0} .quiz-q p{font-weight:800}
+.quiz-q button{margin:4px 6px 4px 0;background:#fff;box-shadow:2px 2px 0 var(--ink);font-weight:700}
+.feedback{font-weight:800;margin-top:6px}
+footer{max-width:920px;margin:0 auto;padding:0 16px 38px;color:#5a6076;font-size:14px;line-height:1.8}
+a{color:var(--blue)}
+@media(max-width:640px){.bar-row{grid-template-columns:110px 1fr 70px} th:nth-child(7),td:nth-child(7){display:none}}
+</style>
+</head>
+<body>
+<div data-past-nav style="background:#1d2440;color:#fff;padding:10px 16px;text-align:center;font-size:15px">📚 <a href="../archive/index.html" style="color:#ffc93c;font-weight:700">過往期數總覽</a>　·　Daily Fun Web 第 034 期 · 2026-12-21</div>
+<nav data-section-nav>
+<a href="#sec-map">🗺️ 出口地圖</a><a href="#sec-top">🏆 排行榜</a><a href="#sec-dist">📊 分佈同地區</a><a href="#sec-trend">📈 25 年走勢</a><a href="#sec-scenario">🧭 靠外國客計數機</a><a href="#sec-list">🔎 完整排名</a><a href="#sec-quiz">❓ 小測驗</a><a href="#sec-source">📌 來源</a>
+</nav>
+<header>
+<h1>🚢 邊個國家最靠出口搵食？</h1>
+<p>世界銀行 2024 年各國出口（貨物＋服務）佔 GDP 比率大比拼：174 個國家／地區，盧森堡 <b>191.5%</b> 全球第一，香港 <b>181.6%</b> 排第二——即係出口額係成個經濟規模嘅 1.8 倍！全球平均得 29.1%，美國更只得 11.0%。點解出口可以大過 GDP？碌落去睇。</p>
+<p id="liveStatus" style="font-size:14px;opacity:.92">快照：2026-12-21 08:30 HKT 查核（世界銀行數據最後更新 2026-12-16）；開頁時會即時再讀一次官方 API。</p>
+</header>
+<main>
+<div class="cards" id="cards"></div>
+
+<section class="panel"><h2 id="sec-map">🗺️ 全球出口地圖</h2>
+<p>圓點顏色代表出口佔 GDP 比率：紫 ≥100%（出口大過成個經濟）、綠 50–100%、青 30–50%、橙 20–30%、紅 &lt;20%。撳任何一點睇出口、進口、差額同排名。一眼睇晒：歐洲一片綠紫，非洲同南亞一片橙紅——越細、越靠貿易嘅地方，顏色越深。</p>
+<div id="map"></div></section>
+
+<section class="panel"><h2 id="sec-top">🏆 最靠出口同最唔靠出口</h2>
+<p>頭十名入面，亞洲佔三席：香港第二、新加坡第三、澳門第九。八個地方出口超過 GDP 一倍，全部係細型開放經濟體——轉口貿易、金融服務同旅遊，令出口額遠超本地生產。</p>
+<div id="topBars"><div class="bar-row"><span>1. 盧森堡</span><div class="bar-track"><div class="bar-fill top" style="width:100.0%"></div></div><b>191.5%</b></div>
+<div class="bar-row"><span>2. 香港</span><div class="bar-track"><div class="bar-fill top" style="width:94.8%"></div></div><b>181.6%</b></div>
+<div class="bar-row"><span>3. 新加坡</span><div class="bar-track"><div class="bar-fill top" style="width:91.2%"></div></div><b>174.7%</b></div>
+<div class="bar-row"><span>4. 愛爾蘭</span><div class="bar-track"><div class="bar-fill top" style="width:76.6%"></div></div><b>146.7%</b></div>
+<div class="bar-row"><span>5. 馬耳他</span><div class="bar-track"><div class="bar-fill top" style="width:70.8%"></div></div><b>135.7%</b></div>
+<div class="bar-row"><span>6. 吉布提</span><div class="bar-track"><div class="bar-fill top" style="width:66.0%"></div></div><b>126.4%</b></div>
+<div class="bar-row"><span>7. 阿聯酋</span><div class="bar-track"><div class="bar-fill top" style="width:58.2%"></div></div><b>111.5%</b></div>
+<div class="bar-row"><span>8. 塞浦路斯</span><div class="bar-track"><div class="bar-fill top" style="width:53.3%"></div></div><b>102.0%</b></div>
+<div class="bar-row"><span>9. 澳門</span><div class="bar-track"><div class="bar-fill " style="width:48.3%"></div></div><b>92.6%</b></div>
+<div class="bar-row"><span>10. 越南</span><div class="bar-track"><div class="bar-fill " style="width:47.3%"></div></div><b>90.6%</b></div></div>
+<p style="margin-top:16px"><b>最唔靠出口嗰十個：</b>蘇丹得 0.7%，海地 2.2%，基里巴斯 4.5%——唔係內需強勁，而係戰亂、封鎖或者本身幾乎冇嘢賣俾外國。留意「低」唔等於「自給自足」，好多時係經濟出咗事。</p>
+<div id="botBars"><div class="bar-row"><span>174. 蘇丹</span><div class="bar-track"><div class="bar-fill low" style="width:2.0%"></div></div><b>0.7%</b></div>
+<div class="bar-row"><span>173. 海地</span><div class="bar-track"><div class="bar-fill low" style="width:2.0%"></div></div><b>2.2%</b></div>
+<div class="bar-row"><span>172. 基里巴斯</span><div class="bar-track"><div class="bar-fill low" style="width:2.3%"></div></div><b>4.5%</b></div>
+<div class="bar-row"><span>171. 埃塞俄比亞</span><div class="bar-track"><div class="bar-fill low" style="width:2.9%"></div></div><b>5.5%</b></div>
+<div class="bar-row"><span>170. 尼泊爾</span><div class="bar-track"><div class="bar-fill low" style="width:3.9%"></div></div><b>7.6%</b></div>
+<div class="bar-row"><span>169. 岡比亞</span><div class="bar-track"><div class="bar-fill low" style="width:4.6%"></div></div><b>8.9%</b></div>
+<div class="bar-row"><span>168. 尼日爾</span><div class="bar-track"><div class="bar-fill low" style="width:4.7%"></div></div><b>9.0%</b></div>
+<div class="bar-row"><span>167. 科摩羅</span><div class="bar-track"><div class="bar-fill low" style="width:5.2%"></div></div><b>9.9%</b></div>
+<div class="bar-row"><span>166. 巴基斯坦</span><div class="bar-track"><div class="bar-fill low" style="width:5.4%"></div></div><b>10.4%</b></div>
+<div class="bar-row"><span>165. 孟加拉</span><div class="bar-track"><div class="bar-fill low" style="width:5.5%"></div></div><b>10.5%</b></div></div>
+</section>
+
+<section class="panel"><h2 id="sec-dist">📊 174 國點分佈？邊區最開放？</h2>
+<p>中位數 35.8%、平均 42.9%，俾少數超開放經濟體拉高。51 個地方出口佔 GDP 一半以上；同時 37 個連兩成都唔夠。</p>
+<div class="bar-row"><span>≥100%（出口大過成個經濟）</span><div class="bar-track"><div class="bar-fill" style="width:14.8%"></div></div><b>8 個</b></div>
+<div class="bar-row"><span>50–100%</span><div class="bar-track"><div class="bar-fill" style="width:79.6%"></div></div><b>43 個</b></div>
+<div class="bar-row"><span>30–50%</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><b>54 個</b></div>
+<div class="bar-row"><span>20–30%</span><div class="bar-track"><div class="bar-fill" style="width:59.3%"></div></div><b>32 個</b></div>
+<div class="bar-row"><span>10–20%</span><div class="bar-track"><div class="bar-fill" style="width:53.7%"></div></div><b>29 個</b></div>
+<div class="bar-row"><span><10%</span><div class="bar-track"><div class="bar-fill" style="width:14.8%"></div></div><b>8 個</b></div>
+<p style="margin-top:16px"><b>各地區國家平均：</b>歐洲及中亞 55.2% 最開放（歐盟單一市場，成員國之間買賣都計出口），中東及北非 51.4%（油氣出口），亞太 49.6%；南亞 28.0% 同撒哈拉以南非洲 28.8% 最低。</p>
+<div class="bar-row"><span>歐洲及中亞（50 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:100.0%"></div></div><b>55.2%</b></div>
+<div class="bar-row"><span>中東及北非（19 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:93.1%"></div></div><b>51.4%</b></div>
+<div class="bar-row"><span>亞太（29 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:89.8%"></div></div><b>49.6%</b></div>
+<div class="bar-row"><span>北美（3 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:59.5%"></div></div><b>32.9%</b></div>
+<div class="bar-row"><span>拉丁美洲及加勒比（24 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:59.2%"></div></div><b>32.7%</b></div>
+<div class="bar-row"><span>撒哈拉以南非洲（43 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:52.1%"></div></div><b>28.8%</b></div>
+<div class="bar-row"><span>南亞（6 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:50.8%"></div></div><b>28.0%</b></div>
+</section>
+
+<section class="panel"><h2 id="sec-trend">📈 25 年走勢：香港高峰已過？</h2>
+<canvas id="trend" width="860" height="360" style="width:100%;height:auto"></canvas>
+<p>香港出口比率 2000 年 126.0%，2013 年升到歷史高峰 <b>221.6%</b>，之後慢慢回落到 2024 年 181.6%——十年跌咗 31.4 個百分點，係全球跌幅最大嗰批之一（唔係出口縮水，而係 GDP 增長快過出口，加上轉口貿易份額俾內地港口分薄）。新加坡 2008 年見頂 229.0%，盧森堡就 2022 年先見 222.3% 新高。中國由 2006 年高峰 35.5% 跌到 20.4%，經濟轉向內需；美國長期喺 11% 左右，全球平均就由 23.4% 升到 29.1%。</p>
+</section>
+
+<section class="panel"><h2 id="sec-scenario">🧭 用得著：「你份糧有幾多靠外國客？」計數機</h2>
+<p>揀一個地方，再入你月入——計下嗰度嘅出口規模相當於你收入嘅幾多倍。諗緊去邊度做嘢、做生意或者做外貿，呢個數字話你知：外圍經濟一震，邊度最受影響；邊度嘅客源最國際化。</p>
+<div class="controls">
+<label>地方 <select id="scCountry"></select></label>
+<label>月入 HK$ <input type="number" id="scIncome" value="20000" min="0" step="1000"></label>
+<input type="range" id="scRange" min="5000" max="100000" step="1000" value="20000">
+</div>
+<div class="result" id="scResult"></div>
+<p style="font-size:14px;color:#5a6076">講明先：呢個係趣味換算——將「出口佔 GDP 比率」套落你份糧，唔代表你真係有幾多收入嚟自出口。比率超過 100% 係因為出口計總額（包括轉口貨值），GDP 計增值，兩者口徑唔同，詳見「數據來源同口徑」。</p>
+</section>
+
+<section class="panel"><h2 id="sec-list">🔎 完整排名：搜尋／篩選／排序</h2>
+<div class="controls">
+<input type="search" id="q" placeholder="搜尋國家／地區（中英文都得）">
+<select id="tier"><option value="">全部級別</option><option value="100">≥100%</option><option value="50">50–100%</option><option value="30">30–50%</option><option value="20">20–30%</option><option value="0">&lt;20%</option></select>
+<select id="region"><option value="">全部地區</option></select>
+<select id="sort"><option value="e-desc">出口：高 → 低</option><option value="e-asc">出口：低 → 高</option><option value="b-desc">差額：順差大 → 逆差大</option><option value="b-asc">差額：逆差大 → 順差大</option><option value="d-desc">較 2014 升幅大 → 小</option><option value="d-asc">較 2014 跌幅大 → 小</option></select>
+</div>
+<p id="count"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>排名</th><th>國家／地區</th><th>出口 %GDP</th><th>進口 %GDP</th><th>差額（百分點）</th><th>較 2014 年</th><th>地區</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section class="panel"><h2 id="sec-quiz">❓ 三題小測驗</h2>
+<div class="quiz-q" data-answer="0"><p>1. 出口佔 GDP 全球第一係邊度？</p>
+<button>盧森堡</button><button>香港</button><button>新加坡</button><button>愛爾蘭</button>
+<div class="feedback"></div></div>
+<div class="quiz-q" data-answer="2"><p>2. 香港出口額大約係 GDP 幾多倍？</p>
+<button>約 0.8 倍</button><button>約 1.2 倍</button><button>約 1.8 倍</button><button>約 3 倍</button>
+<div class="feedback"></div></div>
+<div class="quiz-q" data-answer="0"><p>3. 美國出口佔 GDP 大約幾多？</p>
+<button>11%</button><button>29%</button><button>45%</button><button>70%</button>
+<div class="feedback"></div></div>
+</section>
+
+<section class="panel"><h2 id="sec-source">📌 數據來源同口徑</h2>
+<p>來源：世界銀行 World Bank Open Data，指標 <b>NE.EXP.GNFS.ZS</b>（貨物及服務出口佔 GDP 比率）同 <b>NE.IMP.GNFS.ZS</b>（進口佔 GDP 比率），原始數據來自世界銀行國民帳戶及 OECD 國民帳戶。2024 年 174 個國家／地區有數據，快照 2026-12-21 08:30 HKT 查核（世界銀行數據最後更新 2026-12-16）；開頁時會即時再讀官方 API 更新，讀唔到就用快照。台灣未有數據。</p>
+<p><b>點解出口可以大過 100% GDP？</b>因為出口計嘅係貨物同服務嘅總值——香港做轉口貿易，一批貨入境再出境，成批貨值都計入出口；GDP 計嘅係本地增值（賺到嘅差價同服務費）。所以轉口港、金融中心嘅比率可以遠超 100%，唔代表「賣多過生產」，而係「經手嘅生意額大過本地增值」。</p>
+<p>差額 = 出口比率 − 進口比率（百分點），正數即貿易順差規模相對 GDP 幾大：澳門 +42.3 個百分點全球最大（旅遊服務出口勁、進口相對少），愛爾蘭 +41.6、新加坡 +36.0；逆差最大係基里巴斯 −91.9，靠外援同匯款填補。各地區平均係該區國家嘅簡單平均，唔係加權。</p>
+</section>
+</main>
+<footer>Daily Fun Web 第 034 期 · 2026-12-21 · 數據：世界銀行 World Bank Open Data（NE.EXP.GNFS.ZS／NE.IMP.GNFS.ZS）· 由 K仔 製作</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const META={"AFG": {"zh": "阿富汗", "en": "Afghanistan", "lat": 34.5228, "lon": 69.1761, "r": "中東及北非"}, "ALB": {"zh": "阿爾巴尼亞", "en": "Albania", "lat": 41.3317, "lon": 19.8172, "r": "歐洲及中亞"}, "DZA": {"zh": "阿爾及利亞", "en": "Algeria", "lat": 36.7397, "lon": 3.05097, "r": "中東及北非"}, "AGO": {"zh": "安哥拉", "en": "Angola", "lat": -8.81155, "lon": 13.242, "r": "撒哈拉以南非洲"}, "ARG": {"zh": "阿根廷", "en": "Argentina", "lat": -34.6118, "lon": -58.4173, "r": "拉丁美洲及加勒比"}, "ARM": {"zh": "亞美尼亞", "en": "Armenia", "lat": 40.1596, "lon": 44.509, "r": "歐洲及中亞"}, "ABW": {"zh": "阿魯巴", "en": "Aruba", "lat": 12.5167, "lon": -70.0167, "r": "拉丁美洲及加勒比"}, "AUS": {"zh": "澳洲", "en": "Australia", "lat": -35.282, "lon": 149.129, "r": "亞太"}, "AUT": {"zh": "奧地利", "en": "Austria", "lat": 48.2201, "lon": 16.3798, "r": "歐洲及中亞"}, "AZE": {"zh": "阿塞拜疆", "en": "Azerbaijan", "lat": 40.3834, "lon": 49.8932, "r": "歐洲及中亞"}, "BHS": {"zh": "巴哈馬", "en": "Bahamas, The", "lat": 25.0661, "lon": -77.339, "r": "拉丁美洲及加勒比"}, "BHR": {"zh": "巴林", "en": "Bahrain", "lat": 26.1921, "lon": 50.5354, "r": "中東及北非"}, "BGD": {"zh": "孟加拉", "en": "Bangladesh", "lat": 23.7055, "lon": 90.4113, "r": "南亞"}, "BLR": {"zh": "白俄羅斯", "en": "Belarus", "lat": 53.9678, "lon": 27.5766, "r": "歐洲及中亞"}, "BEL": {"zh": "比利時", "en": "Belgium", "lat": 50.8371, "lon": 4.36761, "r": "歐洲及中亞"}, "BLZ": {"zh": "伯利茲", "en": "Belize", "lat": 17.2534, "lon": -88.7713, "r": "拉丁美洲及加勒比"}, "BEN": {"zh": "貝寧", "en": "Benin", "lat": 6.4779, "lon": 2.6323, "r": "撒哈拉以南非洲"}, "BMU": {"zh": "百慕達", "en": "Bermuda", "lat": 32.3293, "lon": -64.706, "r": "北美"}, "BTN": {"zh": "不丹", "en": "Bhutan", "lat": 27.5768, "lon": 89.6177, "r": "南亞"}, "BOL": {"zh": "玻利維亞", "en": "Bolivia", "lat": -13.9908, "lon": -66.1936, "r": "拉丁美洲及加勒比"}, "BIH": {"zh": "波斯尼亞和黑塞哥維那", "en": "Bosnia and Herzegovina", "lat": 43.8607, "lon": 18.4214, "r": "歐洲及中亞"}, "BWA": {"zh": "博茨瓦納", "en": "Botswana", "lat": -24.6544, "lon": 25.9201, "r": "撒哈拉以南非洲"}, "BRA": {"zh": "巴西", "en": "Brazil", "lat": -15.7801, "lon": -47.9292, "r": "拉丁美洲及加勒比"}, "BRN": {"zh": "汶萊", "en": "Brunei Darussalam", "lat": 4.94199, "lon": 114.946, "r": "亞太"}, "BGR": {"zh": "保加利亞", "en": "Bulgaria", "lat": 42.7105, "lon": 23.3238, "r": "歐洲及中亞"}, "BFA": {"zh": "布基納法索", "en": "Burkina Faso", "lat": 12.3605, "lon": -1.53395, "r": "撒哈拉以南非洲"}, "CPV": {"zh": "佛得角", "en": "Cabo Verde", "lat": 14.9218, "lon": -23.5087, "r": "撒哈拉以南非洲"}, "KHM": {"zh": "柬埔寨", "en": "Cambodia", "lat": 11.5556, "lon": 104.874, "r": "亞太"}, "CMR": {"zh": "喀麥隆", "en": "Cameroon", "lat": 3.8721, "lon": 11.5174, "r": "撒哈拉以南非洲"}, "CAN": {"zh": "加拿大", "en": "Canada", "lat": 45.4215, "lon": -75.6919, "r": "北美"}, "CAF": {"zh": "中非共和國", "en": "Central African Republic", "lat": 5.63056, "lon": 21.6407, "r": "撒哈拉以南非洲"}, "TCD": {"zh": "乍得", "en": "Chad", "lat": 12.1048, "lon": 15.0445, "r": "撒哈拉以南非洲"}, "CHL": {"zh": "智利", "en": "Chile", "lat": -33.475, "lon": -70.6475, "r": "拉丁美洲及加勒比"}, "CHN": {"zh": "中國", "en": "China", "lat": 40.0495, "lon": 116.286, "r": "亞太"}, "COL": {"zh": "哥倫比亞", "en": "Colombia", "lat": 4.60987, "lon": -74.082, "r": "拉丁美洲及加勒比"}, "COM": {"zh": "科摩羅", "en": "Comoros", "lat": -11.6986, "lon": 43.2418, "r": "撒哈拉以南非洲"}, "COD": {"zh": "剛果民主共和國", "en": "Congo, Dem. Rep.", "lat": -4.325, "lon": 15.3222, "r": "撒哈拉以南非洲"}, "COG": {"zh": "剛果共和國", "en": "Congo, Rep.", "lat": -4.2767, "lon": 15.2662, "r": "撒哈拉以南非洲"}, "CRI": {"zh": "哥斯達黎加", "en": "Costa Rica", "lat": 9.63701, "lon": -84.0089, "r": "拉丁美洲及加勒比"}, "CIV": {"zh": "科特迪瓦", "en": "Cote d'Ivoire", "lat": 5.332, "lon": -4.0305, "r": "撒哈拉以南非洲"}, "HRV": {"zh": "克羅地亞", "en": "Croatia", "lat": 45.8069, "lon": 15.9614, "r": "歐洲及中亞"}, "CUB": {"zh": "古巴", "en": "Cuba", "lat": 23.1333, "lon": -82.3667, "r": "拉丁美洲及加勒比"}, "CYP": {"zh": "塞浦路斯", "en": "Cyprus", "lat": 35.1676, "lon": 33.3736, "r": "歐洲及中亞"}, "CZE": {"zh": "捷克", "en": "Czechia", "lat": 50.0878, "lon": 14.4205, "r": "歐洲及中亞"}, "DNK": {"zh": "丹麥", "en": "Denmark", "lat": 55.6763, "lon": 12.5681, "r": "歐洲及中亞"}, "DJI": {"zh": "吉布提", "en": "Djibouti", "lat": 11.5806, "lon": 43.1425, "r": "中東及北非"}, "DOM": {"zh": "多米尼加共和國", "en": "Dominican Republic", "lat": 18.479, "lon": -69.8908, "r": "拉丁美洲及加勒比"}, "ECU": {"zh": "厄瓜多爾", "en": "Ecuador", "lat": -0.229498, "lon": -78.5243, "r": "拉丁美洲及加勒比"}, "EGY": {"zh": "埃及", "en": "Egypt, Arab Rep.", "lat": 30.0982, "lon": 31.2461, "r": "中東及北非"}, "SLV": {"zh": "薩爾瓦多", "en": "El Salvador", "lat": 13.7034, "lon": -89.2073, "r": "拉丁美洲及加勒比"}, "GNQ": {"zh": "赤道幾內亞", "en": "Equatorial Guinea", "lat": 3.7523, "lon": 8.7741, "r": "撒哈拉以南非洲"}, "EST": {"zh": "愛沙尼亞", "en": "Estonia", "lat": 59.4392, "lon": 24.7586, "r": "歐洲及中亞"}, "SWZ": {"zh": "斯威士蘭", "en": "Eswatini", "lat": -26.5225, "lon": 31.4659, "r": "撒哈拉以南非洲"}, "ETH": {"zh": "埃塞俄比亞", "en": "Ethiopia", "lat": 9.02274, "lon": 38.7468, "r": "撒哈拉以南非洲"}, "FRO": {"zh": "法羅群島", "en": "Faroe Islands", "lat": 61.8926, "lon": -6.91181, "r": "歐洲及中亞"}, "FJI": {"zh": "斐濟", "en": "Fiji", "lat": -18.1149, "lon": 178.399, "r": "亞太"}, "FIN": {"zh": "芬蘭", "en": "Finland", "lat": 60.1608, "lon": 24.9525, "r": "歐洲及中亞"}, "FRA": {"zh": "法國", "en": "France", "lat": 48.8566, "lon": 2.35097, "r": "歐洲及中亞"}, "PYF": {"zh": "法屬波利尼西亞", "en": "French Polynesia", "lat": -17.535, "lon": -149.57, "r": "亞太"}, "GAB": {"zh": "加蓬", "en": "Gabon", "lat": 0.38832, "lon": 9.45162, "r": "撒哈拉以南非洲"}, "GMB": {"zh": "岡比亞", "en": "Gambia, The", "lat": 13.4495, "lon": -16.5885, "r": "撒哈拉以南非洲"}, "GEO": {"zh": "格魯吉亞", "en": "Georgia", "lat": 41.71, "lon": 44.793, "r": "歐洲及中亞"}, "DEU": {"zh": "德國", "en": "Germany", "lat": 52.5235, "lon": 13.4115, "r": "歐洲及中亞"}, "GHA": {"zh": "加納", "en": "Ghana", "lat": 5.57045, "lon": -0.20795, "r": "撒哈拉以南非洲"}, "GRC": {"zh": "希臘", "en": "Greece", "lat": 37.9792, "lon": 23.7166, "r": "歐洲及中亞"}, "GTM": {"zh": "危地馬拉", "en": "Guatemala", "lat": 14.6248, "lon": -90.5328, "r": "拉丁美洲及加勒比"}, "GIN": {"zh": "幾內亞", "en": "Guinea", "lat": 9.51667, "lon": -13.7, "r": "撒哈拉以南非洲"}, "GNB": {"zh": "幾內亞比紹", "en": "Guinea-Bissau", "lat": 11.8037, "lon": -15.1804, "r": "撒哈拉以南非洲"}, "HTI": {"zh": "海地", "en": "Haiti", "lat": 18.5392, "lon": -72.3288, "r": "拉丁美洲及加勒比"}, "HND": {"zh": "洪都拉斯", "en": "Honduras", "lat": 15.1333, "lon": -87.4667, "r": "拉丁美洲及加勒比"}, "HKG": {"zh": "香港", "en": "Hong Kong SAR, China", "lat": 22.3964, "lon": 114.109, "r": "亞太"}, "HUN": {"zh": "匈牙利", "en": "Hungary", "lat": 47.4984, "lon": 19.0408, "r": "歐洲及中亞"}, "ISL": {"zh": "冰島", "en": "Iceland", "lat": 64.1353, "lon": -21.8952, "r": "歐洲及中亞"}, "IND": {"zh": "印度", "en": "India", "lat": 28.6353, "lon": 77.225, "r": "南亞"}, "IDN": {"zh": "印尼", "en": "Indonesia", "lat": -6.19752, "lon": 106.83, "r": "亞太"}, "IRN": {"zh": "伊朗", "en": "Iran, Islamic Rep.", "lat": 35.6878, "lon": 51.4447, "r": "中東及北非"}, "IRQ": {"zh": "伊拉克", "en": "Iraq", "lat": 33.3302, "lon": 44.394, "r": "中東及北非"}, "IRL": {"zh": "愛爾蘭", "en": "Ireland", "lat": 53.3441, "lon": -6.26749, "r": "歐洲及中亞"}, "ISR": {"zh": "以色列", "en": "Israel", "lat": 31.7717, "lon": 35.2035, "r": "中東及北非"}, "ITA": {"zh": "意大利", "en": "Italy", "lat": 41.8955, "lon": 12.4823, "r": "歐洲及中亞"}, "JPN": {"zh": "日本", "en": "Japan", "lat": 35.67, "lon": 139.77, "r": "亞太"}, "KAZ": {"zh": "哈薩克斯坦", "en": "Kazakhstan", "lat": 51.1879, "lon": 71.4382, "r": "歐洲及中亞"}, "KEN": {"zh": "肯尼亞", "en": "Kenya", "lat": -1.27975, "lon": 36.8126, "r": "撒哈拉以南非洲"}, "KIR": {"zh": "基里巴斯", "en": "Kiribati", "lat": 1.32905, "lon": 172.979, "r": "亞太"}, "KOR": {"zh": "南韓", "en": "Korea, Rep.", "lat": 37.5323, "lon": 126.957, "r": "亞太"}, "XKX": {"zh": "科索沃", "en": "Kosovo", "lat": 42.565, "lon": 20.926, "r": "歐洲及中亞"}, "KWT": {"zh": "科威特", "en": "Kuwait", "lat": 29.3721, "lon": 47.9824, "r": "中東及北非"}, "KGZ": {"zh": "吉爾吉斯斯坦", "en": "Kyrgyz Republic", "lat": 42.8851, "lon": 74.6057, "r": "歐洲及中亞"}, "LVA": {"zh": "拉脫維亞", "en": "Latvia", "lat": 56.9465, "lon": 24.1048, "r": "歐洲及中亞"}, "LBN": {"zh": "黎巴嫩", "en": "Lebanon", "lat": 33.8872, "lon": 35.5134, "r": "中東及北非"}, "LSO": {"zh": "萊索托", "en": "Lesotho", "lat": -29.5208, "lon": 27.7167, "r": "撒哈拉以南非洲"}, "LBY": {"zh": "利比亞", "en": "Libya", "lat": 32.8578, "lon": 13.1072, "r": "中東及北非"}, "LTU": {"zh": "立陶宛", "en": "Lithuania", "lat": 54.6896, "lon": 25.2799, "r": "歐洲及中亞"}, "LUX": {"zh": "盧森堡", "en": "Luxembourg", "lat": 49.61, "lon": 6.1296, "r": "歐洲及中亞"}, "MAC": {"zh": "澳門", "en": "Macao SAR, China", "lat": 22.1667, "lon": 113.55, "r": "亞太"}, "MDG": {"zh": "馬達加斯加", "en": "Madagascar", "lat": -20.4667, "lon": 45.7167, "r": "撒哈拉以南非洲"}, "MWI": {"zh": "馬拉維", "en": "Malawi", "lat": -13.9899, "lon": 33.7703, "r": "撒哈拉以南非洲"}, "MYS": {"zh": "馬來西亞", "en": "Malaysia", "lat": 3.12433, "lon": 101.684, "r": "亞太"}, "MDV": {"zh": "馬爾代夫", "en": "Maldives", "lat": 4.1742, "lon": 73.5109, "r": "南亞"}, "MLI": {"zh": "馬里", "en": "Mali", "lat": 13.5667, "lon": -7.50034, "r": "撒哈拉以南非洲"}, "MLT": {"zh": "馬耳他", "en": "Malta", "lat": 35.9042, "lon": 14.5189, "r": "中東及北非"}, "MHL": {"zh": "馬紹爾群島", "en": "Marshall Islands", "lat": 7.11046, "lon": 171.135, "r": "亞太"}, "MRT": {"zh": "毛里塔尼亞", "en": "Mauritania", "lat": 18.2367, "lon": -15.9824, "r": "撒哈拉以南非洲"}, "MUS": {"zh": "毛里求斯", "en": "Mauritius", "lat": -20.1605, "lon": 57.4977, "r": "撒哈拉以南非洲"}, "MEX": {"zh": "墨西哥", "en": "Mexico", "lat": 19.427, "lon": -99.1276, "r": "拉丁美洲及加勒比"}, "FSM": {"zh": "密克羅尼西亞聯邦", "en": "Micronesia, Fed. Sts.", "lat": 6.91771, "lon": 158.185, "r": "亞太"}, "MDA": {"zh": "摩爾多瓦", "en": "Moldova", "lat": 47.0167, "lon": 28.8497, "r": "歐洲及中亞"}, "MNG": {"zh": "蒙古", "en": "Mongolia", "lat": 47.9129, "lon": 106.937, "r": "亞太"}, "MNE": {"zh": "黑山", "en": "Montenegro", "lat": 42.4602, "lon": 19.2595, "r": "歐洲及中亞"}, "MAR": {"zh": "摩洛哥", "en": "Morocco", "lat": 33.9905, "lon": -6.8704, "r": "中東及北非"}, "MOZ": {"zh": "莫桑比克", "en": "Mozambique", "lat": -25.9664, "lon": 32.5713, "r": "撒哈拉以南非洲"}, "NAM": {"zh": "納米比亞", "en": "Namibia", "lat": -22.5648, "lon": 17.0931, "r": "撒哈拉以南非洲"}, "NRU": {"zh": "瑙魯", "en": "Naoero", "lat": -0.5477, "lon": 166.920867, "r": "亞太"}, "NPL": {"zh": "尼泊爾", "en": "Nepal", "lat": 27.6939, "lon": 85.3157, "r": "南亞"}, "NLD": {"zh": "荷蘭", "en": "Netherlands", "lat": 52.3738, "lon": 4.89095, "r": "歐洲及中亞"}, "NCL": {"zh": "新喀里多尼亞", "en": "New Caledonia", "lat": -22.2677, "lon": 166.464, "r": "亞太"}, "NZL": {"zh": "新西蘭", "en": "New Zealand", "lat": -41.2865, "lon": 174.776, "r": "亞太"}, "NIC": {"zh": "尼加拉瓜", "en": "Nicaragua", "lat": 12.1475, "lon": -86.2734, "r": "拉丁美洲及加勒比"}, "NER": {"zh": "尼日爾", "en": "Niger", "lat": 13.514, "lon": 2.1073, "r": "撒哈拉以南非洲"}, "MKD": {"zh": "北馬其頓", "en": "North Macedonia", "lat": 42.0024, "lon": 21.4361, "r": "歐洲及中亞"}, "NOR": {"zh": "挪威", "en": "Norway", "lat": 59.9138, "lon": 10.7387, "r": "歐洲及中亞"}, "OMN": {"zh": "阿曼", "en": "Oman", "lat": 23.6105, "lon": 58.5874, "r": "中東及北非"}, "PAK": {"zh": "巴基斯坦", "en": "Pakistan", "lat": 30.5167, "lon": 72.8, "r": "中東及北非"}, "PLW": {"zh": "帕勞", "en": "Palau", "lat": 7.34194, "lon": 134.479, "r": "亞太"}, "PAN": {"zh": "巴拿馬", "en": "Panama", "lat": 8.99427, "lon": -79.5188, "r": "拉丁美洲及加勒比"}, "PRY": {"zh": "巴拉圭", "en": "Paraguay", "lat": -25.3005, "lon": -57.6362, "r": "拉丁美洲及加勒比"}, "PER": {"zh": "秘魯", "en": "Peru", "lat": -12.0931, "lon": -77.0465, "r": "拉丁美洲及加勒比"}, "PHL": {"zh": "菲律賓", "en": "Philippines", "lat": 14.5515, "lon": 121.035, "r": "亞太"}, "POL": {"zh": "波蘭", "en": "Poland", "lat": 52.26, "lon": 21.02, "r": "歐洲及中亞"}, "PRT": {"zh": "葡萄牙", "en": "Portugal", "lat": 38.7072, "lon": -9.13552, "r": "歐洲及中亞"}, "PRI": {"zh": "波多黎各", "en": "Puerto Rico (US)", "lat": 18.23, "lon": -66.0, "r": "拉丁美洲及加勒比"}, "ROU": {"zh": "羅馬尼亞", "en": "Romania", "lat": 44.4479, "lon": 26.0979, "r": "歐洲及中亞"}, "RUS": {"zh": "俄羅斯", "en": "Russian Federation", "lat": 55.7558, "lon": 37.6176, "r": "歐洲及中亞"}, "RWA": {"zh": "盧旺達", "en": "Rwanda", "lat": -1.95325, "lon": 30.0587, "r": "撒哈拉以南非洲"}, "WSM": {"zh": "薩摩亞", "en": "Samoa", "lat": -13.8314, "lon": -171.752, "r": "亞太"}, "STP": {"zh": "聖多美和普林西比", "en": "Sao Tome and Principe", "lat": 0.20618, "lon": 6.6071, "r": "撒哈拉以南非洲"}, "SAU": {"zh": "沙特阿拉伯", "en": "Saudi Arabia", "lat": 24.6748, "lon": 46.6977, "r": "中東及北非"}, "SEN": {"zh": "塞內加爾", "en": "Senegal", "lat": 14.7247, "lon": -17.4734, "r": "撒哈拉以南非洲"}, "SRB": {"zh": "塞爾維亞", "en": "Serbia", "lat": 44.8024, "lon": 20.4656, "r": "歐洲及中亞"}, "SYC": {"zh": "塞舌爾", "en": "Seychelles", "lat": -4.6309, "lon": 55.4466, "r": "撒哈拉以南非洲"}, "SLE": {"zh": "塞拉利昂", "en": "Sierra Leone", "lat": 8.4821, "lon": -13.2134, "r": "撒哈拉以南非洲"}, "SGP": {"zh": "新加坡", "en": "Singapore", "lat": 1.28941, "lon": 103.85, "r": "亞太"}, "SVK": {"zh": "斯洛伐克", "en": "Slovak Republic", "lat": 48.1484, "lon": 17.1073, "r": "歐洲及中亞"}, "SVN": {"zh": "斯洛文尼亞", "en": "Slovenia", "lat": 46.0546, "lon": 14.5044, "r": "歐洲及中亞"}, "SLB": {"zh": "所羅門群島", "en": "Solomon Islands", "lat": -9.42676, "lon": 159.949, "r": "亞太"}, "SOM": {"zh": "索馬里", "en": "Somalia, Fed. Rep.", "lat": 2.07515, "lon": 45.3254, "r": "撒哈拉以南非洲"}, "ZAF": {"zh": "南非", "en": "South Africa", "lat": -25.746, "lon": 28.1871, "r": "撒哈拉以南非洲"}, "ESP": {"zh": "西班牙", "en": "Spain", "lat": 40.4167, "lon": -3.70327, "r": "歐洲及中亞"}, "LKA": {"zh": "斯里蘭卡", "en": "Sri Lanka", "lat": 6.92148, "lon": 79.8528, "r": "南亞"}, "SDN": {"zh": "蘇丹", "en": "Sudan", "lat": 15.5932, "lon": 32.5363, "r": "撒哈拉以南非洲"}, "SWE": {"zh": "瑞典", "en": "Sweden", "lat": 59.3327, "lon": 18.0645, "r": "歐洲及中亞"}, "CHE": {"zh": "瑞士", "en": "Switzerland", "lat": 46.948, "lon": 7.44821, "r": "歐洲及中亞"}, "TJK": {"zh": "塔吉克斯坦", "en": "Tajikistan", "lat": 38.5878, "lon": 68.7864, "r": "歐洲及中亞"}, "TZA": {"zh": "坦桑尼亞", "en": "Tanzania", "lat": -6.17486, "lon": 35.7382, "r": "撒哈拉以南非洲"}, "THA": {"zh": "泰國", "en": "Thailand", "lat": 13.7308, "lon": 100.521, "r": "亞太"}, "TLS": {"zh": "東帝汶", "en": "Timor-Leste", "lat": -8.56667, "lon": 125.567, "r": "亞太"}, "TGO": {"zh": "多哥", "en": "Togo", "lat": 6.1228, "lon": 1.2255, "r": "撒哈拉以南非洲"}, "TON": {"zh": "湯加", "en": "Tonga", "lat": -21.136, "lon": -175.216, "r": "亞太"}, "TUN": {"zh": "突尼斯", "en": "Tunisia", "lat": 36.7899, "lon": 10.21, "r": "中東及北非"}, "TUR": {"zh": "土耳其", "en": "Turkiye", "lat": 39.7153, "lon": 32.3606, "r": "歐洲及中亞"}, "TKM": {"zh": "土庫曼斯坦", "en": "Turkmenistan", "lat": 37.9509, "lon": 58.3794, "r": "歐洲及中亞"}, "UGA": {"zh": "烏干達", "en": "Uganda", "lat": 0.314269, "lon": 32.5729, "r": "撒哈拉以南非洲"}, "UKR": {"zh": "烏克蘭", "en": "Ukraine", "lat": 50.4536, "lon": 30.5038, "r": "歐洲及中亞"}, "ARE": {"zh": "阿聯酋", "en": "United Arab Emirates", "lat": 24.4764, "lon": 54.3705, "r": "中東及北非"}, "GBR": {"zh": "英國", "en": "United Kingdom", "lat": 51.5002, "lon": -0.126236, "r": "歐洲及中亞"}, "USA": {"zh": "美國", "en": "United States", "lat": 38.8895, "lon": -77.032, "r": "北美"}, "URY": {"zh": "烏拉圭", "en": "Uruguay", "lat": -34.8941, "lon": -56.0675, "r": "拉丁美洲及加勒比"}, "UZB": {"zh": "烏茲別克斯坦", "en": "Uzbekistan", "lat": 41.3052, "lon": 69.269, "r": "歐洲及中亞"}, "VUT": {"zh": "瓦努阿圖", "en": "Vanuatu", "lat": -17.7404, "lon": 168.321, "r": "亞太"}, "VEN": {"zh": "委內瑞拉", "en": "Venezuela, RB", "lat": 9.08165, "lon": -69.8371, "r": "拉丁美洲及加勒比"}, "VNM": {"zh": "越南", "en": "Viet Nam", "lat": 21.0069, "lon": 105.825, "r": "亞太"}, "PSE": {"zh": "巴勒斯坦", "en": "West Bank and Gaza", "lat": null, "lon": null, "r": "中東及北非"}, "ZMB": {"zh": "贊比亞", "en": "Zambia", "lat": -15.3982, "lon": 28.2937, "r": "撒哈拉以南非洲"}, "ZWE": {"zh": "津巴布韋", "en": "Zimbabwe", "lat": -17.8312, "lon": 31.0672, "r": "撒哈拉以南非洲"}};
+let DATA=[{"c": "LUX", "e": 191.5, "i": 159.7, "d": 8.8}, {"c": "HKG", "e": 181.6, "i": 177.8, "d": -31.4}, {"c": "SGP", "e": 174.7, "i": 138.6, "d": -17.3}, {"c": "IRL", "e": 146.7, "i": 105.1, "d": 31.5}, {"c": "MLT", "e": 135.7, "i": 117.7, "d": 38.8}, {"c": "DJI", "e": 126.4, "i": 114.8, "d": -31.5}, {"c": "ARE", "e": 111.5, "i": 89.0, "d": 16.7}, {"c": "CYP", "e": 102.0, "i": 92.6, "d": 36.1}, {"c": "MAC", "e": 92.6, "i": 50.3, "d": 7.0}, {"c": "VNM", "e": 90.6, "i": 83.6, "d": 21.0}, {"c": "BHR", "e": 87.5, "i": 70.0, "d": -4.7}, {"c": "SVK", "e": 85.5, "i": 85.7, "d": -5.0}, {"c": "NLD", "e": 83.2, "i": 73.3, "d": 1.8}, {"c": "ABW", "e": 82.2, "i": 75.1, "d": 6.8}, {"c": "SVN", "e": 80.9, "i": 74.3, "d": 4.3}, {"c": "SYC", "e": 80.6, "i": 95.3, "d": -18.6}, {"c": "BEL", "e": 79.3, "i": 79.7, "d": -0.1}, {"c": "MDV", "e": 77.0, "i": 76.0, "d": -14.3}, {"c": "HUN", "e": 76.2, "i": 71.7, "d": -10.8}, {"c": "EST", "e": 75.7, "i": 75.7, "d": -4.9}, {"c": "BRN", "e": 74.3, "i": 58.3, "d": 6.1}, {"c": "ARM", "e": 73.1, "i": 78.0, "d": 44.5}, {"c": "LTU", "e": 72.4, "i": 68.5, "d": -0.2}, {"c": "MYS", "e": 71.5, "i": 66.3, "d": -2.3}, {"c": "CHE", "e": 71.2, "i": 59.2, "d": 6.5}, {"c": "LBY", "e": 70.3, "i": 68.7, "d": 38.1}, {"c": "DNK", "e": 69.7, "i": 60.1, "d": 14.9}, {"c": "THA", "e": 69.7, "i": 66.1, "d": 1.3}, {"c": "CZE", "e": 68.9, "i": 62.6, "d": -12.5}, {"c": "MNG", "e": 68.7, "i": 69.7, "d": 16.5}, {"c": "OMN", "e": 66.1, "i": 48.6, "d": 4.7}, {"c": "MUS", "e": 66.1, "i": 72.8, "d": 0.6}, {"c": "KHM", "e": 65.3, "i": 63.5, "d": 8.6}, {"c": "BLR", "e": 63.2, "i": 65.1, "d": 8.2}, {"c": "MKD", "e": 62.9, "i": 73.1, "d": 15.3}, {"c": "LVA", "e": 62.0, "i": 65.0, "d": -1.6}, {"c": "BGR", "e": 56.6, "i": 53.6, "d": -7.9}, {"c": "GAB", "e": 55.9, "i": 30.2, "d": 11.4}, {"c": "KWT", "e": 55.8, "i": 38.2, "d": -12.7}, {"c": "AUT", "e": 55.2, "i": 52.5, "d": 1.4}, {"c": "FRO", "e": 55.2, "i": 51.2, "d": 1.7}, {"c": "BMU", "e": 55.1, "i": 25.1, "d": 4.0}, {"c": "BLZ", "e": 54.4, "i": 53.5, "d": -1.1}, {"c": "SWE", "e": 54.2, "i": 50.6, "d": 10.7}, {"c": "FJI", "e": 54.1, "i": 64.2, "d": 1.8}, {"c": "NRU", "e": 53.5, "i": 107.0, "d": -45.6}, {"c": "SRB", "e": 53.5, "i": 58.1, "d": 13.2}, {"c": "COG", "e": 52.8, "i": 40.4, "d": -0.4}, {"c": "SWZ", "e": 52.7, "i": 52.6, "d": 7.4}, {"c": "POL", "e": 52.0, "i": 48.0, "d": 5.7}, {"c": "PRI", "e": 51.9, "i": 42.7, "d": -8.9}, {"c": "TUN", "e": 50.0, "i": 56.3, "d": 7.0}, {"c": "HRV", "e": 49.4, "i": 54.1, "d": 6.8}, {"c": "GEO", "e": 47.8, "i": 55.6, "d": 8.6}, {"c": "KGZ", "e": 46.8, "i": 83.3, "d": 9.3}, {"c": "NOR", "e": 46.4, "i": 33.2, "d": 7.4}, {"c": "AZE", "e": 45.8, "i": 36.7, "d": 2.6}, {"c": "PRT", "e": 45.7, "i": 43.6, "d": 5.5}, {"c": "COD", "e": 45.1, "i": 47.9, "d": 12.1}, {"c": "GNQ", "e": 45.0, "i": 29.3, "d": -21.0}, {"c": "KOR", "e": 44.6, "i": 40.5, "d": -1.2}, {"c": "PAN", "e": 44.5, "i": 39.4, "d": -10.4}, {"c": "MNE", "e": 43.7, "i": 66.2, "d": 3.5}, {"c": "IRQ", "e": 43.5, "i": 40.9, "d": -1.1}, {"c": "CPV", "e": 42.7, "i": 54.2, "d": 5.4}, {"c": "MHL", "e": 42.5, "i": 81.7, "d": -7.1}, {"c": "ISL", "e": 42.5, "i": 43.7, "d": -8.4}, {"c": "CUB", "e": 42.5, "i": 82.4, "d": 20.4}, {"c": "GRC", "e": 42.1, "i": 47.7, "d": 9.6}, {"c": "LSO", "e": 42.0, "i": 87.7, "d": 3.8}, {"c": "XKX", "e": 41.7, "i": 72.0, "d": 18.2}, {"c": "MOZ", "e": 41.7, "i": 52.2, "d": 8.9}, {"c": "MAR", "e": 41.6, "i": 49.6, "d": 11.5}, {"c": "FIN", "e": 41.6, "i": 41.5, "d": 4.8}, {"c": "DEU", "e": 41.3, "i": 37.7, "d": -0.3}, {"c": "NAM", "e": 41.1, "i": 66.9, "d": 2.0}, {"c": "NIC", "e": 41.0, "i": 58.2, "d": -4.0}, {"c": "BIH", "e": 40.7, "i": 54.2, "d": 6.7}, {"c": "SLB", "e": 40.6, "i": 70.8, "d": -1.8}, {"c": "MRT", "e": 39.6, "i": 52.8, "d": 2.2}, {"c": "BHS", "e": 38.9, "i": 41.2, "d": 1.8}, {"c": "PRY", "e": 37.7, "i": 39.4, "d": 2.2}, {"c": "CRI", "e": 37.5, "i": 32.3, "d": 6.2}, {"c": "MEX", "e": 37.2, "i": 38.7, "d": 5.8}, {"c": "ESP", "e": 37.2, "i": 32.9, "d": 4.0}, {"c": "ALB", "e": 36.3, "i": 43.2, "d": 8.2}, {"c": "GHA", "e": 36.2, "i": 32.7, "d": 7.9}, {"c": "ROU", "e": 35.4, "i": 41.4, "d": -6.0}, {"c": "ZMB", "e": 35.0, "i": 27.6, "d": -3.8}, {"c": "FRA", "e": 34.0, "i": 34.3, "d": 3.2}, {"c": "HND", "e": 33.9, "i": 57.7, "d": -13.6}, {"c": "CHL", "e": 33.7, "i": 30.2, "d": 0.7}, {"c": "PLW", "e": 33.3, "i": 73.7, "d": -22.0}, {"c": "SLV", "e": 32.7, "i": 53.0, "d": 3.1}, {"c": "CAN", "e": 32.5, "i": 32.7, "d": 0.7}, {"c": "ITA", "e": 31.6, "i": 29.9, "d": 3.3}, {"c": "MDA", "e": 31.6, "i": 57.3, "d": 0.0}, {"c": "BTN", "e": 31.4, "i": 47.7, "d": -2.8}, {"c": "KAZ", "e": 31.2, "i": 25.7, "d": -8.1}, {"c": "AGO", "e": 30.9, "i": 19.0, "d": -6.1}, {"c": "WSM", "e": 30.7, "i": 48.9, "d": 3.1}, {"c": "ECU", "e": 30.5, "i": 26.9, "d": -0.9}, {"c": "ZAF", "e": 30.4, "i": 28.2, "d": 1.4}, {"c": "GBR", "e": 30.4, "i": 31.1, "d": 1.6}, {"c": "GIN", "e": 30.3, "i": 17.7, "d": 15.0}, {"c": "UKR", "e": 29.7, "i": 50.0, "d": -18.9}, {"c": "SAU", "e": 29.4, "i": 27.0, "d": -15.7}, {"c": "PER", "e": 28.9, "i": 22.8, "d": 6.3}, {"c": "BFA", "e": 28.6, "i": 31.9, "d": 1.6}, {"c": "ISR", "e": 28.5, "i": 26.1, "d": -3.0}, {"c": "RWA", "e": 28.4, "i": 43.3, "d": 14.4}, {"c": "URY", "e": 28.2, "i": 23.2, "d": 4.7}, {"c": "TCD", "e": 28.1, "i": 17.0, "d": 4.9}, {"c": "TUR", "e": 27.7, "i": 27.1, "d": 1.8}, {"c": "BWA", "e": 27.1, "i": 42.4, "d": -34.2}, {"c": "CIV", "e": 26.0, "i": 25.2, "d": -2.1}, {"c": "PHL", "e": 25.7, "i": 40.1, "d": -1.6}, {"c": "VUT", "e": 25.3, "i": 48.0, "d": -17.8}, {"c": "TGO", "e": 24.8, "i": 35.5, "d": -4.3}, {"c": "NZL", "e": 24.7, "i": 26.0, "d": -3.3}, {"c": "AUS", "e": 24.6, "i": 23.0, "d": 3.6}, {"c": "BEN", "e": 24.2, "i": 31.3, "d": -12.3}, {"c": "MDG", "e": 24.0, "i": 33.5, "d": -4.3}, {"c": "IRN", "e": 23.5, "i": 28.4, "d": 0.6}, {"c": "SEN", "e": 23.4, "i": 37.4, "d": 5.2}, {"c": "DOM", "e": 22.8, "i": 29.0, "d": -2.6}, {"c": "LBN", "e": 22.7, "i": 65.2, "d": -1.0}, {"c": "FSM", "e": 22.7, "i": 74.9, "d": -10.0}, {"c": "MLI", "e": 22.4, "i": 27.5, "d": 3.4}, {"c": "IDN", "e": 22.3, "i": 20.5, "d": -1.4}, {"c": "IND", "e": 22.1, "i": 23.9, "d": -0.9}, {"c": "JPN", "e": 22.0, "i": 22.9, "d": 4.9}, {"c": "RUS", "e": 21.9, "i": 17.6, "d": -5.3}, {"c": "PSE", "e": 21.9, "i": 52.7, "d": 6.0}, {"c": "BOL", "e": 21.4, "i": 25.5, "d": -21.9}, {"c": "SOM", "e": 20.5, "i": 73.9, "d": 0.8}, {"c": "CHN", "e": 20.4, "i": 17.5, "d": -2.6}, {"c": "DZA", "e": 19.9, "i": 20.3, "d": -7.8}, {"c": "LKA", "e": 19.8, "i": 22.4, "d": null}, {"c": "TZA", "e": 18.9, "i": 20.2, "d": null}, {"c": "UZB", "e": 18.9, "i": 31.7, "d": 4.7}, {"c": "PYF", "e": 18.3, "i": 46.1, "d": -1.4}, {"c": "ZWE", "e": 18.0, "i": 23.4, "d": -2.9}, {"c": "BRA", "e": 17.9, "i": 17.6, "d": 6.9}, {"c": "TKM", "e": 17.6, "i": 11.2, "d": -38.2}, {"c": "SLE", "e": 17.3, "i": 23.3, "d": -2.9}, {"c": "KEN", "e": 16.9, "i": 23.2, "d": 0.4}, {"c": "UGA", "e": 16.8, "i": 25.9, "d": 1.8}, {"c": "TON", "e": 16.8, "i": 60.2, "d": -0.2}, {"c": "VEN", "e": 16.7, "i": 9.5, "d": -26.7}, {"c": "EGY", "e": 16.4, "i": 23.2, "d": 2.1}, {"c": "COL", "e": 16.1, "i": 20.2, "d": -0.6}, {"c": "GTM", "e": 15.9, "i": 31.4, "d": -5.9}, {"c": "AFG", "e": 15.7, "i": 68.1, "d": null}, {"c": "CMR", "e": 15.7, "i": 18.7, "d": -7.9}, {"c": "STP", "e": 15.6, "i": 28.7, "d": -13.5}, {"c": "ARG", "e": 15.2, "i": 12.5, "d": 0.8}, {"c": "MWI", "e": 13.1, "i": 34.8, "d": null}, {"c": "GNB", "e": 12.7, "i": 27.7, "d": -4.0}, {"c": "CAF", "e": 12.2, "i": 20.9, "d": -4.5}, {"c": "NCL", "e": 11.7, "i": 28.7, "d": -6.9}, {"c": "TJK", "e": 11.2, "i": 47.9, "d": 2.0}, {"c": "USA", "e": 11.0, "i": 14.0, "d": -2.5}, {"c": "TLS", "e": 10.5, "i": 84.4, "d": 5.9}, {"c": "BGD", "e": 10.5, "i": 16.3, "d": -8.5}, {"c": "PAK", "e": 10.4, "i": 17.1, "d": -0.8}, {"c": "COM", "e": 9.9, "i": 32.7, "d": 0.2}, {"c": "NER", "e": 9.0, "i": 15.4, "d": -6.9}, {"c": "GMB", "e": 8.9, "i": 32.1, "d": -13.0}, {"c": "NPL", "e": 7.6, "i": 32.6, "d": -2.6}, {"c": "ETH", "e": 5.5, "i": 11.9, "d": -6.1}, {"c": "KIR", "e": 4.5, "i": 96.4, "d": -7.5}, {"c": "HTI", "e": 2.2, "i": 16.5, "d": -8.8}, {"c": "SDN", "e": 0.7, "i": 1.3, "d": -6.9}];
+const TREND={"HKG": {"2024": 181.6, "2023": 176.9, "2022": 194.5, "2021": 204.0, "2020": 176.3, "2019": 177.7, "2018": 188.3, "2017": 188.9, "2016": 187.0, "2015": 195.9, "2014": 213.1, "2013": 221.6, "2012": 215.8, "2011": 212.9, "2010": 205.3, "2009": 178.1, "2008": 193.4, "2007": 186.4, "2006": 185.2, "2005": 177.5, "2004": 167.8, "2003": 150.8, "2002": 132.1, "2001": 122.8, "2000": 126.0}, "SGP": {"2024": 174.7, "2023": 180.4, "2022": 185.0, "2021": 181.2, "2020": 181.2, "2019": 176.8, "2018": 177.7, "2017": 171.0, "2016": 163.8, "2015": 178.4, "2014": 192.0, "2013": 195.1, "2012": 196.7, "2011": 203.3, "2010": 198.0, "2009": 190.8, "2008": 229.0, "2007": 212.8, "2006": 228.0, "2005": 225.2, "2004": 214.0, "2003": 202.6, "2002": 184.1, "2001": 182.9, "2000": 188.4}, "LUX": {"2024": 191.5, "2023": 217.4, "2022": 222.3, "2021": 215.6, "2020": 204.4, "2019": 206.6, "2018": 197.2, "2017": 192.7, "2016": 191.1, "2015": 191.8, "2014": 182.8, "2013": 176.4, "2012": 171.2, "2011": 169.5, "2010": 162.7, "2009": 147.9, "2008": 161.5, "2007": 169.6, "2006": 167.7, "2005": 153.8, "2004": 143.7, "2003": 132.8, "2002": 136.4, "2001": 146.2, "2000": 147.6}, "CHN": {"2024": 20.4, "2023": 19.4, "2022": 20.2, "2021": 19.4, "2020": 18.3, "2019": 18.1, "2018": 18.8, "2017": 19.3, "2016": 19.2, "2015": 20.9, "2014": 23.1, "2013": 24.2, "2012": 25.1, "2011": 26.2, "2010": 26.7, "2009": 24.3, "2008": 32.1, "2007": 34.9, "2006": 35.5, "2005": 33.4, "2004": 30.6, "2003": 26.6, "2002": 22.4, "2001": 20.1, "2000": 20.7}, "USA": {"2024": 11.0, "2023": 11.1, "2022": 11.7, "2021": 10.8, "2020": 10.1, "2019": 11.8, "2018": 12.3, "2017": 12.2, "2016": 11.9, "2015": 12.4, "2014": 13.5, "2013": 13.6, "2012": 13.6, "2011": 13.6, "2010": 12.3, "2009": 10.9, "2008": 12.4, "2007": 11.5, "2006": 10.6, "2005": 10.0, "2004": 9.6, "2003": 9.0, "2002": 9.1, "2001": 9.7, "2000": 10.7}, "WLD": {"2024": 29.1, "2023": 29.1, "2022": 30.7, "2021": 28.5, "2020": 26.0, "2019": 27.9, "2018": 28.9, "2017": 28.0, "2016": 27.1, "2015": 28.0, "2014": 29.7, "2013": 30.0, "2012": 30.0, "2011": 30.3, "2010": 28.4, "2009": 26.2, "2008": 30.7, "2007": 29.6, "2006": 28.6, "2005": 27.0, "2004": 25.7, "2003": 23.9, "2002": 23.1, "2001": 22.9, "2000": 23.4}};
+const WORLD=29.1;
+const $=id=>document.getElementById(id);
+const fmt=(v,d=1)=>v==null?'—':v.toFixed(d);
+function ranked(){return [...DATA].sort((a,b)=>b.e-a.e).map((r,i)=>({...r,rank:i+1}))}
+function tierColor(v){return v>=100?'#7b2fbe':v>=50?'#147d64':v>=30?'#2ec4b6':v>=20?'#e07b00':'#d64541'}
+function tierCls(v){return v>=100?'top':v>=50?'':v>=30?'mid':v>=20?'low2':'low'}
+function renderCards(){
+  const R=ranked(), vals=R.map(r=>r.e), sorted=[...vals].sort((a,b)=>a-b);
+  const med=sorted[Math.floor(sorted.length/2)];
+  const hk=R.find(r=>r.c==='HKG'), bot=R[R.length-1];
+  const n100=vals.filter(v=>v>=100).length;
+  $('cards').innerHTML=
+   `<div class="card"><div class="big">${fmt(R[0].e)}%</div><div class="lbl">最靠出口：${META[R[0].c].zh}<br>出口係 GDP ${(R[0].e/100).toFixed(1)} 倍</div></div>`+
+   `<div class="card"><div class="big">${fmt(hk.e)}%</div><div class="lbl">香港排全球第 ${hk.rank}<br>進口 ${fmt(hk.i)}% · 差額 +${fmt(hk.e-hk.i)}</div></div>`+
+   `<div class="card"><div class="big">${fmt(WORLD)}%</div><div class="lbl">全球平均（2024）<br>${R.length} 國中位數 ${fmt(med)}%</div></div>`+
+   `<div class="card"><div class="big">${fmt(bot.e)}%</div><div class="lbl">最唔靠出口：${META[bot.c].zh}<br>同第一名差 ${fmt(R[0].e-bot.e)} 個百分點</div></div>`+
+   `<div class="card"><div class="big">${n100} 個</div><div class="lbl">出口 ≥100% GDP<br>全部係細型開放經濟體</div></div>`;
+}
+let map,layer;
+function renderMap(){
+  if(!map){map=L.map('map',{scrollWheelZoom:false}).setView([22,10],2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:10}).addTo(map);}
+  if(layer)layer.remove();
+  layer=L.layerGroup();
+  for(const r of ranked()){const m=META[r.c];if(!m)continue;
+    const bal=r.i==null?null:r.e-r.i;
+    L.circleMarker([m.lat,m.lon],{radius:6,color:'#1d2440',weight:1.2,fillColor:tierColor(r.e),fillOpacity:.85})
+     .bindPopup(`<b>${m.zh}</b>（全球第 ${r.rank}）<br>出口 ${fmt(r.e)}% GDP<br>進口 ${fmt(r.i)}% · 差額 ${bal==null?'—':(bal>=0?'+':'')+fmt(bal)} 個百分點<br>${m.r}`)
+     .addTo(layer);}
+  layer.addTo(map);
+}
+function bars(el,items){
+  const max=Math.max(...DATA.map(r=>r.e));
+  $(el).innerHTML=items.map(r=>`<div class="bar-row"><span>${r.rank}. ${META[r.c].zh}</span><div class="bar-track"><div class="bar-fill ${tierCls(r.e)}" style="width:${Math.max(2,r.e/max*100)}%"></div></div><b>${fmt(r.e)}%</b></div>`).join('');
+}
+function renderBars(){const R=ranked();bars('topBars',R.slice(0,10));bars('botBars',R.slice(-10).reverse())}
+function drawTrend(){
+  const cv=$('trend'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const series=[['HKG','香港','#d64541'],['SGP','新加坡','#4361ee'],['LUX','盧森堡','#7b2fbe'],['CHN','中國','#e07b00'],['USA','美國','#147d64'],['WLD','全球平均','#5a6076']];
+  const x0=52,x1=W-16,y0=16,y1=H-42,ymax=240;
+  const X=y=>x0+(y-2000)/24*(x1-x0), Y=v=>y1-v/ymax*(y1-y0);
+  ctx.clearRect(0,0,W,H);ctx.font='13px sans-serif';ctx.fillStyle='#5a6076';ctx.strokeStyle='#d7dde3';
+  for(const g of [0,50,100,150,200]){ctx.beginPath();ctx.moveTo(x0,Y(g));ctx.lineTo(x1,Y(g));ctx.stroke();ctx.fillText(g+'%',8,Y(g)+4)}
+  for(const y of [2000,2005,2010,2015,2020,2024])ctx.fillText(y,X(y)-14,H-18);
+  for(const [code,label,color] of series){
+    const s=TREND[code];ctx.strokeStyle=color;ctx.lineWidth=code==='HKG'?3.5:2.2;ctx.beginPath();
+    let started=false;
+    for(let y=2000;y<=2024;y++){if(s[y]==null)continue;const px=X(y),py=Y(s[y]);started?ctx.lineTo(px,py):ctx.moveTo(px,py);started=true}
+    ctx.stroke();
+    const last=s[2024];ctx.fillStyle=color;ctx.font='bold 13px sans-serif';
+    ctx.fillText(`${label} ${last}%`,X(2024)-ctx.measureText(`${label} ${last}%`).width-2,Y(last)-6);
+  }
+}
+function fillScenario(){
+  const sel=$('scCountry'),cur=sel.value||'HKG';
+  sel.innerHTML=ranked().map(r=>`<option value="${r.c}">${META[r.c].zh}（${fmt(r.e)}%）</option>`).join('');
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'HKG';
+}
+function scenario(){
+  const code=$('scCountry').value, income=Math.max(0,Number($('scIncome').value)||0);
+  const R=ranked(), r=R.find(x=>x.c===code), hk=R.find(x=>x.c==='HKG');
+  const equiv=income*r.e/100, worldEquiv=income*WORLD/100;
+  const tier=r.e>=100?'極度依賴外圍——轉口、金融或旅遊中心格局，外圍一震即刻感受到，但客源亦最國際化':
+             r.e>=50?'高度開放——出口撐起半邊天，做外貿生意機會多，同時要預外圍波動':
+             r.e>=30?'中等開放——內外需並重，接近全球典型水平':
+             '內需主導——經濟主要靠本地消費，外圍震盪影響相對細，但國際客源亦少';
+  $('scResult').innerHTML=
+   `<b>${META[code].zh}</b>出口佔 GDP <b>${fmt(r.e)}%</b>（全球第 ${r.rank}／${R.length}）。`+
+   `套落你月入 HK$${income.toLocaleString()}：外國市場嘅訂單規模相當於 <b>HK$${Math.round(equiv).toLocaleString()}</b>，即你收入嘅 <b>${(r.e/100).toFixed(2)} 倍</b>`+
+   `（全球平均水平只係 HK$${Math.round(worldEquiv).toLocaleString()}，香港就係 HK$${Math.round(income*hk.e/100).toLocaleString()}）。<br>`+
+   `定位：${tier}。${r.i==null?'':`進口 ${fmt(r.i)}%，貿易差額 ${r.e-r.i>=0?'+':''}${fmt(r.e-r.i)} 個百分點。`}`;
+}
+function renderTable(){
+  const q=$('q').value.trim().toLowerCase(), tier=$('tier').value, region=$('region').value, sort=$('sort').value;
+  let R=ranked();
+  if(q)R=R.filter(r=>META[r.c].zh.includes(q)||META[r.c].en.toLowerCase().includes(q));
+  if(tier!==''){const t=Number(tier);R=R.filter(r=>t===0?r.e<20:t===100?r.e>=100:r.e>=t&&r.e<t+(t===50?50:20))}
+  if(region)R=R.filter(r=>META[r.c].r===region);
+  const bal=r=>r.i==null?-9999:r.e-r.i;
+  const sorts={'e-desc':(a,b)=>b.e-a.e,'e-asc':(a,b)=>a.e-b.e,'b-desc':(a,b)=>bal(b)-bal(a),'b-asc':(a,b)=>bal(a)-bal(b),
+               'd-desc':(a,b)=>(b.d??-9999)-(a.d??-9999),'d-asc':(a,b)=>(a.d??9999)-(b.d??9999)};
+  R.sort(sorts[sort]);
+  $('count').textContent=`顯示 ${R.length} 個國家／地區`;
+  $('tbody').innerHTML=R.map(r=>{const b=r.i==null?null:r.e-r.i;
+    return `<tr><td>${r.rank}</td><td><b>${META[r.c].zh}</b><br><span style="color:#5a6076">${META[r.c].en}</span></td>`+
+    `<td><span class="pill" style="background:${tierColor(r.e)}22">${fmt(r.e)}%</span></td><td>${fmt(r.i)}${r.i==null?'':'%'}</td>`+
+    `<td>${b==null?'—':(b>=0?'+':'')+fmt(b)}</td><td>${r.d==null?'—':(r.d>=0?'+':'')+fmt(r.d)}</td><td>${META[r.c].r}</td></tr>`}).join('');
+}
+function renderAll(){renderCards();renderMap();renderBars();fillScenario();scenario();renderTable()}
+const regions=[...new Set(Object.values(META).map(m=>m.r))];
+$('region').innerHTML='<option value="">全部地區</option>'+regions.map(r=>`<option>${r}</option>`).join('');
+for(const id of ['q','tier','region','sort'])$(id).addEventListener('input',renderTable);
+$('scCountry').addEventListener('change',scenario);
+$('scIncome').addEventListener('input',e=>{$('scRange').value=Math.min(100000,Math.max(5000,Number(e.target.value)||5000));scenario()});
+$('scRange').addEventListener('input',e=>{$('scIncome').value=e.target.value;scenario()});
+document.querySelectorAll('.quiz-q').forEach(q=>{
+  const ans=Number(q.dataset.answer), btns=[...q.querySelectorAll('button')];
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.disabled=true);
+    b.style.background=i===ans?'#b7e4c7':'#f8c9c9';
+    if(i!==ans)btns[ans].style.background='#b7e4c7';
+    q.querySelector('.feedback').textContent=i===ans?'✅ 答啱！':'❌ 唔啱，正確答案係「'+btns[ans].textContent+'」。';
+  }));
+});
+renderAll();drawTrend();
+async function live(){
+  const base='https://api.worldbank.org/v2/country/all/indicator/';
+  const get=async(ind,date)=>{const r=await fetch(`${base}${ind}?format=json&per_page=20000&date=${date}`);if(!r.ok)throw new Error(r.status);const d=await r.json();const m={};for(const row of d[1]||[])if(row.value!=null)m[row.countryiso3code]=row.value;return m};
+  try{
+    const [e,i,e14]=await Promise.all([get('NE.EXP.GNFS.ZS','2024:2024'),get('NE.IMP.GNFS.ZS','2024:2024'),get('NE.EXP.GNFS.ZS','2014:2014')]);
+    const rows=Object.keys(e).filter(c=>META[c]).map(c=>({c,e:Math.round(e[c]*10)/10,i:i[c]==null?null:Math.round(i[c]*10)/10,d:e14[c]==null?null:Math.round((e[c]-e14[c])*10)/10}));
+    if(rows.length<100)throw new Error('too few');
+    DATA=rows;renderAll();
+    const now=new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit',hour12:false});
+    $('liveStatus').textContent=`✅ 即時讀取成功：世界銀行 2024 年 ${rows.length} 國數據（${now} 讀取）；快照查核 2026-12-21 08:30 HKT。`;
+  }catch(err){
+    $('liveStatus').textContent='⚠️ 即時讀取失敗，顯示快照數據（2026-12-21 08:30 HKT 查核，世界銀行 2024 年 174 國）。';
+  }
+}
+live();
+</script>
+</body>
+</html>
