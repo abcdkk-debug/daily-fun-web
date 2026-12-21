@@ -180,7 +180,7 @@ function renderMap(){
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:10}).addTo(map);}
   if(layer)layer.remove();
   layer=L.layerGroup();
-  for(const r of ranked()){const m=META[r.c];if(!m)continue;
+  for(const r of ranked()){const m=META[r.c];if(!m||m.lat==null||m.lon==null)continue;
     const bal=r.i==null?null:r.e-r.i;
     L.circleMarker([m.lat,m.lon],{radius:6,color:'#1d2440',weight:1.2,fillColor:tierColor(r.e),fillOpacity:.85})
      .bindPopup(`<b>${m.zh}</b>（全球第 ${r.rank}）<br>出口 ${fmt(r.e)}% GDP<br>進口 ${fmt(r.i)}% · 差額 ${bal==null?'—':(bal>=0?'+':'')+fmt(bal)} 個百分點<br>${m.r}`)
@@ -216,14 +216,14 @@ function fillScenario(){
 }
 function scenario(){
   const code=$('scCountry').value, income=Math.max(0,Number($('scIncome').value)||0);
-  const R=ranked(), r=R.find(x=>x.c===code), hk=R.find(x=>x.c==='HKG');
+  const R=ranked(), r=R.find(x=>x.c===code)||R.find(x=>x.c==='HKG'), hk=R.find(x=>x.c==='HKG');
   const equiv=income*r.e/100, worldEquiv=income*WORLD/100;
   const tier=r.e>=100?'極度依賴外圍——轉口、金融或旅遊中心格局，外圍一震即刻感受到，但客源亦最國際化':
              r.e>=50?'高度開放——出口撐起半邊天，做外貿生意機會多，同時要預外圍波動':
              r.e>=30?'中等開放——內外需並重，接近全球典型水平':
              '內需主導——經濟主要靠本地消費，外圍震盪影響相對細，但國際客源亦少';
   $('scResult').innerHTML=
-   `<b>${META[code].zh}</b>出口佔 GDP <b>${fmt(r.e)}%</b>（全球第 ${r.rank}／${R.length}）。`+
+   `<b>${META[r.c].zh}</b>出口佔 GDP <b>${fmt(r.e)}%</b>（全球第 ${r.rank}／${R.length}）。`+
    `套落你月入 HK$${income.toLocaleString()}：外國市場嘅訂單規模相當於 <b>HK$${Math.round(equiv).toLocaleString()}</b>，即你收入嘅 <b>${(r.e/100).toFixed(2)} 倍</b>`+
    `（全球平均水平只係 HK$${Math.round(worldEquiv).toLocaleString()}，香港就係 HK$${Math.round(income*hk.e/100).toLocaleString()}）。<br>`+
    `定位：${tier}。${r.i==null?'':`進口 ${fmt(r.i)}%，貿易差額 ${r.e-r.i>=0?'+':''}${fmt(r.e-r.i)} 個百分點。`}`;
@@ -244,7 +244,7 @@ function renderTable(){
     `<td><span class="pill" style="background:${tierColor(r.e)}22">${fmt(r.e)}%</span></td><td>${fmt(r.i)}${r.i==null?'':'%'}</td>`+
     `<td>${b==null?'—':(b>=0?'+':'')+fmt(b)}</td><td>${r.d==null?'—':(r.d>=0?'+':'')+fmt(r.d)}</td><td>${META[r.c].r}</td></tr>`}).join('');
 }
-function renderAll(){renderCards();renderMap();renderBars();fillScenario();scenario();renderTable()}
+function renderAll(){for(const fn of [renderCards,renderMap,renderBars,fillScenario,scenario,renderTable]){try{fn()}catch(e){console.error(e)}}}
 const regions=[...new Set(Object.values(META).map(m=>m.r))];
 $('region').innerHTML='<option value="">全部地區</option>'+regions.map(r=>`<option>${r}</option>`).join('');
 for(const id of ['q','tier','region','sort'])$(id).addEventListener('input',renderTable);
@@ -260,10 +260,10 @@ document.querySelectorAll('.quiz-q').forEach(q=>{
     q.querySelector('.feedback').textContent=i===ans?'✅ 答啱！':'❌ 唔啱，正確答案係「'+btns[ans].textContent+'」。';
   }));
 });
-renderAll();drawTrend();
+renderAll();try{drawTrend()}catch(e){console.error(e)}
 async function live(){
   const base='https://api.worldbank.org/v2/country/all/indicator/';
-  const get=async(ind,date)=>{const r=await fetch(`${base}${ind}?format=json&per_page=20000&date=${date}`);if(!r.ok)throw new Error(r.status);const d=await r.json();const m={};for(const row of d[1]||[])if(row.value!=null)m[row.countryiso3code]=row.value;return m};
+  const get=async(ind,date)=>{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(`${base}${ind}?format=json&per_page=20000&date=${date}`,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);const d=await r.json();const m={};for(const row of d[1]||[])if(row.value!=null)m[row.countryiso3code]=row.value;return m}finally{clearTimeout(timer)}};
   try{
     const [e,i,e14]=await Promise.all([get('NE.EXP.GNFS.ZS','2024:2024'),get('NE.IMP.GNFS.ZS','2024:2024'),get('NE.EXP.GNFS.ZS','2014:2014')]);
     const rows=Object.keys(e).filter(c=>META[c]).map(c=>({c,e:Math.round(e[c]*10)/10,i:i[c]==null?null:Math.round(i[c]*10)/10,d:e14[c]==null?null:Math.round((e[c]-e14[c])*10)/10}));
