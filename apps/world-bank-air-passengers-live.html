@@ -124,9 +124,9 @@ $('scBtn').onclick=scenario; $('scCountry').onchange=scenario; $('scTrips').onin
 renderList(); scenario(); quiz(); map();
 // 即時再讀官方 API（CORS 已驗證）；失敗就保留快照
 (async()=>{try{
- const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),12000);
- const get=async ind=>{const r=await fetch('https://api.worldbank.org/v2/country/all/indicator/'+ind+'?format=json&per_page=20000&date=2019:2023',{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return r.json();};
- const [a,b,c]=await Promise.all([get('IS.AIR.PSGR'),get('IS.AIR.DPRT'),get('SP.POP.TOTL')]); clearTimeout(t);
+ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),45000);
+ const get=async (ind,range)=>{const r=await fetch('https://api.worldbank.org/v2/country/all/indicator/'+ind+'?format=json&per_page=20000&date='+(range||'2019:2023'),{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return r.json();};
+ const [a,b,c]=await Promise.all([get('IS.AIR.PSGR'),get('IS.AIR.DPRT','2023:2023'),get('SP.POP.TOTL','2023:2023')]); clearTimeout(t);
  const pick=(d,y)=>{const o={};(d[1]||[]).forEach(x=>{if(x.value!=null&&+x.date===y)o[x.countryiso3code]=x.value;});return o;};
  const p23=pick(a,2023),p19=pick(a,2019),d23=pick(b,2023),pop=pick(c,2023);
  const fresh=Object.keys(p23).filter(code=>META[code]).map(code=>{const p=p23[code],dep=d23[code],pp=pop[code];
