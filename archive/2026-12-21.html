@@ -88,13 +88,13 @@ a{color:var(--blue)}
 </section>
 
 <section class="panel"><h2 id="sec-dist">📊 174 國點分佈？邊區最開放？</h2>
-<p>中位數 <span id="distMed">35.8%</span>、平均 <span id="distMean">42.9%</span>，俾少數超開放經濟體拉高。51 個地方出口佔 GDP 一半以上；同時 37 個連兩成都唔夠。</p>
-<div class="bar-row"><span>≥100%（出口大過成個經濟）</span><div class="bar-track"><div class="bar-fill" style="width:14.8%"></div></div><b>8 個</b></div>
-<div class="bar-row"><span>50–100%</span><div class="bar-track"><div class="bar-fill" style="width:79.6%"></div></div><b>43 個</b></div>
-<div class="bar-row"><span>30–50%</span><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><b>54 個</b></div>
-<div class="bar-row"><span>20–30%</span><div class="bar-track"><div class="bar-fill" style="width:59.3%"></div></div><b>32 個</b></div>
-<div class="bar-row"><span>10–20%</span><div class="bar-track"><div class="bar-fill" style="width:53.7%"></div></div><b>29 個</b></div>
-<div class="bar-row"><span><10%</span><div class="bar-track"><div class="bar-fill" style="width:14.8%"></div></div><b>8 個</b></div>
+<p>中位數 <span id="distMed">35.8%</span>、平均 <span id="distMean">42.9%</span>，俾少數超開放經濟體拉高。<span id="distGe50">52</span> 個地方出口佔 GDP 一半以上；同時 <span id="distLt20">37</span> 個連兩成都唔夠。</p>
+<div class="bar-row"><span>≥100%（出口大過成個經濟）</span><div class="bar-track"><div class="bar-fill" id="bw100" style="width:15.1%"></div></div><b id="bc100">8 個</b></div>
+<div class="bar-row"><span>50–100%</span><div class="bar-track"><div class="bar-fill" id="bw50" style="width:83.0%"></div></div><b id="bc50">44 個</b></div>
+<div class="bar-row"><span>30–50%</span><div class="bar-track"><div class="bar-fill" id="bw30" style="width:100.0%"></div></div><b id="bc30">53 個</b></div>
+<div class="bar-row"><span>20–30%</span><div class="bar-track"><div class="bar-fill" id="bw20" style="width:60.4%"></div></div><b id="bc20">32 個</b></div>
+<div class="bar-row"><span>10–20%</span><div class="bar-track"><div class="bar-fill" id="bw10" style="width:54.7%"></div></div><b id="bc10">29 個</b></div>
+<div class="bar-row"><span><10%</span><div class="bar-track"><div class="bar-fill" id="bw0" style="width:15.1%"></div></div><b id="bc0">8 個</b></div>
 <p style="margin-top:16px"><b>各地區國家平均：</b>歐洲及中亞 55.2% 最開放（歐盟單一市場，成員國之間買賣都計出口），中東及北非 51.4%（油氣出口），亞太 49.6%；南亞 28.0% 同撒哈拉以南非洲 28.8% 最低。</p>
 <div class="bar-row"><span>歐洲及中亞（50 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:100.0%"></div></div><b>55.2%</b></div>
 <div class="bar-row"><span>中東及北非（19 個）</span><div class="bar-track"><div class="bar-fill mid" style="width:93.1%"></div></div><b>51.4%</b></div>
@@ -167,6 +167,13 @@ function renderCards(){
   const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
   const dm=$('distMed'), dn=$('distMean');
   if(dm)dm.textContent=fmt(med)+'%'; if(dn)dn.textContent=fmt(mean)+'%';
+  const bandLo=[100,50,30,20,10,0];
+  const bandN=bandLo.map((lo,i)=>vals.filter(v=>v>=lo&&(i===0||v<bandLo[i-1])).length);
+  const bandMax=Math.max(...bandN,1);
+  bandLo.forEach((lo,i)=>{const c=$('bc'+lo),w=$('bw'+lo);if(c)c.textContent=bandN[i]+' 個';if(w)w.style.width=(bandN[i]/bandMax*100).toFixed(1)+'%';});
+  const g50=$('distGe50'),l20=$('distLt20');
+  if(g50)g50.textContent=vals.filter(v=>v>=50).length;
+  if(l20)l20.textContent=vals.filter(v=>v<20).length;
   const hk=R.find(r=>r.c==='HKG'), bot=R[R.length-1];
   const n100=vals.filter(v=>v>=100).length;
   $('cards').innerHTML=
