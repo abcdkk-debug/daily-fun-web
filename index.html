@@ -73,7 +73,8 @@ function renderMap(){ if(typeof L==='undefined'){$('map').innerHTML='<p style="p
  if(!map){map=L.map('map').setView([25,10],2);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map)}
  if(markers)markers.remove(); markers=L.layerGroup().addTo(map); setTimeout(()=>map.invalidateSize(),300);
  data.forEach(r=>{if(r.lat==null||r.lon==null)return;
-  L.circleMarker([r.lat,r.lon],{radius:5+Math.sqrt(r.v)*3.5,color:'#5a189a',weight:2,fillColor:'#ff8500',fillOpacity:.85})
+  const sz=Math.round(10+Math.sqrt(r.v)*7);
+  L.marker([r.lat,r.lon],{icon:L.divIcon({className:'',html:'<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:rgba(255,133,0,.85);border:2px solid #5a189a"></div>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]})})
   .bindPopup('<b>'+r.zh+'</b><br>研發佔 GDP：'+r.v.toFixed(2)+'%（第 '+r.rank+'）<br>研發總額估算：'+fmtSpend(r.spend)+(r.res?'<br>研究員：每百萬人 '+r.res.toLocaleString()+' 人':'')).addTo(markers)})}
 function renderTop(){const top=data.slice().sort((a,b)=>b.v-a.v).slice(0,10),mx=top[0].v;
  $('topbars').innerHTML=top.map((r,i)=>'<div class="bar-row"><span>'+(i+1)+'. '+r.zh+'</span><div class="bar"><i style="width:'+(r.v/mx*100).toFixed(1)+'%"></i></div><b>'+r.v.toFixed(2)+'%</b></div>').join('')}
@@ -99,7 +100,7 @@ function renderQuiz(){if(qi>=QUIZ.length){$('quiz').innerHTML='';$('quiz-result'
 $('bench').addEventListener('change',()=>safe(renderScenario));
 safe(renderMap);safe(renderTop);safe(renderList);safe(renderScenario);safe(renderQuiz);
 async function fetchInd(ind){let lastErr;
- for(let attempt=0;attempt<3;attempt++){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+ for(let attempt=0;attempt<4;attempt++){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
   const resp=await fetch('https://api.worldbank.org/v2/country/all/indicator/'+ind+'?format=json&per_page=20000&date=2013:2023&_='+Date.now(),{signal:ctl.signal});
   clearTimeout(t);if(!resp.ok)throw new Error(resp.status);const j=await resp.json();const by={};
   (j[1]||[]).forEach(x=>{if(x.value!=null)(by[x.countryiso3code]=by[x.countryiso3code]||{})[x.date]=x.value});return by;
